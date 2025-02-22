@@ -1,0 +1,14 @@
+services:
+  db:
+    image: postgres:17.2-alpine
+    restart: always
+    environment:
+      POSTGRES_DB: 'hcs'
+      POSTGRES_USER: 'admin'
+      POSTGRES_PASSWORD: 'pass1234!'
+    ports:
+      - '5434:5432'
+    volumes:
+      - ./db-data:/var/lib/postgresql/data
+volumes:
+  db-data:
