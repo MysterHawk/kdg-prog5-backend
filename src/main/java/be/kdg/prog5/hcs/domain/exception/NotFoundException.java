@@ -1,0 +1,26 @@
+package be.kdg.prog5.hcs.domain.exception;
+
+public class NotFoundException extends RuntimeException {
+    public NotFoundException(String message) {
+        super(message);
+    }
+
+    public static NotFoundException forAppointment(final int appointmentId) {
+        return new NotFoundException("Developer with ID %d was not found".formatted(appointmentId)
+        );
+    }
+    public static NotFoundException forDoctor(final int doctorId) {
+        return new NotFoundException("Doctor with ID %d was not found".formatted(doctorId)
+        );
+    }
+    public static NotFoundException forPatient(final int patientId) {
+        return new NotFoundException("Patient with ID %d was not found".formatted(patientId)
+        );
+    }
+
+    public static NotFoundException forPrescription(final int prescriptionId) {
+        return new NotFoundException("Prescription with ID %d was not found".formatted(prescriptionId)
+        );
+    }
+
+}
