@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta th:replace="~{fragments/head :: head}" />
+  <title>Doctors</title>
+</head>
+<body>
+
+<!-- Insert Navbar -->
+<div th:replace="~{fragments/navbar :: navbar}">&nbsp;</div>
+
+<!-- Insert Main -->
+<div th:replace="~{fragments/main :: main}">
+  <section>
+    <h1>🥼 Doctors page</h1>
+    <p>Here will you will find a list of available doctors</p>
+  </section>
+</div>
+
+<!-- Insert Footer -->
+<div th:replace="~{fragments/footer :: footer}">&nbsp;</div>
+
+</body>
+</html>
