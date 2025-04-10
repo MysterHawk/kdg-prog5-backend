@@ -6,7 +6,7 @@ public class NotFoundException extends RuntimeException {
     }
 
     public static NotFoundException forAppointment(final int appointmentId) {
-        return new NotFoundException("Developer with ID %d was not found".formatted(appointmentId)
+        return new NotFoundException("Appointment with ID %d was not found".formatted(appointmentId)
         );
     }
     public static NotFoundException forDoctor(final int doctorId) {
