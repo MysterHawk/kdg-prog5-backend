@@ -13,7 +13,31 @@
 <div th:replace="~{fragments/main :: main}">
   <section>
     <h1>🥼 Doctors page</h1>
-    <p>Here will you will find a list of available doctors</p>
+    <p>Here you will find a list of available doctors</p>
+
+    <table>
+      <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Surname</th>
+        <th>Email</th>
+        <th>Gender</th>
+        <th>Birth Date</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr th:each="doctor : ${doctors}">
+        <td th:text="${doctor.id}">ID</td>
+        <td th:text="${doctor.name}">Name</td>
+        <td th:text="${doctor.surname}">Surname</td>
+        <td th:text="${doctor.email}">Email</td>
+        <td th:text="${doctor.gender}">Gender</td>
+        <td th:text="${#dates.format(doctor.birthDate, 'yyyy-MM-dd')}">Birth Date</td>
+      </tr>
+      </tbody>
+    </table>
+
   </section>
 </div>
 
