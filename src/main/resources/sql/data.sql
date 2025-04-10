@@ -1,12 +1,12 @@
 INSERT INTO doctors (name, surname, email, gender, birth_date)
-VALUES ('Emily', 'Johnson', 'emily.johnson@example.com', 'Female', '1978-09-23'),
-       ('Sarah', 'Smith', 'sarah.smith@example.com', 'Female', '1975-06-18'),
-       ('Alex', 'Green', 'alex.green@example.com', 'Male', '1985-07-14');
+VALUES ('Emily', 'Johnson', 'emily.johnson@example.com', 'FEMALE', '1978-09-23'),
+       ('Sarah', 'Smith', 'sarah.smith@example.com', 'FEMALE', '1975-06-18'),
+       ('Alex', 'Green', 'alex.green@example.com', 'MALE', '1985-07-14');
 
 INSERT INTO patients (name, surname, email, gender, birth_date)
-VALUES ('Mary', 'Brown', 'mary.brown@example.com', 'Female', '1982-11-07'),
-       ('David', 'Lee', 'david.lee@example.com', 'Male', '1993-04-25'),
-       ('Michael', 'Wilson', 'michael.wilson@example.com', 'Male', '1988-02-13');
+VALUES ('Mary', 'Brown', 'mary.brown@example.com', 'FEMALE', '1982-11-07'),
+       ('David', 'Lee', 'david.lee@example.com', 'MALE', '1993-04-25'),
+       ('Michael', 'Wilson', 'michael.wilson@example.com', 'MALE', '1988-02-13');
 
 -- use previously inserted values, use different doctors and patients each time (from previous values)
 INSERT INTO appointments (doctor_id, patient_id, date_appointment)

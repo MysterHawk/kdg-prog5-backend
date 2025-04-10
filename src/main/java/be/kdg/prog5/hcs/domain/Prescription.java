@@ -1,5 +1,6 @@
 package be.kdg.prog5.hcs.domain;
 
+import be.kdg.prog5.hcs.domain.enums.PrescriptionType;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;

@@ -1,7 +1,10 @@
 package be.kdg.prog5.hcs.domain;
 
+import be.kdg.prog5.hcs.domain.enums.Gender;
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.util.Date;
@@ -10,6 +13,8 @@ import java.util.List;
 @Entity
 @Getter
 @Setter
+@AllArgsConstructor
+@NoArgsConstructor
 @Table(name = "patients")
 public class Patient{
     @Id
@@ -21,8 +26,8 @@ public class Patient{
     private String surname;
     @Column(name = "email")
     private String email;
-    @Column(name = "gender")
-    private String gender;
+    @Enumerated(EnumType.STRING)
+    private Gender gender;
     @Column(name = "birthDate")
     private Date birthDate;
 

@@ -1,4 +1,4 @@
-package be.kdg.prog5.hcs.domain;
+package be.kdg.prog5.hcs.domain.enums;
 
 public enum PrescriptionType {
     MEDICATION,   // For prescribed medicines
