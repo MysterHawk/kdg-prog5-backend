@@ -28,7 +28,7 @@
             </thead>
             <tbody>
             <tr th:each="patient : ${patients}">
-                <td th:text="${patient.id}">ID</td>
+                <td><a href="#" th:href="@{/patients/{id}(id=${patient.id})}" th:text="${patient.id}">ID</a></td>
                 <td th:text="${patient.name}">Name</td>
                 <td th:text="${patient.surname}">Surname</td>
                 <td th:text="${patient.email}">Email</td>

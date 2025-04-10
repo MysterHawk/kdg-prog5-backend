@@ -22,7 +22,7 @@ public class PatientController {
     @GetMapping
     public ModelAndView getAllPatientsPage(){
         final List<Patient> patients = patientService.getAllPatients();
-        final ModelAndView model = new ModelAndView("patients");
+        final ModelAndView model = new ModelAndView("all_patients");
         model.addObject("patients", patients);
         return model;
     }
