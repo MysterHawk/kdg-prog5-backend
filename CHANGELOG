@@ -5,4 +5,5 @@
     - Details page for Doctor (containing info of user and list of patients)
     - Details page for Patient (containing info of user and list of appointments)
     - Details page for appointment (containg info of the appointment and list of prescriptions)
+    - Page to add a new patient
 - Created readme
