@@ -100,11 +100,16 @@ I have added a docker compose plugin so that the database can be started automat
 │   │   │                   ├── domain
 │   │   │                   │   ├── Appointment.java # Appointment entity
 │   │   │                   │   ├── Doctor.java # Doctor entity
+│   │   │                   │   ├── enums
+│   │   │                   │   │   ├── Gender.java # enum Gender
+│   │   │                   │   │   └── PrescriptionType.java # enum PrescriptionType
 │   │   │                   │   ├── exception
 │   │   │                   │   │   └── NotFoundException.java # Custom exception used in the project
 │   │   │                   │   ├── Patient.java # Patient entity
 │   │   │                   │   ├── Prescription.java # Prescription entity
-│   │   │                   │   └── PrescriptionType.java # enum PrescriptionType
+│   │   │                   ├── dto
+│   │   │                   │   └── PatientDto.java # Dto for patient (used in the form to create a new patient)
+
 │   │   │                   ├── HealthcareSystemApplication.java # Class to startup the application
 │   │   │                   ├── repository
 │   │   │                   │   ├── AppointmentRepository.java # Jpa repository for appointments
@@ -124,6 +129,7 @@ I have added a docker compose plugin so that the database can be started automat
 │   │           ├── all_doctors.html # general page for all doctors
 │   │           ├── all_patients.html # general page for all patients
 │   │           ├── appointment.html # details page for appointment
+│   │           ├── create_patient.html # page to create a new patient
 │   │           ├── doctor.html # details page for doctor
 │   │           ├── error.html # general error page for error
 │   │           ├── fragments
