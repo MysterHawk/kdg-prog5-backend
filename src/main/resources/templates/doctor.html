@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta th:replace="~{fragments/head :: head}" />
+    <title>Doctor Details</title>
+</head>
+<body>
+
+<!-- Insert Navbar -->
+<div th:replace="~{fragments/navbar :: navbar}">&nbsp;</div>
+
+<!-- Insert Main -->
+<div th:replace="~{fragments/main :: main}">
+    <section>
+        <h1>🥼 Doctor Details</h1>
+        <p>Here you will find information about a doctor and their patients</p>
+
+        <!-- Doctor info -->
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Surname</th>
+                <th>Email</th>
+                <th>Gender</th>
+                <th>Birth Date</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td th:text="${doctor.id}">ID</td>
+                <td th:text="${doctor.name}">Name</td>
+                <td th:text="${doctor.surname}">Surname</td>
+                <td th:text="${doctor.email}">Email</td>
+                <td th:text="${doctor.gender}">Gender</td>
+                <td th:text="${#dates.format(doctor.birthDate, 'yyyy-MM-dd')}">Birth Date</td>
+            </tr>
+            </tbody>
+        </table>
+
+        <h2>🧑‍🤝‍🧑 Patients</h2>
+
+        <!-- Patients of the doctor -->
+        <table>
+            <thead>
+            <tr>
+                <th>Patient ID</th>
+                <th>Name</th>
+                <th>Surname</th>
+                <th>Email</th>
+                <th>Gender</th>
+                <th>Birth Date</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="patient : ${patients}">
+                <td><a href="#" th:href="@{/patients/{id}(id=${patient.id})}" th:text="${patient.id}">ID</a></td>
+                <td th:text="${patient.name}">Name</td>
+                <td th:text="${patient.surname}">Surname</td>
+                <td th:text="${patient.email}">Email</td>
+                <td th:text="${patient.gender}">Gender</td>
+                <td th:text="${#dates.format(patient.birthDate, 'yyyy-MM-dd')}">Birth Date</td>
+            </tr>
+            </tbody>
+        </table>
+
+    </section>
+</div>
+
+<!-- Insert Footer -->
+<div th:replace="~{fragments/footer :: footer}">&nbsp;</div>
+
+</body>
+</html>

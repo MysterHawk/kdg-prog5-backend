@@ -18,5 +18,8 @@ public class PatientService {
         return patientRepository.findAll();
     }
 
+    public Patient getPatientById(Integer id) {
+        return patientRepository.findById(id).orElseThrow(() -> NotFoundException.forPatient(id));
+    }
 
 }

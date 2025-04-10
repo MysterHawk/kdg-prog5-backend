@@ -1,9 +1,12 @@
 package be.kdg.prog5.hcs.controller;
 
 import be.kdg.prog5.hcs.domain.Doctor;
+import be.kdg.prog5.hcs.domain.Patient;
+import be.kdg.prog5.hcs.service.AppointmentService;
 import be.kdg.prog5.hcs.service.DoctorService;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.ModelAndView;
 
@@ -14,9 +17,21 @@ import java.util.List;
 public class DoctorController {
 
     private final DoctorService doctorService;
+    private final AppointmentService appointmentService;
 
-    public DoctorController(DoctorService doctorService) {
+    public DoctorController(DoctorService doctorService, AppointmentService appointmentService) {
         this.doctorService = doctorService;
+        this.appointmentService = appointmentService;
+    }
+
+    @GetMapping("{id}")
+    public ModelAndView getDoctorPage(@PathVariable int id){
+        final Doctor doctor = doctorService.getDoctorById(id);
+        final List<Patient> patients = appointmentService.getAllPatientsForDoctor(doctor);
+        final ModelAndView model = new ModelAndView("doctor");
+        model.addObject("doctor", doctor);
+        model.addObject("patients", patients);
+        return model;
     }
 
     @GetMapping

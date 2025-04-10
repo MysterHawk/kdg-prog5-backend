@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta th:replace="~{fragments/head :: head}" />
+    <title>Appointment Details</title>
+</head>
+<body>
+
+<!-- Insert Navbar -->
+<div th:replace="~{fragments/navbar :: navbar}">&nbsp;</div>
+
+<!-- Insert Main -->
+<div th:replace="~{fragments/main :: main}">
+    <section>
+        <h1>📄 Appointment Details</h1>
+        <p>Information about the appointment and associated prescriptions</p>
+
+        <!-- Appointment info -->
+        <table>
+            <thead>
+            <tr>
+                <th>Appointment ID</th>
+                <th>Doctor</th>
+                <th>Patient</th>
+                <th>Date of Appointment</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td th:text="${appointment.id}">ID</td>
+                <td th:text="${appointment.doctor.name + ' ' + appointment.doctor.surname}">Doctor Name</td>
+                <td th:text="${appointment.patient.name + ' ' + appointment.patient.surname}">Patient Name</td>
+                <td th:text="${appointment.dateAppointment}">Date</td>
+            </tr>
+            </tbody>
+        </table>
+
+        <h2>💊 Prescriptions</h2>
+
+        <!-- Prescription list -->
+        <table>
+            <thead>
+            <tr>
+                <th>Prescription ID</th>
+                <th>Name</th>
+                <th>Quantity</th>
+                <th>Description</th>
+                <th>Type</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="prescription : ${appointment.prescriptions}">
+                <td th:text="${prescription.id}">ID</td>
+                <td th:text="${prescription.name}">Name</td>
+                <td th:text="${prescription.quantity}">Quantity</td>
+                <td th:text="${prescription.description}">Description</td>
+                <td th:text="${prescription.prescriptionType}">Type</td>
+            </tr>
+            </tbody>
+        </table>
+
+    </section>
+</div>
+
+<!-- Insert Footer -->
+<div th:replace="~{fragments/footer :: footer}">&nbsp;</div>
+
+</body>
+</html>

@@ -17,4 +17,7 @@ public class DoctorService {
         return doctorRepository.findAll();
     }
 
+    public Doctor getDoctorById(int id) {
+        return doctorRepository.findById(id).orElseThrow(() -> NotFoundException.forDoctor(id));
+    }
 }
