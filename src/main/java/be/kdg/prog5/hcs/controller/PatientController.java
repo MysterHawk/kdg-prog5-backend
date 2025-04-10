@@ -6,6 +6,8 @@ import be.kdg.prog5.hcs.domain.Patient;
 import be.kdg.prog5.hcs.dto.PatientDto;
 import be.kdg.prog5.hcs.service.AppointmentService;
 import be.kdg.prog5.hcs.service.PatientService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
@@ -15,7 +17,7 @@ import java.util.List;
 @Controller
 @RequestMapping("/patients")
 public class PatientController {
-
+    private final Logger LOGGER = LoggerFactory.getLogger(PatientController.class);
     private final PatientService patientService;
     private final AppointmentService appointmentService;
 
@@ -26,8 +28,14 @@ public class PatientController {
 
     @GetMapping("{id}")
     public ModelAndView getPatientPage(@PathVariable int id){
+        LOGGER.info("Getting patient page for patient with id {}", id);
+
         final Patient patient = patientService.getPatientById(id);
         final List<Appointment> appointments = appointmentService.getAllAppointmentForPatient(patient);
+
+        LOGGER.info("Found patient {} with {} appointments", patient, appointments.size());
+        LOGGER.debug("Appointments: {}", appointments);
+
         final ModelAndView model = new ModelAndView("patient");
         model.addObject("patient", patient);
         model.addObject("appointments", appointments);
@@ -36,7 +44,13 @@ public class PatientController {
 
     @GetMapping
     public ModelAndView getAllPatientsPage(){
+        LOGGER.info("Getting all patients page");
+
         final List<Patient> patients = patientService.getAllPatients();
+
+        LOGGER.info("Found {} patients", patients.size());
+        LOGGER.debug("Patients: {}", patients);
+
         final ModelAndView model = new ModelAndView("all_patients");
         model.addObject("patients", patients);
         return model;
@@ -44,6 +58,8 @@ public class PatientController {
 
     @GetMapping("/new")
     public ModelAndView showCreatePatientForm() {
+        LOGGER.info("Showing create patient page");
+
         ModelAndView modelAndView = new ModelAndView("create_patient");
         modelAndView.addObject("patient", new Patient());
         return modelAndView;
@@ -51,6 +67,7 @@ public class PatientController {
 
     @PostMapping
     public String createPatient(@ModelAttribute PatientDto patient) {
+        LOGGER.info("Creating patient: {}", patient);
         patientService.savePatient(patient);
         return "redirect:/patients"; // or wherever you want after saving
     }

@@ -1,35 +1,50 @@
 package be.kdg.prog5.hcs.service;
 
+import be.kdg.prog5.hcs.controller.PatientController;
 import be.kdg.prog5.hcs.domain.Appointment;
 import be.kdg.prog5.hcs.domain.Doctor;
 import be.kdg.prog5.hcs.domain.Patient;
 import be.kdg.prog5.hcs.domain.exception.NotFoundException;
 import be.kdg.prog5.hcs.repository.AppointmentRepository;
 import jakarta.transaction.Transactional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
 public class AppointmentService {
+    private final Logger LOGGER = LoggerFactory.getLogger(AppointmentService.class);
     private final AppointmentRepository appointmentRepository;
+
     public AppointmentService(AppointmentRepository appointmentRepository) {
         this.appointmentRepository = appointmentRepository;
     }
 
     public List<Appointment> getAllAppointmentForPatient(Patient patient) {
-        return appointmentRepository.findAllByPatient(patient);
+        LOGGER.info("Getting all appointments for patient: {}", patient.getId());
+        List<Appointment> allByPatient = appointmentRepository.findAllByPatient(patient);
+        LOGGER.info("Found {} appointments", allByPatient.size());
+        LOGGER.debug("Appointments: {}", allByPatient);
+        return allByPatient;
     }
 
     public List<Patient> getAllPatientsForDoctor(Doctor doctor) {
-        return appointmentRepository.findAllByDoctor(doctor);
+        LOGGER.info("Getting all patients for doctor: {}", doctor.getId());
+        List<Patient> allByDoctor = appointmentRepository.findAllByDoctor(doctor);
+        LOGGER.info("Found {} patients", allByDoctor.size());
+        LOGGER.debug("Patients: {}", allByDoctor);
+        return allByDoctor;
     }
 
     @Transactional
     public Appointment getAppointmentById(int id) {
+        LOGGER.info("Getting appointment with id: {}", id);
         Appointment appointment = appointmentRepository.findById(id).orElseThrow(() -> NotFoundException.forAppointment(id));
         // Force the loading of the prescriptions collection while the session is still open
         appointment.getPrescriptions().size();  // Triggers loading of prescriptions
+        LOGGER.debug("Appointment: {}", appointment);
         return appointment;
     }
 

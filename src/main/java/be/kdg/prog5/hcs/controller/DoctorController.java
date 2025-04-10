@@ -4,6 +4,8 @@ import be.kdg.prog5.hcs.domain.Doctor;
 import be.kdg.prog5.hcs.domain.Patient;
 import be.kdg.prog5.hcs.service.AppointmentService;
 import be.kdg.prog5.hcs.service.DoctorService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -15,7 +17,7 @@ import java.util.List;
 @Controller
 @RequestMapping("/doctors")
 public class DoctorController {
-
+    private final Logger LOGGER = LoggerFactory.getLogger(DoctorController.class);
     private final DoctorService doctorService;
     private final AppointmentService appointmentService;
 
@@ -26,8 +28,14 @@ public class DoctorController {
 
     @GetMapping("{id}")
     public ModelAndView getDoctorPage(@PathVariable int id){
+        LOGGER.info("Getting doctor page for doctor with id: {}", id);
+
         final Doctor doctor = doctorService.getDoctorById(id);
         final List<Patient> patients = appointmentService.getAllPatientsForDoctor(doctor);
+
+        LOGGER.debug("Doctor: {}", doctor);
+        LOGGER.debug("Patients: {}", patients);
+
         final ModelAndView model = new ModelAndView("doctor");
         model.addObject("doctor", doctor);
         model.addObject("patients", patients);
@@ -36,7 +44,12 @@ public class DoctorController {
 
     @GetMapping
     public ModelAndView getAllDoctorsPage(){
+        LOGGER.info("Getting all doctors page");
+
         final List<Doctor> doctors = doctorService.getAllDoctors();
+
+        LOGGER.debug("Doctors: {}", doctors);
+
         final ModelAndView model = new ModelAndView("all_doctors");
         model.addObject("doctors", doctors);
         return model;
