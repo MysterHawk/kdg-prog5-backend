@@ -19,7 +19,7 @@ public class DoctorService {
     }
     public List<Doctor> getAllDoctors() {
         LOGGER.info("Getting all doctors");
-        List<Doctor> allDoctors = doctorRepository.findAll();
+        final List<Doctor> allDoctors = doctorRepository.findAll();
         LOGGER.info("Found {} doctors", allDoctors.size());
         LOGGER.debug("Found {} doctors", allDoctors);
         return allDoctors;
@@ -27,7 +27,7 @@ public class DoctorService {
 
     public Doctor getDoctorById(int id) {
         LOGGER.info("Getting doctor with id {}", id);
-        Doctor doctor = doctorRepository.findById(id).orElseThrow(() -> NotFoundException.forDoctor(id));
+        final Doctor doctor = doctorRepository.findById(id).orElseThrow(() -> NotFoundException.forDoctor(id));
         LOGGER.debug("Found doctor {}", doctor);
         return doctor;
     }

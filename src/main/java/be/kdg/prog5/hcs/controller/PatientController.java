@@ -60,7 +60,7 @@ public class PatientController {
     public ModelAndView showCreatePatientForm() {
         LOGGER.info("Showing create patient page");
 
-        ModelAndView modelAndView = new ModelAndView("create_patient");
+        final ModelAndView modelAndView = new ModelAndView("create_patient");
         modelAndView.addObject("patient", new Patient());
         return modelAndView;
     }

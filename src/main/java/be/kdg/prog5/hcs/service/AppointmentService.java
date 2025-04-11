@@ -24,7 +24,7 @@ public class AppointmentService {
 
     public List<Appointment> getAllAppointmentForPatient(Patient patient) {
         LOGGER.info("Getting all appointments for patient: {}", patient.getId());
-        List<Appointment> allByPatient = appointmentRepository.findAllByPatient(patient);
+        final List<Appointment> allByPatient = appointmentRepository.findAllByPatient(patient);
         LOGGER.info("Found {} appointments", allByPatient.size());
         LOGGER.debug("Appointments: {}", allByPatient);
         return allByPatient;
@@ -32,7 +32,7 @@ public class AppointmentService {
 
     public List<Patient> getAllPatientsForDoctor(Doctor doctor) {
         LOGGER.info("Getting all patients for doctor: {}", doctor.getId());
-        List<Patient> allByDoctor = appointmentRepository.findAllByDoctor(doctor);
+        final List<Patient> allByDoctor = appointmentRepository.findAllByDoctor(doctor);
         LOGGER.info("Found {} patients", allByDoctor.size());
         LOGGER.debug("Patients: {}", allByDoctor);
         return allByDoctor;
@@ -41,7 +41,7 @@ public class AppointmentService {
     @Transactional
     public Appointment getAppointmentById(int id) {
         LOGGER.info("Getting appointment with id: {}", id);
-        Appointment appointment = appointmentRepository.findById(id).orElseThrow(() -> NotFoundException.forAppointment(id));
+        final Appointment appointment = appointmentRepository.findById(id).orElseThrow(() -> NotFoundException.forAppointment(id));
         // Force the loading of the prescriptions collection while the session is still open
         appointment.getPrescriptions().size();  // Triggers loading of prescriptions
         LOGGER.debug("Appointment: {}", appointment);

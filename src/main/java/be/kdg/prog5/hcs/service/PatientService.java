@@ -23,7 +23,7 @@ public class PatientService {
 
     public List<Patient> getAllPatients() {
         LOGGER.info("Getting all patients");
-        List<Patient> allPatients = patientRepository.findAll();
+        final List<Patient> allPatients = patientRepository.findAll();
         LOGGER.info("Found {} patients", allPatients.size());   
         LOGGER.debug("Found {} patients", allPatients);
         return allPatients;
@@ -31,20 +31,22 @@ public class PatientService {
 
     public Patient getPatientById(Integer id) {
         LOGGER.info("Getting patient with id {}", id);
-        Patient patient = patientRepository.findById(id).orElseThrow(() -> NotFoundException.forPatient(id));
+        final Patient patient = patientRepository.findById(id).orElseThrow(() -> NotFoundException.forPatient(id));
         LOGGER.debug("Found patient {}", patient);
         return patient;
     }
 
     public Patient savePatient(PatientDto patientDto) {
         LOGGER.info("Saving patient {}", patientDto);
-        Patient patient = new Patient();
-        patient.setName(patientDto.getName());
-        patient.setSurname(patientDto.getSurname());
-        patient.setEmail(patientDto.getEmail());
-        patient.setGender(patientDto.getGender());
-        patient.setBirthDate(patientDto.getBirthDate());
-        patient.setAppointments(new ArrayList<>()); // initialize empty appointments
+        final Patient patient = new Patient(
+                null, // id can be null for a new patient since it's usually auto-generated
+                patientDto.getName(),
+                patientDto.getSurname(),
+                patientDto.getEmail(),
+                patientDto.getGender(),
+                patientDto.getBirthDate(),
+                new ArrayList<>() // initialize empty appointments
+        );
         return patientRepository.save(patient);
     }
 
