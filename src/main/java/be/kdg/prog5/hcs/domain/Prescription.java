@@ -1,6 +1,7 @@
 package be.kdg.prog5.hcs.domain;
 
 import be.kdg.prog5.hcs.domain.enums.PrescriptionType;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -24,5 +25,6 @@ public class Prescription {
 
     @ManyToOne
     @JoinColumn(name = "appointment_id")
+    @JsonIgnore
     private Appointment appointment;
 }

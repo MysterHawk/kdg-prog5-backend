@@ -1,6 +1,7 @@
 package be.kdg.prog5.hcs.domain;
 
 import be.kdg.prog5.hcs.domain.enums.Gender;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -32,5 +33,6 @@ public class Patient{
     private Date birthDate;
 
     @OneToMany(mappedBy = "patient", fetch = FetchType.LAZY)
+    @JsonIgnore
     private List<Appointment> appointments;
 }
