@@ -13,6 +13,7 @@ import java.util.Date;
 @AllArgsConstructor
 @NoArgsConstructor
 public class PatientDto {
+    private Integer id;
     @NotBlank(message = "Name is mandatory")
     private String name;
     @NotBlank(message = "Surname is mandatory")
