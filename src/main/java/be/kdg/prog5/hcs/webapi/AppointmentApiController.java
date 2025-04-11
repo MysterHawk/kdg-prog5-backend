@@ -1,0 +1,42 @@
+package be.kdg.prog5.hcs.webapi;
+
+import be.kdg.prog5.hcs.dto.AppointmentDto;
+import be.kdg.prog5.hcs.dto.mapper.AppointmentMapper;
+import be.kdg.prog5.hcs.service.AppointmentService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/appointments")
+public class AppointmentApiController {
+    private final Logger LOGGER = LoggerFactory.getLogger(AppointmentApiController.class);
+    private final AppointmentService appointmentService;
+    private final AppointmentMapper appointmentMapper;
+
+    public AppointmentApiController(AppointmentService appointmentService, AppointmentMapper appointmentMapper) {
+        this.appointmentService = appointmentService;
+        this.appointmentMapper = appointmentMapper;
+    }
+
+
+    @GetMapping
+    public ResponseEntity<List<AppointmentDto>> getAllAppointments(){
+        LOGGER.info("Called restApi to fetch all appointments");
+
+        final List<AppointmentDto> appointments = appointmentService.getAllAppointments()
+                .stream()
+                .map(appointmentMapper::toAppointmentDto)
+                .toList();
+
+        LOGGER.info("Found {} appointments", appointments.size());
+        LOGGER.debug("Appointments {}", appointments);
+
+        return ResponseEntity.ok(appointments);
+    }
+}

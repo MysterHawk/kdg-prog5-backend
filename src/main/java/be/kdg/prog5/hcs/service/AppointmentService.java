@@ -48,5 +48,14 @@ public class AppointmentService {
         return appointment;
     }
 
+    @Transactional
+    public List<Appointment> getAllAppointments(){
+        LOGGER.info("Getting all appointments");
+        final List<Appointment> appointments = appointmentRepository.getAll();
+        LOGGER.info("Found n.{} appointments", appointments.size());
+        LOGGER.debug("Appointments {}", appointments);
+        return appointments;
+    }
+
 
 }

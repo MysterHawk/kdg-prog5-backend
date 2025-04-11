@@ -1,0 +1,3 @@
+### GET all appointments
+
+GET http://localhost:8081/api/appointments

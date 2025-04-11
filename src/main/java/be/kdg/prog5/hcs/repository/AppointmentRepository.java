@@ -17,4 +17,6 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Intege
     List<Appointment> findAllByPatient(Patient patient);
     @Query("select a from Appointment a join fetch a.prescriptions p where a = ?1")
     Appointment findById(Appointment appointment);
+    @Query("select a from Appointment a join fetch a.prescriptions join fetch a.doctor join fetch a.patient")
+    List<Appointment> getAll();
 }
