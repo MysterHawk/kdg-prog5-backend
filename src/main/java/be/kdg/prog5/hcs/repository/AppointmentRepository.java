@@ -21,6 +21,12 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Intege
             "join fetch a.doctor " +
             "join fetch a.patient " +
             "where (a.patient.name like %?1% or a.patient.surname like %?1% or a.patient.email like %?1% ) " +
-            "or (a.doctor.name like %?1% or a.doctor.surname like %?1% or a.doctor.email like %?1%)")
+            "or LOWER(CONCAT(a.patient.name, ' ', a.patient.surname)) LIKE %?1%" +
+            "or (a.doctor.name like %?1% or a.doctor.surname like %?1% or a.doctor.email like %?1%)" +
+            "or LOWER(CONCAT(a.doctor.name, ' ', a.doctor.surname)) LIKE %?1%" +
+            "or TO_CHAR(a.dateAppointment, 'dd-MM-yyyy') like %?1% " +
+            "or TO_CHAR(a.dateAppointment, 'yyyy') like %?1%  " +
+            "or TO_CHAR(a.dateAppointment, 'HH24:MI') like %?1%" +  // time format in 24h and minutes
+            "or a.location like %?1%")
     List<Appointment> searchAllAppointments(String searchTerm);
 }
