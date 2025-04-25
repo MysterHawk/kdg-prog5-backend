@@ -19,4 +19,5 @@ public class AppointmentDto {
     private PatientDto patient;
     private List<Prescription> prescriptions;
     private LocalDateTime dateAppointment;
+    private String location;
 }

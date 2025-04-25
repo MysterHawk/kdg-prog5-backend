@@ -9,13 +9,13 @@ VALUES ('Mary', 'Brown', 'mary.brown@example.com', 'FEMALE', '1982-11-07'),
        ('Michael', 'Wilson', 'michael.wilson@example.com', 'MALE', '1988-02-13');
 
 -- use previously inserted values, use different doctors and patients each time (from previous values)
-INSERT INTO appointments (doctor_id, patient_id, date_appointment)
+INSERT INTO appointments (doctor_id, patient_id, date_appointment, location)
 VALUES ((SELECT id FROM doctors WHERE name = 'Emily' AND surname = 'Johnson'),
        (SELECT id FROM patients WHERE name = 'Mary' AND surname = 'Brown'),
-       '2023-10-15 10:00:00'),
+       '2023-10-15 10:00:00', 'Room 101'),
       ((SELECT id FROM doctors WHERE name = 'Sarah' AND surname = 'Smith'),
        (SELECT id FROM patients WHERE name = 'David' AND surname = 'Lee'),
-       '2023-10-20 14:30:00');
+       '2023-10-20 14:30:00', 'Room 202');
 
 -- Insert a prescription for an appointment using previously inserted values
 -- example of a prescription type

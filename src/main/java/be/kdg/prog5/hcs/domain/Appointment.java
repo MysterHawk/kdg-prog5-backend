@@ -32,4 +32,7 @@ public class Appointment {
 
     @OneToMany(mappedBy = "appointment", fetch = FetchType.LAZY)
     private List<Prescription> prescriptions;
+
+    @Column(name = "location")
+    private String location;
 }
