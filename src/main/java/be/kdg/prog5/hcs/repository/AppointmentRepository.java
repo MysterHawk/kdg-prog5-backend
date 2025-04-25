@@ -3,7 +3,6 @@ package be.kdg.prog5.hcs.repository;
 import be.kdg.prog5.hcs.domain.Appointment;
 import be.kdg.prog5.hcs.domain.Doctor;
 import be.kdg.prog5.hcs.domain.Patient;
-import be.kdg.prog5.hcs.domain.Prescription;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
@@ -17,6 +16,11 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Intege
     List<Appointment> findAllByPatient(Patient patient);
     @Query("select a from Appointment a join fetch a.prescriptions p where a = ?1")
     Appointment findById(Appointment appointment);
-    @Query("select a from Appointment a join fetch a.prescriptions join fetch a.doctor join fetch a.patient")
-    List<Appointment> getAll();
+    @Query("select a from Appointment a " +
+            "join fetch a.prescriptions " +
+            "join fetch a.doctor " +
+            "join fetch a.patient " +
+            "where (a.patient.name like %?1% or a.patient.surname like %?1% or a.patient.email like %?1% ) " +
+            "or (a.doctor.name like %?1% or a.doctor.surname like %?1% or a.doctor.email like %?1%)")
+    List<Appointment> searchAllAppointments(String searchTerm);
 }

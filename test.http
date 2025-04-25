@@ -1,3 +1,10 @@
-### GET all appointments
+### GET all appointments (searchTerm is empty will get all)
 
-GET http://localhost:8081/api/appointments
+GET http://localhost:8081/api/appointmentste
+
+### Get all appointments (searchTerm is not empty will get all appointments that match the searchTerm)
+GET http://localhost:8081/api/appointments?searchTerm=david
+
+
+### Get all appointments (with searchTerm but you get 404)
+GET http://localhost:8081/api/appointments?searchTerm=asd

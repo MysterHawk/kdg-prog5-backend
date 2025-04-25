@@ -1,6 +1,5 @@
 package be.kdg.prog5.hcs.service;
 
-import be.kdg.prog5.hcs.controller.PatientController;
 import be.kdg.prog5.hcs.domain.Appointment;
 import be.kdg.prog5.hcs.domain.Doctor;
 import be.kdg.prog5.hcs.domain.Patient;
@@ -49,9 +48,15 @@ public class AppointmentService {
     }
 
     @Transactional
-    public List<Appointment> getAllAppointments(){
-        LOGGER.info("Getting all appointments");
-        final List<Appointment> appointments = appointmentRepository.getAll();
+    public List<Appointment> searchAppointments(String searchTerm) {
+        LOGGER.info("searching all appointments");
+
+        if (searchTerm.isEmpty()) {
+            LOGGER.info("Search term is empty, returning all appointments");
+            searchTerm = "%";
+        }
+
+        final List<Appointment> appointments = appointmentRepository.searchAllAppointments(searchTerm);
         LOGGER.info("Found n.{} appointments", appointments.size());
         LOGGER.debug("Appointments {}", appointments);
         return appointments;
