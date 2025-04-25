@@ -56,6 +56,9 @@ public class AppointmentService {
             searchTerm = "%";
         }
 
+
+        LOGGER.info("Searching appointments with term: {}", searchTerm);
+
         final List<Appointment> appointments = appointmentRepository.searchAllAppointments(searchTerm);
         LOGGER.info("Found n.{} appointments", appointments.size());
         LOGGER.debug("Appointments {}", appointments);
