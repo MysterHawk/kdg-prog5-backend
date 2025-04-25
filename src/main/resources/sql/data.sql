@@ -15,7 +15,10 @@ VALUES ((SELECT id FROM doctors WHERE name = 'Emily' AND surname = 'Johnson'),
        '2023-10-15 10:00:00', 'Room 101'),
       ((SELECT id FROM doctors WHERE name = 'Sarah' AND surname = 'Smith'),
        (SELECT id FROM patients WHERE name = 'David' AND surname = 'Lee'),
-       '2023-10-20 14:30:00', 'Room 202');
+       '2023-10-20 14:30:00', 'Room 202'),
+      ((SELECT id FROM doctors WHERE name = 'Alex' AND surname = 'Green'),
+       (SELECT id FROM patients WHERE name = 'Michael' AND surname = 'Wilson'),
+       '2025-10-25 09:15:00', 'Room 303');
 
 -- Insert a prescription for an appointment using previously inserted values
 -- example of a prescription type
@@ -34,4 +37,11 @@ VALUES ((SELECT id FROM appointments WHERE doctor_id = (SELECT id FROM doctors W
        5,
        'Follow the diet plan provided, daily, vegetables and fruits 3 times a day',
        'Diet Plan',
-       'DIET');
+       'DIET'),
+       ((SELECT id FROM appointments WHERE doctor_id = (SELECT id FROM doctors WHERE name = 'Alex' AND surname = 'Green')
+                                       AND patient_id = (SELECT id FROM patients WHERE name = 'Michael' AND surname = 'Wilson')
+                                       AND date_appointment = '2025-10-25 09:15:00'),
+        2,
+        'Take two tablets twice a day',
+        'Ibuprofen',
+        'MEDICATION');
