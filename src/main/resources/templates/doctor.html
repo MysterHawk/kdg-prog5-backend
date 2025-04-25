@@ -16,7 +16,7 @@
         <p>Here you will find information about a doctor and their patients</p>
 
         <!-- Doctor info -->
-        <table>
+        <table class="table table-bordered">
             <thead>
             <tr>
                 <th>ID</th>
@@ -34,7 +34,7 @@
                 <td th:text="${doctor.surname}">Surname</td>
                 <td th:text="${doctor.email}">Email</td>
                 <td th:text="${doctor.gender}">Gender</td>
-                <td th:text="${#dates.format(doctor.birthDate, 'yyyy-MM-dd')}">Birth Date</td>
+                <td th:text="${#dates.format(doctor.birthDate, 'dd-MM-yyyy')}">Birth Date</td>
             </tr>
             </tbody>
         </table>
@@ -42,7 +42,7 @@
         <h2>🧑‍🤝‍🧑 Patients</h2>
 
         <!-- Patients of the doctor -->
-        <table>
+        <table class="table table-bordered">
             <thead>
             <tr>
                 <th>Patient ID</th>
@@ -60,7 +60,7 @@
                 <td th:text="${patient.surname}">Surname</td>
                 <td th:text="${patient.email}">Email</td>
                 <td th:text="${patient.gender}">Gender</td>
-                <td th:text="${#dates.format(patient.birthDate, 'yyyy-MM-dd')}">Birth Date</td>
+                <td th:text="${#dates.format(patient.birthDate, 'dd-MM-yyyy')}">Birth Date</td>
             </tr>
             </tbody>
         </table>

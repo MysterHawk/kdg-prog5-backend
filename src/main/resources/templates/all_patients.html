@@ -17,7 +17,7 @@
 
         <a href="/patients/new" class="btn btn-primary">Add new patient</a>
 
-        <table>
+        <table class="table table-bordered mt-3">
             <thead>
             <tr>
                 <th>ID</th>
@@ -35,7 +35,7 @@
                 <td th:text="${patient.surname}">Surname</td>
                 <td th:text="${patient.email}">Email</td>
                 <td th:text="${patient.gender}">Gender</td>
-                <td th:text="${#dates.format(patient.birthDate, 'yyyy-MM-dd')}">Birth Date</td>
+                <td th:text="${#dates.format(patient.birthDate, 'dd-MM-yyyy')}">Birth Date</td>
             </tr>
             </tbody>
         </table>

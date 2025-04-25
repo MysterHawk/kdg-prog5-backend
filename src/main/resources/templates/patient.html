@@ -16,7 +16,7 @@
         <p>Here you will find information about a patient and their appointments</p>
 
         <!-- Patient info -->
-        <table>
+        <table class="table table-bordered">
             <thead>
             <tr>
                 <th>ID</th>
@@ -34,7 +34,7 @@
                 <td th:text="${patient.surname}">Surname</td>
                 <td th:text="${patient.email}">Email</td>
                 <td th:text="${patient.gender}">Gender</td>
-                <td th:text="${#dates.format(patient.birthDate, 'yyyy-MM-dd')}">Birth Date</td>
+                <td th:text="${#dates.format(patient.birthDate, 'dd-MM-yyyy')}">Birth Date</td>
             </tr>
             </tbody>
         </table>
@@ -42,7 +42,7 @@
         <h2>📅 Appointments</h2>
 
         <!-- Appointments list -->
-        <table>
+        <table class="table table-bordered">
             <thead>
             <tr>
                 <th>Appointment ID</th>
@@ -54,7 +54,7 @@
             <tbody>
             <tr th:each="appointment : ${appointments}">
                 <td><a href="#" th:href="@{/appointments/{id}(id=${appointment.id})}" th:text="${appointment.id}">ID</a></td>
-                <td th:text="${#temporals.format(appointment.dateAppointment, 'yyyy-MM-dd HH:mm')}">Date</td>
+                <td th:text="${#temporals.format(appointment.dateAppointment, 'dd-MM-yyyy HH:mm')}">Date</td>
                 <td th:text="${appointment.doctor.name}">Doctor Name</td>
                 <td th:text="${appointment.doctor.surname}">Doctor Surname</td>
             </tr>

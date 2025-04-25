@@ -16,7 +16,7 @@
         <p>Information about the appointment and associated prescriptions</p>
 
         <!-- Appointment info -->
-        <table>
+        <table class="table table-bordered">
             <thead>
             <tr>
                 <th>Appointment ID</th>
@@ -30,7 +30,7 @@
                 <td th:text="${appointment.id}">ID</td>
                 <td th:text="${appointment.doctor.name + ' ' + appointment.doctor.surname}">Doctor Name</td>
                 <td th:text="${appointment.patient.name + ' ' + appointment.patient.surname}">Patient Name</td>
-                <td th:text="${appointment.dateAppointment}">Date</td>
+                <td th:text="${#temporals.format(appointment.dateAppointment, 'dd-MM-yyyy HH:mm')}">Date</td>
             </tr>
             </tbody>
         </table>
@@ -38,7 +38,7 @@
         <h2>💊 Prescriptions</h2>
 
         <!-- Prescription list -->
-        <table>
+        <table class="table table-bordered">
             <thead>
             <tr>
                 <th>Prescription ID</th>

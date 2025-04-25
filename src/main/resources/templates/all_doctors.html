@@ -15,7 +15,7 @@
     <h1>🥼 Doctors page</h1>
     <p>Here you will find a list of available doctors</p>
 
-    <table>
+    <table class="table table-bordered">
       <thead>
       <tr>
         <th>ID</th>
@@ -33,7 +33,7 @@
         <td th:text="${doctor.surname}">Surname</td>
         <td th:text="${doctor.email}">Email</td>
         <td th:text="${doctor.gender}">Gender</td>
-        <td th:text="${#dates.format(doctor.birthDate, 'yyyy-MM-dd')}">Birth Date</td>
+        <td th:text="${#dates.format(doctor.birthDate, 'dd-MM-yyyy')}">Birth Date</td>
       </tr>
       </tbody>
     </table>
