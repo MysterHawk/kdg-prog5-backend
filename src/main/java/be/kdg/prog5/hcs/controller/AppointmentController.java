@@ -36,4 +36,10 @@ public class AppointmentController {
 
         return model;
     }
+
+    @GetMapping
+    public String getAppointmentsPage() {
+        LOGGER.info("Called appointments page");
+        return "all_appointments";
+    }
 }
