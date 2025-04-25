@@ -38,6 +38,10 @@ public class AppointmentApiController {
         LOGGER.info("Found {} appointments", appointments.size());
         LOGGER.debug("Appointments {}", appointments);
 
-        return ResponseEntity.ok(appointments);
+        if (appointments.isEmpty()) {
+            return ResponseEntity.noContent().build(); // 204 No Content
+        }
+
+        return ResponseEntity.ok(appointments); // 200 OK
     }
 }
