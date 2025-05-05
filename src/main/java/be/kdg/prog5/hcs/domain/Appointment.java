@@ -30,7 +30,7 @@ public class Appointment {
     @Column(name = "date_appointment")
     private LocalDateTime dateAppointment;
 
-    @OneToMany(mappedBy = "appointment", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "appointment", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private List<Prescription> prescriptions;
 
     @Column(name = "location")
