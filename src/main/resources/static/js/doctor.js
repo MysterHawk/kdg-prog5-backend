@@ -8,7 +8,13 @@ document.addEventListener("DOMContentLoaded", function () {
     const doctorId = pathParts[pathParts.length - 1];
 
     // Fetch doctor data from the API
-    fetch(`/api/doctors/${doctorId}`)
+    fetch(`/api/doctors/${doctorId}`,
+        {
+            method: "GET",
+            headers: {
+                "Content-Type": "application/json"
+            }
+        })
         .then(response => {
             if (!response.ok) {
                 throw new Error(`HTTP error! Status: ${response.status}`);

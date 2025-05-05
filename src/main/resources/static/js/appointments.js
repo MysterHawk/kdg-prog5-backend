@@ -14,7 +14,12 @@ document.addEventListener("DOMContentLoaded", function () {
         const baseUrl = "/api/appointments";
         const url = searchTerm ? `${baseUrl}?searchTerm=${encodeURIComponent(searchTerm)}` : baseUrl;
 
-        fetch(url)
+        fetch(url, {
+            method: "GET",
+            headers: {
+                "Content-Type": "application/json"
+            }
+        })
             .then(response => {
                 if (response.status === 204) {
                     // No content, handle accordingly (down below)
