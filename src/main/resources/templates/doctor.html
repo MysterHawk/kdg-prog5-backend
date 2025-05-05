@@ -3,6 +3,7 @@
 <head>
     <meta th:replace="~{fragments/head :: head}" />
     <title>Doctor Details</title>
+    <script type="module" src="/js/doctor.js" defer></script>
 </head>
 <body>
 
@@ -29,12 +30,12 @@
             </thead>
             <tbody>
             <tr>
-                <td th:text="${doctor.id}">ID</td>
-                <td th:text="${doctor.name}">Name</td>
-                <td th:text="${doctor.surname}">Surname</td>
-                <td th:text="${doctor.email}">Email</td>
-                <td th:text="${doctor.gender}">Gender</td>
-                <td th:text="${#dates.format(doctor.birthDate, 'dd-MM-yyyy')}">Birth Date</td>
+                <td id="doctorId">ID</td>
+                <td id="doctorName">Name</td>
+                <td id="doctorSurname">Surname</td>
+                <td id="doctorEmail">Email</td>
+                <td id="doctorGender">Gender</td>
+                <td id="doctorBirthDate">Birth Date</td>
             </tr>
             </tbody>
         </table>

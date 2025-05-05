@@ -8,3 +8,7 @@ GET http://localhost:8081/api/appointments?searchTerm=david
 
 ### Get all appointments (with searchTerm that doesn't match any appointment, so you get 204 no content)
 GET http://localhost:8081/api/appointments?searchTerm=asd
+
+
+### Get a doctor by id
+GET http://localhost:8081/api/doctors/1

@@ -1,0 +1,33 @@
+package be.kdg.prog5.hcs.webapi;
+
+import be.kdg.prog5.hcs.dto.DoctorDto;
+import be.kdg.prog5.hcs.dto.mapper.DoctorMapper;
+import be.kdg.prog5.hcs.service.DoctorService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/doctors")
+public class DoctorApiController {
+    private final Logger LOGGER = LoggerFactory.getLogger(DoctorApiController.class);
+    private final DoctorService doctorService;
+    private final DoctorMapper doctorMapper;
+
+    public DoctorApiController(DoctorService doctorService, DoctorMapper doctorMapper) {
+        this.doctorService = doctorService;
+        this.doctorMapper = doctorMapper;
+    }
+
+    @GetMapping("{id}")
+    public ResponseEntity<DoctorDto> getDoctor(@PathVariable Integer id) {
+        LOGGER.info("GET /api/doctor");
+        DoctorDto doctor = doctorMapper.toDoctorDto(doctorService.getDoctorById(id));
+
+        return ResponseEntity.ok(doctor);
+    }
+}
