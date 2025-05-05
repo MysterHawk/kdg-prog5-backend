@@ -11,7 +11,7 @@ document.addEventListener("DOMContentLoaded", function () {
     let debounceTimer;
 
     function fetchAppointments(searchTerm = "") {
-        const baseUrl = "http://localhost:8081/api/appointments";
+        const baseUrl = "/api/appointments";
         const url = searchTerm ? `${baseUrl}?searchTerm=${encodeURIComponent(searchTerm)}` : baseUrl;
 
         fetch(url)
@@ -62,11 +62,19 @@ document.addEventListener("DOMContentLoaded", function () {
                     const locationCell = document.createElement("td");
                     locationCell.textContent = appointment.location;
 
+                    const actionsCell = document.createElement("td");
+                    const deleteButton = document.createElement("button");
+                    deleteButton.classList.add("btn", "btn-danger");
+                    deleteButton.textContent = "Delete";
+                    deleteButton.addEventListener("click", () => deleteAppointment(appointment.id));
+                    actionsCell.appendChild(deleteButton);
+
                     row.appendChild(idCell);
                     row.appendChild(dateTimeCell);
                     row.appendChild(patientCell);
                     row.appendChild(doctorCell);
                     row.appendChild(locationCell);
+                    row.appendChild(actionsCell);
 
                     tableBody.appendChild(row);
                 });
@@ -87,6 +95,23 @@ document.addEventListener("DOMContentLoaded", function () {
                 // Log actual errors
                 console.error("Error fetching appointments:", error);
             });
+    }
+
+    function deleteAppointment(appointmentId) {
+        if(!confirm(`Are you sure you want to delete appointment with ID ${appointmentId}?`))
+            return;
+
+        fetch(`/api/appointments/${appointmentId}`, {
+            method: "DELETE",
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error("Failed to delete appointment");
+            }
+            // Refresh the table after successful deletion
+            fetchAppointments();
+        })
+        .catch(error => console.error("Error deleting appointment:", error));
     }
 
     // Initial load

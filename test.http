@@ -17,3 +17,10 @@ Accept: application/json
 ### Get a doctor by id (with id that doesn't exist, so you get 404 not found)
 GET http://localhost:8081/api/doctors/45
 Accept: application/json
+
+### Delete appointment by id
+DELETE http://localhost:8081/api/appointments/1
+
+### Delete appointment by id (with id that doesn't exist, so you get 404 not found)
+DELETE http://localhost:8081/api/appointments/45
+

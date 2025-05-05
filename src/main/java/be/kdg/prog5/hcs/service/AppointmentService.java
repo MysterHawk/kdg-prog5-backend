@@ -66,4 +66,14 @@ public class AppointmentService {
     }
 
 
+    public void deleteAppointment(Integer id) {
+        LOGGER.info("Deleting appointment with id: {}", id);
+
+        // Check if the appointment exists
+        if(!appointmentRepository.existsById(id))
+            throw NotFoundException.forAppointment(id);
+
+        appointmentRepository.deleteById(id);
+        LOGGER.info("Deleted appointment with id: {}", id);
+    }
 }

@@ -6,10 +6,7 @@ import be.kdg.prog5.hcs.service.AppointmentService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -43,5 +40,12 @@ public class AppointmentApiController {
         }
 
         return ResponseEntity.ok(appointments); // 200 OK
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteAppointment(@PathVariable("id") Integer id) {
+        LOGGER.info("Called restApi to delete appointment with id {}", id);
+        appointmentService.deleteAppointment(id);
+        return ResponseEntity.noContent().build(); // 204 No Content
     }
 }
