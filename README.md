@@ -27,7 +27,152 @@ A prescription can be of various types, including medication, therapy, diet, lab
 - A doctor can have multiple appointments (1-N).
 - An appointment can have multiple prescriptions (1-N).
 
-Fundamentally the appointment entity is the Many-to-Many relationship between patient and doctor.
+Fundamentally, the appointment entity is the Many-to-Many relationship between patient and doctor.
+
+### Week 2:
+
+- **Searching Appointment (OK):**
+
+Searches for appointments by patient name, surname, email, doctor name/surname/email, date of appointment (dd-MM-yyyy, yyyy, HH24:MI), or location.
+
+(in this case the name of the patient is david)
+
+```http request
+GET http://localhost:8081/api/appointments?searchTerm=david
+Accept: application/json
+```
+
+- _Response:_
+
+```http request
+HTTP/1.1 200
+Content-Type: application/json
+```
+
+```json
+[
+{
+    "id": 2,
+    "doctor": {
+      "id": 2,
+      "name": "Sarah",
+      "surname": "Smith",
+      "email": "sarah.smith@example.com",
+      "gender": "FEMALE",
+      "birthDate": "1975-06-17T23:00:00.000+00:00"
+    },
+    "patient": {
+      "id": 2,
+      "name": "David",
+      "surname": "Lee",
+      "email": "david.lee@example.com",
+      "gender": "MALE",
+      "birthDate": "1993-04-24T22:00:00.000+00:00"
+    },
+    "prescriptions": [
+      {
+        "id": 2,
+        "name": "Diet Plan",
+        "quantity": 5,
+        "description": "Follow the diet plan provided, daily, vegetables and fruits 3 times a day",
+        "prescriptionType": "DIET"
+      }
+    ],
+"dateAppointment": "2023-10-20T14:30:00",
+"location": "Room 202"
+}
+]
+```
+
+- **Search for appointment (204 not found)**:
+
+```http request
+GET http://localhost:8081/api/appointments?searchTerm=asd
+Accept: application/json
+```
+
+- _Response:_
+
+```http request
+HTTP/1.1 204 
+...
+
+<Response body is empty>
+```
+
+
+- **Get a doctor by id (OK):**
+
+```http request
+GET http://localhost:8081/api/doctors/1
+Accept: application/json
+```
+
+- _Response:_
+
+```http request
+HTTP/1.1 200 
+Content-Type: application/json
+```
+
+```json
+{
+  "id": 1,
+  "name": "Emily",
+  "surname": "Johnson",
+  "email": "emily.johnson@example.com",
+  "gender": "FEMALE",
+  "birthDate": "1978-09-22T22:00:00.000+00:00"
+}
+```
+
+- **Get a doctor by id (404 not found):**
+
+```http request
+GET http://localhost:8081/api/doctors/45
+Accept: application/json
+```
+
+- _Response:_
+
+```http request
+HTTP/1.1 404
+```
+
+```json
+{
+  "message": "Doctor with ID 45 was not found"
+}
+```
+
+- **Delete an appointment (OK):**
+
+```http request
+DELETE http://localhost:8081/api/appointments/1
+```
+
+- _Response:_
+
+```http request
+HTTP/1.1 204
+...
+
+<Response body is empty>
+```
+
+- **Delete an appointment (404 not found):**
+
+```http request
+DELETE http://localhost:8081/api/appointments/45
+```
+
+- _Response:_
+
+```json
+{
+  "message": "Appointment with ID 45 was not found"
+}
+```
 
 ### Requirements:
 
