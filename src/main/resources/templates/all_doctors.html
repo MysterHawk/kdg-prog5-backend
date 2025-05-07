@@ -35,7 +35,7 @@
         <td th:text="${doctor.surname}">Surname</td>
         <td th:text="${doctor.email}">Email</td>
         <td th:text="${doctor.gender}">Gender</td>
-        <td th:text="${#dates.format(doctor.birthDate, 'dd-MM-yyyy')}">Birth Date</td>
+        <td th:text="${#temporals.format(doctor.birthDate, 'dd-MM-yyyy')}">Birth Date</td>
       </tr>
       </tbody>
     </table>

@@ -8,6 +8,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDate;
 import java.util.Date;
 import java.util.List;
 
@@ -30,7 +31,7 @@ public class Doctor{
   @Enumerated(EnumType.STRING)
   private Gender gender;
   @Column(name = "birthDate")
-  private Date birthDate;
+  private LocalDate birthDate;
 
   @OneToMany(mappedBy = "doctor", fetch = FetchType.LAZY)
   @JsonIgnore
