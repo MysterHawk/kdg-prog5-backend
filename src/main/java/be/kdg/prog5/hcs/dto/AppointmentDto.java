@@ -12,7 +12,6 @@ import java.util.List;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@Getter
 public class AppointmentDto {
     private int id;
     private DoctorDto doctor;

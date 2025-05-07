@@ -9,4 +9,5 @@ import static org.mapstruct.MappingConstants.ComponentModel.SPRING;
 @Mapper(componentModel = SPRING)
 public interface DoctorMapper {
     DoctorDto toDoctorDto(Doctor doctor);
+    Doctor toDoctor(DoctorDto doctorDto);
 }
