@@ -1,14 +1,17 @@
 package be.kdg.prog5.hcs.service;
 
 import be.kdg.prog5.hcs.domain.Patient;
+import be.kdg.prog5.hcs.domain.enums.Gender;
 import be.kdg.prog5.hcs.domain.exception.NotFoundException;
 import be.kdg.prog5.hcs.dto.PatientDto;
+import be.kdg.prog5.hcs.dto.PatientPatchDto;
 import be.kdg.prog5.hcs.dto.mapper.PatientMapper;
 import be.kdg.prog5.hcs.repository.PatientRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -44,4 +47,33 @@ public class PatientService {
         patientRepository.save(patient);
     }
 
+    // update patient using a patch method
+    public void updatePatient(Integer id, PatientPatchDto dto) {
+        LOGGER.info("Updating patient with id {}", id);
+        final Patient patient = patientRepository.findById(id).orElseThrow(() -> NotFoundException.forPatient(id));
+
+        // compare the new patient with the old patient and update the fields that are different
+        if (dto.getName() != null && !dto.getName().equals(patient.getName()))
+            patient.setName(dto.getName());
+        if (dto.getSurname() != null && !dto.getSurname().equals(patient.getSurname()))
+            patient.setSurname(dto.getSurname());
+        if (dto.getGender() != null){
+            // convert string to enum and then compare it with the old gender
+            final Gender gender = Gender.valueOf(dto.getGender().toUpperCase());
+            if (!gender.equals(patient.getGender()))
+                patient.setGender(gender);
+        }
+
+        if (dto.getBirthDate() != null)
+        {
+            // convert string to local date and then compare it with the old birth date
+            final LocalDate birthDate = LocalDate.parse(dto.getBirthDate());
+            if (!birthDate.equals(patient.getBirthDate()))
+                patient.setBirthDate(birthDate);
+        }
+        if (dto.getEmail() != null && !dto.getEmail().equals(patient.getEmail()))
+            patient.setEmail(dto.getEmail());
+
+        patientRepository.save(patient);
+    }
 }

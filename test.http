@@ -44,6 +44,33 @@ Accept: application/json
 
 {
   "name": "Anthony",
-  "surname": "Fauci"
+  "surname": "Fauci",
+  "gender": "asd"
+}
+
+### Update information of a patient
+
+PATCH http://localhost:8081/api/patients/1
+Content-Type: application/json
+Accept: application/json
+
+{
+  "name": "Matilda",
+  "gender": "OTHER"
+}
+
+
+### Update information of a patient (400 error)
+
+PATCH http://localhost:8081/api/patients/1
+Content-Type: application/json
+Accept: application/json
+
+{
+  "name": "",
+  "surname": "",
+  "email": "asd",
+  "gender": "asd",
+  "birthDate": "2026"
 }
 
