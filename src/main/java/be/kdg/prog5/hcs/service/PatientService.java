@@ -3,6 +3,7 @@ package be.kdg.prog5.hcs.service;
 import be.kdg.prog5.hcs.domain.Patient;
 import be.kdg.prog5.hcs.domain.exception.NotFoundException;
 import be.kdg.prog5.hcs.dto.PatientDto;
+import be.kdg.prog5.hcs.dto.mapper.PatientMapper;
 import be.kdg.prog5.hcs.repository.PatientRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,9 +16,11 @@ import java.util.List;
 public class PatientService {
     private final Logger LOGGER = LoggerFactory.getLogger(PatientService.class);
     private final PatientRepository patientRepository;
+    private final PatientMapper patientMapper;
 
-    public PatientService(PatientRepository patientRepository) {
+    public PatientService(PatientRepository patientRepository, PatientMapper patientMapper) {
         this.patientRepository = patientRepository;
+        this.patientMapper = patientMapper;
     }
 
     public List<Patient> getAllPatients() {
@@ -37,15 +40,7 @@ public class PatientService {
 
     public void savePatient(PatientDto patientDto) {
         LOGGER.info("Saving patient {}", patientDto);
-        final Patient patient = new Patient(
-                null, // id can be null for a new patient since it's usually auto-generated
-                patientDto.getName(),
-                patientDto.getSurname(),
-                patientDto.getEmail(),
-                patientDto.getGender(),
-                patientDto.getBirthDate(),
-                new ArrayList<>() // initialize empty appointments
-        );
+        final Patient patient = patientMapper.toPatient(patientDto); // used mapper to convert dto to entity
         patientRepository.save(patient);
     }
 
