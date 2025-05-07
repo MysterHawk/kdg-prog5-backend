@@ -1,13 +1,25 @@
 package be.kdg.prog5.hcs.dto.mapper;
 
 import be.kdg.prog5.hcs.domain.Patient;
+import be.kdg.prog5.hcs.domain.enums.Gender;
 import be.kdg.prog5.hcs.dto.PatientDto;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.Mappings;
 
 import static org.mapstruct.MappingConstants.ComponentModel.SPRING;
 
 @Mapper(componentModel = SPRING)
 public interface PatientMapper {
+    @Mappings({
+            @Mapping(target = "birthDate", source = "birthDate", dateFormat = "yyyy-MM-dd"),
+            @Mapping(target = "gender", source = "gender")
+    })
     PatientDto toPatientDto(Patient patient);
+    @Mappings({
+            @Mapping(target = "birthDate", source = "birthDate", dateFormat = "yyyy-MM-dd"),
+            @Mapping(target = "gender", source = "gender")
+    })
+    Patient toPatient(PatientDto patientDto);
 }
 

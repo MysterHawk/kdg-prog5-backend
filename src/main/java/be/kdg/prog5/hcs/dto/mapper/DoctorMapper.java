@@ -3,11 +3,21 @@ package be.kdg.prog5.hcs.dto.mapper;
 import be.kdg.prog5.hcs.domain.Doctor;
 import be.kdg.prog5.hcs.dto.DoctorDto;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.Mappings;
 
 import static org.mapstruct.MappingConstants.ComponentModel.SPRING;
 
 @Mapper(componentModel = SPRING)
 public interface DoctorMapper {
+    @Mappings({
+            @Mapping(target = "birthDate", source = "birthDate", dateFormat = "yyyy-MM-dd"),
+            @Mapping(target = "gender", source = "gender")
+    })
     DoctorDto toDoctorDto(Doctor doctor);
+    @Mappings({
+            @Mapping(target = "birthDate", source = "birthDate", dateFormat = "yyyy-MM-dd"),
+            @Mapping(target = "gender", source = "gender")
+    })
     Doctor toDoctor(DoctorDto doctorDto);
 }
