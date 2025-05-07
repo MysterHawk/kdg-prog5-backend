@@ -2,6 +2,7 @@ package be.kdg.prog5.hcs.dto;
 
 import be.kdg.prog5.hcs.domain.enums.Gender;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -20,8 +21,9 @@ public class PatientDto {
     private String surname;
     @NotBlank(message = "Email is mandatory")
     private String email;
-    @NotBlank(message = "Gender is mandatory")
+    @NotNull(message = "Gender is mandatory")
     private Gender gender;
+    @NotNull(message = "Birth date is mandatory")
     @DateTimeFormat(pattern = "yyyy-MM-dd")
     private Date birthDate;
 }
