@@ -54,4 +54,10 @@ public class DoctorController {
         model.addObject("doctors", doctors);
         return model;
     }
+
+    @GetMapping("/new")
+    public String getNewDoctorPage(){
+        LOGGER.info("Getting new doctor page");
+        return "create_doctor";
+    }
 }
