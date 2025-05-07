@@ -24,3 +24,26 @@ DELETE http://localhost:8081/api/appointments/1
 ### Delete appointment by id (with id that doesn't exist, so you get 404 not found)
 DELETE http://localhost:8081/api/appointments/45
 
+### Create a new doctor
+POST http://localhost:8081/api/doctors
+Content-Type: application/json
+Accept: application/json
+
+{
+    "name": "John",
+    "surname": "Doe",
+    "email": "john.doe@mail.com",
+    "gender": "MALE",
+    "birthDate": "1990-01-01"
+}
+
+### Create a new doctor (400 error)
+POST http://localhost:8081/api/doctors
+Content-Type: application/json
+Accept: application/json
+
+{
+  "name": "Anthony",
+  "surname": "Fauci"
+}
+

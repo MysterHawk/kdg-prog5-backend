@@ -3,13 +3,12 @@ package be.kdg.prog5.hcs.webapi;
 import be.kdg.prog5.hcs.dto.DoctorDto;
 import be.kdg.prog5.hcs.dto.mapper.DoctorMapper;
 import be.kdg.prog5.hcs.service.DoctorService;
+import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/doctors")
@@ -29,5 +28,12 @@ public class DoctorApiController {
         DoctorDto doctor = doctorMapper.toDoctorDto(doctorService.getDoctorById(id));
 
         return ResponseEntity.ok(doctor);
+    }
+
+    @PostMapping
+    public ResponseEntity<DoctorDto> createDoctor(@RequestBody @Valid DoctorDto doctorDto) {
+        LOGGER.info("POST /api/doctor");
+        DoctorDto doctor = doctorMapper.toDoctorDto(doctorService.createDoctor(doctorDto));
+        return new ResponseEntity<DoctorDto>(doctor, HttpStatus.CREATED);
     }
 }
