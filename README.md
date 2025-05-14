@@ -37,19 +37,19 @@ Searches for appointments by patient name, surname, email, doctor name/surname/e
 
 (in this case the name of the patient is david)
 
-```
+```http
 GET http://localhost:8081/api/appointments?searchTerm=david
 Accept: application/json
 ```
 
 - _Response:_
 
-```
+```http
 HTTP/1.1 200
 Content-Type: application/json
 ```
 
-```
+```json
 [
 {
     "id": 2,
@@ -86,37 +86,37 @@ Content-Type: application/json
 
 - **Search for appointment (204 not found)**:
 
-```
+```http
 GET http://localhost:8081/api/appointments?searchTerm=asd
 Accept: application/json
 ```
 
 - _Response:_
 
-```
+```http
 HTTP/1.1 204
 ```
 
-```
+```json
 <Response body is empty>
 ```
 
 
 - **Get a doctor by id (OK):**
 
-```
+```http
 GET http://localhost:8081/api/doctors/1
 Accept: application/json
 ```
 
 - _Response:_
 
-```
+```http
 HTTP/1.1 200
 Content-Type: application/json
 ```
 
-```
+```json
 {
   "id": 1,
   "name": "Emily",
@@ -129,18 +129,18 @@ Content-Type: application/json
 
 - **Get a doctor by id (404 not found):**
 
-```
+```http
 GET http://localhost:8081/api/doctors/45
 Accept: application/json
 ```
 
 - _Response:_
 
-```
+```http
 HTTP/1.1 404
 ```
 
-```
+```json
 {
   "message": "Doctor with ID 45 was not found"
 }
@@ -148,32 +148,33 @@ HTTP/1.1 404
 
 - **Delete an appointment (OK):**
 
-```
+```http
 DELETE http://localhost:8081/api/appointments/1
 ```
 
 - _Response:_
 
-```
+```http
 HTTP/1.1 204
 ```
-```
+
+```json
 <Response body is empty>
 ```
 
 - **Delete an appointment (404 not found):**
 
-```
+```http
 DELETE http://localhost:8081/api/appointments/45
 ```
 
 - _Response:_
 
-```
+```http
 HTTP/1.1 404
 ```
 
-```
+```json
 {
   "message": "Appointment with ID 45 was not found"
 }
@@ -183,12 +184,13 @@ HTTP/1.1 404
 
 - **Create a new doctor (OK)**
 
-```
-
+```http
 POST http://localhost:8081/api/doctors
 Content-Type: application/json
 Accept: application/json
+```
 
+```json
 {
     "name": "John",
     "surname": "Doe",
@@ -200,12 +202,12 @@ Accept: application/json
 
 - _Response:_
 
-```
+```http
 HTTP/1.1 201
 Content-Type: application/json
 ```
 
-```
+```json
 {
   "id": 4,
   "name": "John",
@@ -218,11 +220,13 @@ Content-Type: application/json
 
 - **Create a new doctor (400 error):**
 
-```
+```http
 POST http://localhost:8081/api/doctors
 Content-Type: application/json
 Accept: application/json
+```
 
+```json
 {
   "name": "",
   "surname": "",
@@ -234,12 +238,12 @@ Accept: application/json
 
 - _Response:_
 
-```
+```http
 HTTP/1.1 400
 Content-Type: application/json
 ```
 
-```
+```json
 {
   "errors": {
     "gender": "Gender must be MALE, FEMALE or OTHER",
@@ -253,11 +257,13 @@ Content-Type: application/json
 
 - **Update information of a patient (OK):**
 
-```
+```http
 PATCH http://localhost:8081/api/patients/1
 Content-Type: application/json
 Accept: application/json
+```
 
+```json
 {
   "name": "Matilda",
   "gender": "OTHER"
@@ -266,7 +272,7 @@ Accept: application/json
 
 - _Response:_
 
-```
+```http
 HTTP/1.1 204
 ```
 
@@ -276,11 +282,13 @@ HTTP/1.1 204
 
 - **Update information of a patient (400 error):**
 
-```
+```http
 PATCH http://localhost:8081/api/patients/1
 Content-Type: application/json
 Accept: application/json
+```
 
+```json
 {
   "name": "",
   "surname": "",
@@ -292,12 +300,12 @@ Accept: application/json
 
 - _Response:_
 
-```
+```http
 HTTP/1.1 400
 Content-Type: application/json
 ```
 
-```
+```json
 {
   "errors": {
       "gender": "Gender must be MALE, FEMALE or OTHER",
