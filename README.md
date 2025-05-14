@@ -37,14 +37,14 @@ Searches for appointments by patient name, surname, email, doctor name/surname/e
 
 (in this case the name of the patient is david)
 
-```http
+```bash
 GET http://localhost:8081/api/appointments?searchTerm=david
 Accept: application/json
 ```
 
 - _Response:_
 
-```http
+```bash
 HTTP/1.1 200
 Content-Type: application/json
 ```
@@ -86,14 +86,14 @@ Content-Type: application/json
 
 - **Search for appointment (204 not found)**:
 
-```http
+```bash
 GET http://localhost:8081/api/appointments?searchTerm=asd
 Accept: application/json
 ```
 
 - _Response:_
 
-```http
+```bash
 HTTP/1.1 204
 ```
 
@@ -104,14 +104,14 @@ HTTP/1.1 204
 
 - **Get a doctor by id (OK):**
 
-```http
+```bash
 GET http://localhost:8081/api/doctors/1
 Accept: application/json
 ```
 
 - _Response:_
 
-```http
+```bash
 HTTP/1.1 200
 Content-Type: application/json
 ```
@@ -129,14 +129,14 @@ Content-Type: application/json
 
 - **Get a doctor by id (404 not found):**
 
-```http
+```bash
 GET http://localhost:8081/api/doctors/45
 Accept: application/json
 ```
 
 - _Response:_
 
-```http
+```bash
 HTTP/1.1 404
 ```
 
@@ -148,13 +148,13 @@ HTTP/1.1 404
 
 - **Delete an appointment (OK):**
 
-```http
+```bash
 DELETE http://localhost:8081/api/appointments/1
 ```
 
 - _Response:_
 
-```http
+```bash
 HTTP/1.1 204
 ```
 
@@ -164,13 +164,13 @@ HTTP/1.1 204
 
 - **Delete an appointment (404 not found):**
 
-```http
+```bash
 DELETE http://localhost:8081/api/appointments/45
 ```
 
 - _Response:_
 
-```http
+```bash
 HTTP/1.1 404
 ```
 
@@ -184,7 +184,7 @@ HTTP/1.1 404
 
 - **Create a new doctor (OK)**
 
-```http
+```bash
 POST http://localhost:8081/api/doctors
 Content-Type: application/json
 Accept: application/json
@@ -202,7 +202,7 @@ Accept: application/json
 
 - _Response:_
 
-```http
+```bash
 HTTP/1.1 201
 Content-Type: application/json
 ```
@@ -220,7 +220,7 @@ Content-Type: application/json
 
 - **Create a new doctor (400 error):**
 
-```http
+```bash
 POST http://localhost:8081/api/doctors
 Content-Type: application/json
 Accept: application/json
@@ -238,7 +238,7 @@ Accept: application/json
 
 - _Response:_
 
-```http
+```bash
 HTTP/1.1 400
 Content-Type: application/json
 ```
@@ -257,7 +257,7 @@ Content-Type: application/json
 
 - **Update information of a patient (OK):**
 
-```http
+```bash
 PATCH http://localhost:8081/api/patients/1
 Content-Type: application/json
 Accept: application/json
@@ -272,7 +272,7 @@ Accept: application/json
 
 - _Response:_
 
-```http
+```bash
 HTTP/1.1 204
 ```
 
@@ -282,7 +282,7 @@ HTTP/1.1 204
 
 - **Update information of a patient (400 error):**
 
-```http
+```bash
 PATCH http://localhost:8081/api/patients/1
 Content-Type: application/json
 Accept: application/json
@@ -300,7 +300,7 @@ Accept: application/json
 
 - _Response:_
 
-```http
+```bash
 HTTP/1.1 400
 Content-Type: application/json
 ```
