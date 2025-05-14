@@ -29,7 +29,7 @@ A prescription can be of various types, including medication, therapy, diet, lab
 
 Fundamentally, the appointment entity is the Many-to-Many relationship between patient and doctor.
 
-### Week 2:
+## Week 2:
 
 - **Searching Appointment (OK):**
 
@@ -94,9 +94,10 @@ Accept: application/json
 - _Response:_
 
 ```http request
-HTTP/1.1 204 
-...
+HTTP/1.1 204
+```
 
+```json
 <Response body is empty>
 ```
 
@@ -111,7 +112,7 @@ Accept: application/json
 - _Response:_
 
 ```http request
-HTTP/1.1 200 
+HTTP/1.1 200
 Content-Type: application/json
 ```
 
@@ -155,8 +156,8 @@ DELETE http://localhost:8081/api/appointments/1
 
 ```http request
 HTTP/1.1 204
-...
-
+```
+```json
 <Response body is empty>
 ```
 
@@ -168,19 +169,153 @@ DELETE http://localhost:8081/api/appointments/45
 
 - _Response:_
 
+```http request
+HTTP/1.1 404
+```
+
 ```json
 {
   "message": "Appointment with ID 45 was not found"
 }
 ```
 
-### Requirements:
+## Week 3
+
+- **Create a new doctor (OK)**
+
+```http request
+
+POST http://localhost:8081/api/doctors
+Content-Type: application/json
+Accept: application/json
+
+{
+    "name": "John",
+    "surname": "Doe",
+    "email": "john.doe@mail.com",
+    "gender": "MALE",
+    "birthDate": "1990-01-01"
+}
+```
+
+- _Response:_
+
+```http request
+HTTP/1.1 201
+Content-Type: application/json
+```
+
+```json
+{
+  "id": 4,
+  "name": "John",
+  "surname": "Doe",
+  "email": "john.doe@mail.com",
+  "gender": "MALE",
+  "birthDate": "1990-01-01"
+}
+```
+
+- **Create a new doctor (400 error):**
+
+```http request
+POST http://localhost:8081/api/doctors
+Content-Type: application/json
+Accept: application/json
+
+{
+  "name": "",
+  "surname": "",
+  "email": "@",
+  "birthDate": "20",
+  "gender": "asd"
+}
+```
+
+- _Response:_
+
+```http request
+HTTP/1.1 400
+Content-Type: application/json
+```
+
+```json
+{
+  "errors": {
+    "gender": "Gender must be MALE, FEMALE or OTHER",
+    "surname": "Surname is mandatory",
+    "name": "Name is mandatory",
+    "birthDate": "Birth date must be in format yyyy-MM-dd",
+    "email": "Email should be valid"
+  }
+}
+```
+
+- **Update information of a patient (OK):**
+
+```http request
+PATCH http://localhost:8081/api/patients/1
+Content-Type: application/json
+Accept: application/json
+
+{
+  "name": "Matilda",
+  "gender": "OTHER"
+}
+```
+
+- _Response:_
+
+```http request
+HTTP/1.1 204
+```
+
+```
+<Response body is empty>
+```
+
+- **Update information of a patient (400 error):**
+
+```http request
+PATCH http://localhost:8081/api/patients/1
+Content-Type: application/json
+Accept: application/json
+
+{
+  "name": "",
+  "surname": "",
+  "email": "asd",
+  "gender": "asd",
+  "birthDate": "2026"
+}
+```
+
+- _Response:_
+
+```http request
+HTTP/1.1 400
+Content-Type: application/json
+```
+
+```json
+{
+  "errors": {
+      "gender": "Gender must be MALE, FEMALE or OTHER",
+      "surname": "Name must not be blank",
+      "name": "Name must not be blank",
+      "birthDate": "Birth date must be in format yyyy-MM-dd",
+      "email": "Email should be valid"
+    }
+  }
+```
+
+## Requirements:
 
 - Java 21
 - Docker
 - Docker compose
 
-### Build instructions:
+## Build instructions:
 
 1. Clone this repository
 ```angular2html
@@ -240,7 +375,7 @@ I have added a docker compose plugin so that the database can be started automat
 │   │   │                   │   ├── AppointmentController.java # controls /appointments* pages
 │   │   │                   │   ├── DoctorController.java # controls /doctors* pages
 │   │   │                   │   ├── ErrorHandler.java # @controllerAdvice for managing exceptions
-│   │   │                   │   ├── HomeController.java # controls homepage 
+│   │   │                   │   ├── HomeController.java # controls homepage
 │   │   │                   │   └── PatientController.java # control /patients* pages
 │   │   │                   ├── domain
 │   │   │                   │   ├── Appointment.java # Appointment entity
