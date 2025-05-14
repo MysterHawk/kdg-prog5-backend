@@ -3,6 +3,7 @@
 <head>
     <meta th:replace="~{fragments/head :: head}" />
     <title>Patient Details</title>
+    <script type="module" src="/js/patient.js" defer></script>
 </head>
 <body>
 
@@ -29,17 +30,19 @@
             </thead>
             <tbody>
             <tr>
-                <td th:text="${patient.id}">ID</td>
-                <td th:text="${patient.name}">Name</td>
-                <td th:text="${patient.surname}">Surname</td>
-                <td th:text="${patient.email}">Email</td>
-                <td th:text="${patient.gender}">Gender</td>
-                <td th:text="${#temporals.format(patient.birthDate, 'dd-MM-yyyy')}">Birth Date</td>
+                <td id="patientId" th:text="${patient.id}">ID</td>
+                <td class="bg-light" id="patientName" th:text="${patient.name}" contenteditable>Name</td>
+                <td class="bg-light" id="patientSurname" th:text="${patient.surname}" contenteditable>Surname</td>
+                <td class="bg-light" id="patientEmail" th:text="${patient.email}" contenteditable>Email</td>
+                <td class="bg-light" id="patientGender" th:text="${patient.gender}" contenteditable>Gender</td>
+                <td class="bg-light" id="patientBirthDate" th:text="${#temporals.format(patient.birthDate, 'yyyy-MM-dd')}" contenteditable>Birth Date</td>
             </tr>
             </tbody>
         </table>
 
-        <h2>📅 Appointments</h2>
+        <button type="button" class="btn btn-dark" id="saveChangesButton" disabled>Save Changes</button>
+
+        <h2 class="mt-3">📅 Appointments</h2>
 
         <!-- Appointments list -->
         <table class="table table-bordered">
