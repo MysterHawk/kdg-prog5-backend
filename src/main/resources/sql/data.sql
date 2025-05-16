@@ -45,3 +45,9 @@ VALUES ((SELECT id FROM appointments WHERE doctor_id = (SELECT id FROM doctors W
         'Take two tablets twice a day',
         'Ibuprofen',
         'MEDICATION');
+
+INSERT into application_user(doctor_id, patient_id, role, username, password)
+
+VALUES ((SELECT id FROM doctors WHERE name = 'Emily' AND surname = 'Johnson'), NULL, 'DOCTOR', 'emily_johnson', '$2y$10$DPJYefdgG.Bl7aijpPo5l.8OU5zh0eHA6y3Yaos1c92jGaVksFFYq'),
+       (NULL, (SELECT id FROM patients WHERE name = 'David' AND surname = 'Lee'), 'PATIENT', 'david_lee', '$2y$10$4tr2zoeMAoeA.sHz6DqZ7O.3Gl8tNSZRasZgiNUR.NnEm0wbgooBm'),
+       (NULL, NULL, 'ADMIN', 'sarah_connor', '$2y$10$EoaZdJuXzQ6aDXcFENLJh.MM4pvQraU.071TNoFVtSXmXFiz7fEue');
