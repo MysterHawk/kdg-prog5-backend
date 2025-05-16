@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta th:replace="~{fragments/head :: head}" />
+  <title>Register</title>
+</head>
+<body>
+
+<!-- Insert Navbar -->
+<div th:replace="~{fragments/navbar :: navbar}">&nbsp;</div>
+
+<!-- Insert Main -->
+<div th:replace="~{fragments/main :: main}">
+  <section>
+    <h1 class="display-4">Register</h1>
+    <form th:action="@{/register}" method="POST">
+      <div class="form-group">
+        <label for="username" class="form-label">Username</label>
+        <input type="text" class="form-control" id="username" name="username" />
+      </div>
+      <div class="form-group">
+        <label for="password" class="form-label">Password</label>
+        <input type="password" class="form-control" id="password" name="password" />
+      </div>
+      <button type="submit" class="btn btn-primary mt-3">Register</button>
+    </form>
+  </section>
+</div>
+
+<!-- Insert Footer -->
+<div th:replace="~{fragments/footer :: footer}">&nbsp;</div>
+
+</body>
+</html>
