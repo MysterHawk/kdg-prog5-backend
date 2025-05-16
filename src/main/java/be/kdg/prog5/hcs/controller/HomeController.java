@@ -18,5 +18,11 @@ public class HomeController {
         LOGGER.info("Homepage requested");
         return "index";
     }
+
+    @GetMapping("/login")
+    public String showLogin() {
+        return "login";
+    }
+
 }
 
