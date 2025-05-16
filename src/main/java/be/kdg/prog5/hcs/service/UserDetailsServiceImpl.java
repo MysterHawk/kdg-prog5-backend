@@ -1,0 +1,61 @@
+package be.kdg.prog5.hcs.service;
+
+import be.kdg.prog5.hcs.domain.CustomUser;
+import be.kdg.prog5.hcs.domain.User;
+import be.kdg.prog5.hcs.domain.enums.UserRole;
+import be.kdg.prog5.hcs.domain.exception.UsernameExistsException;
+import be.kdg.prog5.hcs.repository.UserRepository;
+import jakarta.validation.constraints.Null;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import java.util.HashSet;
+import java.util.Set;
+
+@Service
+public class UserDetailsServiceImpl implements UserDetailsService {
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    private final UserRepository userRepository;
+
+    public UserDetailsServiceImpl(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
+
+    @Override
+    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new UsernameNotFoundException("No user found with username: " + username));
+
+        Set<GrantedAuthority> authorities = new HashSet<>();
+        authorities.add(new SimpleGrantedAuthority("ROLE_" + user.getRole()));
+
+        int doctorId = (user.getDoctor() != null) ? user.getDoctor().getId() : -1;
+        int patientId = (user.getPatient() != null) ? user.getPatient().getId() : -1;
+
+        return new CustomUser(
+                user.getUsername(),
+                user.getPassword(),
+                authorities,
+                patientId,
+                doctorId,
+                user.getRole().toString()
+        );
+    }
+
+    public void createNewUser(String username, String password) throws UsernameExistsException {
+        if (userRepository.findByUsername(username).isPresent()) {
+            throw new UsernameExistsException();
+        }
+        userRepository.save(new User(null, username, passwordEncoder.encode(password), UserRole.PATIENT, null, null));
+    }
+}
+
