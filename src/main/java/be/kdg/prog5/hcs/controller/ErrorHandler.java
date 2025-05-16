@@ -2,6 +2,7 @@ package be.kdg.prog5.hcs.controller;
 
 
 import be.kdg.prog5.hcs.domain.exception.NotFoundException;
+import be.kdg.prog5.hcs.domain.exception.UsernameExistsException;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.Getter;
 import org.springframework.http.HttpStatus;
@@ -38,6 +39,11 @@ public class ErrorHandler {
     }
 
     private record ErrorDto(String message) {
+    }
+
+    @ExceptionHandler(UsernameExistsException.class)
+    public ResponseEntity<String> handleUsernameExistsException(UsernameExistsException ex) {
+        return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT); // 409
     }
 
     @Getter
