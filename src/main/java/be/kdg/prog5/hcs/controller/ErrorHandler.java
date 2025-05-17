@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.servlet.ModelAndView;
 
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -44,6 +46,22 @@ public class ErrorHandler {
     @ExceptionHandler(UsernameExistsException.class)
     public ResponseEntity<String> handleUsernameExistsException(UsernameExistsException ex) {
         return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT); // 409
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ModelAndView handleGeneralError(Exception e) {
+        ModelAndView modelAndView = new ModelAndView("error"); // your error.html view
+
+        // Pass useful error details
+        modelAndView.addObject("errorMessage", e.getMessage());
+        modelAndView.addObject("errorCause", e.getCause() != null ? e.getCause().toString() : "No cause available");
+
+        // Optional: convert stack trace to string
+        StringWriter sw = new StringWriter();
+        e.printStackTrace(new PrintWriter(sw));
+        modelAndView.addObject("stackTrace", sw.toString());
+
+        return modelAndView;
     }
 
     @Getter

@@ -14,6 +14,14 @@
     <section>
         <h1>💥 The platform encountered an error!</h1>
         <p>Please try again later</p>
+
+        <!-- Add error info -->
+        <div style="background-color: #fee; padding: 10px; margin-top: 20px;">
+            <h3>Error details (for debugging):</h3>
+            <p><strong>Message:</strong> <span th:text="${errorMessage}">No message</span></p>
+            <p><strong>Cause:</strong> <span th:text="${errorCause}">No cause</span></p>
+            <pre th:text="${stackTrace}" style="white-space: pre-wrap; font-size: 0.8em;"></pre>
+        </div>
     </section>
 </div>
 
