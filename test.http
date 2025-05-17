@@ -1,33 +1,63 @@
+### Step 1: Log In and Get Session Cookie
+# @no-redirect
+# @no-cookie-jar
+POST http://localhost:8081/login
+Content-Type: application/x-www-form-urlencoded
+
+username=sarah_connor&password=admin&csrf
+
+> {%
+    client.global.set(
+        "spring_cookie",
+        response.headers.valuesOf("Set-Cookie")
+            .find(cookie => cookie.includes("JSESSIONID"))
+            .split(';')[0]
+            .split('=')[1]
+    );
+%}
+
+### Get new doctor page (OK)
+GET http://localhost:8081/doctors/new
+Accept: text/html
+Cookie: JSESSIONID={{spring_cookie}}
+
 ### GET all appointments (searchTerm is empty will get all)
 GET http://localhost:8081/api/appointments
-Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
 
 ### Get all appointments (searchTerm is not empty will get all appointments that match the searchTerm) (OK)
 GET http://localhost:8081/api/appointments?searchTerm=david
 Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
 
 ### Get all appointments (with searchTerm that doesn't match any appointment, so you get 204 no content) (OK)
 GET http://localhost:8081/api/appointments?searchTerm=asd
 Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
 
 ### Get a doctor by id (OK)
 GET http://localhost:8081/api/doctors/1
 Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
 
 ### Get a doctor by id (with id that doesn't exist, so you get 404 not found)
 GET http://localhost:8081/api/doctors/45
 Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
 
 ### Delete appointment by id (OK)
 DELETE http://localhost:8081/api/appointments/1
+Cookie: JSESSIONID={{spring_cookie}}
 
 ### Delete appointment by id (with id that doesn't exist, so you get 404 not found)
 DELETE http://localhost:8081/api/appointments/45
+Cookie: JSESSIONID={{spring_cookie}}
 
 ### Create a new doctor (OK)
 POST http://localhost:8081/api/doctors
 Content-Type: application/json
 Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
 
 {
     "name": "John",
@@ -41,6 +71,7 @@ Accept: application/json
 POST http://localhost:8081/api/doctors
 Content-Type: application/json
 Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
 
 {
   "name": "",
@@ -55,6 +86,7 @@ Accept: application/json
 PATCH http://localhost:8081/api/patients/1
 Content-Type: application/json
 Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
 
 {
   "name": "Matilda",
@@ -67,6 +99,7 @@ Accept: application/json
 PATCH http://localhost:8081/api/patients/1
 Content-Type: application/json
 Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
 
 {
   "name": "",
@@ -74,5 +107,20 @@ Accept: application/json
   "email": "asd",
   "gender": "asd",
   "birthDate": "2026"
+}
+
+### Update information of a patient (404 patient not found)
+
+PATCH http://localhost:8081/api/patients/45
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+
+{
+  "name": "test",
+  "surname": "test",
+  "email": "test@test.com",
+  "gender": "OTHER",
+  "birthDate": "2024-01-01"
 }
 
