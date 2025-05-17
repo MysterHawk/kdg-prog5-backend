@@ -9,17 +9,20 @@ import java.util.Collection;
 
 @Getter
 public class CustomUser extends User {
-    private final int patient_id;
-    private final int doctor_id;
+    private final int id;
+    private final Integer patient_id;
+    private final Integer doctor_id;
     private final String role;
 
-    public CustomUser(String username,
+    public CustomUser(int id,
+                      String username,
                       String password,
                       Collection<? extends GrantedAuthority> authorities,
-                      int patient_id,
-                      int doctor_id,
+                      Integer patient_id,
+                      Integer doctor_id,
                       String role) {
         super(username, password, authorities);
+        this.id = id;
         this.patient_id = patient_id;
         this.doctor_id = doctor_id;
         this.role = role;

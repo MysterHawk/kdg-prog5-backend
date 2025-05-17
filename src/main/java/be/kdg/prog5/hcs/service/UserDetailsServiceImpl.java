@@ -38,10 +38,11 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         Set<GrantedAuthority> authorities = new HashSet<>();
         authorities.add(new SimpleGrantedAuthority("ROLE_" + user.getRole().name()));
 
-        int doctorId = (user.getDoctor() != null) ? user.getDoctor().getId() : -1;
-        int patientId = (user.getPatient() != null) ? user.getPatient().getId() : -1;
+        Integer doctorId = (user.getDoctor() != null) ? user.getDoctor().getId() : null;
+        Integer patientId = (user.getPatient() != null) ? user.getPatient().getId() : null;
 
         return new CustomUser(
+                user.getId(),
                 user.getUsername(),
                 user.getPassword(),
                 authorities,
