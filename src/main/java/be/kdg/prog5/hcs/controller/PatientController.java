@@ -8,6 +8,7 @@ import be.kdg.prog5.hcs.service.AppointmentService;
 import be.kdg.prog5.hcs.service.PatientService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
@@ -27,6 +28,7 @@ public class PatientController {
     }
 
     @GetMapping("{id}")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('DOCTOR')")
     public ModelAndView getPatientPage(@PathVariable int id){
         LOGGER.info("Getting patient page for patient with id {}", id);
 
@@ -43,6 +45,7 @@ public class PatientController {
     }
 
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN') or hasRole('DOCTOR')")
     public ModelAndView getAllPatientsPage(){
         LOGGER.info("Getting all patients page");
 
@@ -57,6 +60,7 @@ public class PatientController {
     }
 
     @GetMapping("/new")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('DOCTOR')")
     public ModelAndView showCreatePatientForm() {
         LOGGER.info("Showing create patient page");
 
@@ -66,6 +70,7 @@ public class PatientController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN') or hasRole('DOCTOR')")
     public String createPatient(@ModelAttribute PatientDto patient) {
         LOGGER.info("Creating patient: {}", patient);
         patientService.savePatient(patient);
