@@ -36,7 +36,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
                 .orElseThrow(() -> new UsernameNotFoundException("No user found with username: " + username));
 
         Set<GrantedAuthority> authorities = new HashSet<>();
-        authorities.add(new SimpleGrantedAuthority("ROLE_" + user.getRole()));
+        authorities.add(new SimpleGrantedAuthority("ROLE_" + user.getRole().name()));
 
         int doctorId = (user.getDoctor() != null) ? user.getDoctor().getId() : -1;
         int patientId = (user.getPatient() != null) ? user.getPatient().getId() : -1;
