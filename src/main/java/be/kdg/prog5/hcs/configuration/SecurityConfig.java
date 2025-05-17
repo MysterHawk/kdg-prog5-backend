@@ -8,6 +8,7 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractAuthenticationFilterConfigurer;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.annotation.web.configurers.LogoutConfigurer;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -39,23 +40,18 @@ public class SecurityConfig {
                                 .permitAll()
                                 .anyRequest()
                                 .authenticated()
-                )
-                .formLogin(AbstractAuthenticationFilterConfigurer::permitAll).logout(LogoutConfigurer::permitAll);
+                ).exceptionHandling(
+                        exceptionHandling -> exceptionHandling.authenticationEntryPoint((request, response, authException) -> {
+                            if (request.getRequestURI().startsWith("/api")) {
+                                response.setStatus(HttpStatus.FORBIDDEN.value());
+                            } else {
+                                response.sendRedirect("/login");
+                            }
+                        }))
+                .formLogin(AbstractAuthenticationFilterConfigurer::permitAll).logout(LogoutConfigurer::permitAll)
+                .formLogin(login -> login.loginPage("/login").permitAll()).
+                csrf(AbstractHttpConfigurer::disable);
 
-        http.formLogin(formLogin -> formLogin
-                .loginPage("/login")
-                .defaultSuccessUrl("/", true)
-                .permitAll());
-
-        http.exceptionHandling(handling -> {
-            handling.authenticationEntryPoint((request, response, authException) -> {
-                if (request.getRequestURI().startsWith("/api")) {
-                    response.setStatus(HttpStatus.FORBIDDEN.value());
-                } else {
-                    response.sendRedirect("/login");
-                }
-            });
-        });
 
         return http.build();
     }
@@ -63,19 +59,5 @@ public class SecurityConfig {
     @Bean
     public BCryptPasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
-    }
-
-    @Bean
-    public WebMvcConfigurer corsConfigurer() {
-        return new WebMvcConfigurer() {
-            @Override
-            public void addCorsMappings(final CorsRegistry registry) {
-                registry.addMapping("/api/**")
-                        .allowedOrigins("http://localhost:8081")
-                        .allowedMethods(
-                                HttpMethod.GET.name(),
-                                HttpMethod.POST.name());
-            }
-        };
     }
 }
