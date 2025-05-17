@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta th:replace="~{fragments/head :: head}" />
     <title>Patients</title>
@@ -15,7 +16,9 @@
         <h1>🤒 Patients page</h1>
         <p>Here you will find a list of patients</p>
 
-        <a href="/patients/new" class="btn btn-primary">Add new patient</a>
+        <div sec:authorize="hasRole('DOCTOR') or hasRole('ADMIN')">
+            <a href="/patients/new" class="btn btn-primary">Add new patient</a>
+        </div>
 
         <table class="table table-bordered mt-3">
             <thead>
