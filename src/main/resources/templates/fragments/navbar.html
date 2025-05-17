@@ -28,6 +28,7 @@
                     <li class="nav-item d-flex align-items-center" th:if="${#authorization.expression('isAuthenticated()')}">
                         <span class="navbar-text me-2">
                             Logged in as <strong th:text="${#authentication.name}">username</strong>
+                            (<span th:each="role : ${#authentication.authorities}" th:text="${role.authority}" th:remove="tag">ROLE</span>)
                         </span>
                         <form th:action="@{/logout}" method="post" class="d-inline">
                             <button type="submit" class="btn btn-outline-danger">Logout</button>
