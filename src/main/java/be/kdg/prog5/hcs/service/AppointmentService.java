@@ -1,6 +1,7 @@
 package be.kdg.prog5.hcs.service;
 
 import be.kdg.prog5.hcs.domain.Appointment;
+import be.kdg.prog5.hcs.domain.CustomUser;
 import be.kdg.prog5.hcs.domain.Doctor;
 import be.kdg.prog5.hcs.domain.Patient;
 import be.kdg.prog5.hcs.domain.exception.NotFoundException;
@@ -8,8 +9,14 @@ import be.kdg.prog5.hcs.repository.AppointmentRepository;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.stereotype.Service;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 @Service
@@ -51,15 +58,37 @@ public class AppointmentService {
     public List<Appointment> searchAppointments(String searchTerm) {
         LOGGER.info("searching all appointments");
 
+        // stuff to get userDetails from the security context
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        Object principal = authentication.getPrincipal();
+        final List<Appointment> appointments;
+
         if (searchTerm.isEmpty()) {
             LOGGER.info("Search term is empty, returning all appointments");
             searchTerm = "%";
         }
 
+        // extract user details from the principal
+        if (principal instanceof CustomUser userDetails) {
+            int userId = userDetails.getId();
+            String username = userDetails.getUsername();
+            Collection<? extends GrantedAuthority> roles = userDetails.getAuthorities();
+            LOGGER.info("User ID: {}, Username: {}, Roles: {}", userId, username, roles);
+
+            // Perform the search with the user details so that the user can only see their own appointments
+            // for the doctors and patients works the same
+            // admins can see all appointments
+            LOGGER.info("Searching appointments with term: {}, patient_id(): {}, doctor_id(): {}",
+                    searchTerm, userDetails.getPatient_id(), userDetails.getDoctor_id());
+            appointments = appointmentRepository.searchAllAppointments(searchTerm, userDetails.getPatient_id(), userDetails.getDoctor_id());
+        }
+        else{
+            LOGGER.info("User is not authenticated, returning empty list");
+            appointments = new ArrayList<>();
+        }
+
 
         LOGGER.info("Searching appointments with term: {}", searchTerm);
-
-        final List<Appointment> appointments = appointmentRepository.searchAllAppointments(searchTerm);
         LOGGER.info("Found n.{} appointments", appointments.size());
         LOGGER.debug("Appointments {}", appointments);
         return appointments;
