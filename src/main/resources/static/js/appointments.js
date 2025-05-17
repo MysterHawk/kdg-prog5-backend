@@ -2,6 +2,8 @@ import {formatDate} from "./tools.js";
 
 console.log("Welcome to the appointments page");
 
+// Check if the action header exists
+const actionHeaderExists = document.getElementById("actions-header") !== null
 
 document.addEventListener("DOMContentLoaded", function () {
     const tableBody = document.getElementById("appointments-table-body");
@@ -67,25 +69,33 @@ document.addEventListener("DOMContentLoaded", function () {
                     const locationCell = document.createElement("td");
                     locationCell.textContent = appointment.location;
 
+                    // action cell (edit/delete functions)
                     const actionsCell = document.createElement("td");
-                    const deleteButton = document.createElement("button");
-                    deleteButton.classList.add("btn", "btn-danger");
-                    deleteButton.textContent = "Delete";
-                    deleteButton.addEventListener("click", () => deleteAppointment(appointment.id));
-                    actionsCell.appendChild(deleteButton);
+
+                    if (actionHeaderExists) {
+                        // delete button
+                        const deleteButton = document.createElement("button");
+                        deleteButton.classList.add("btn", "btn-danger");
+                        deleteButton.textContent = "Delete";
+                        deleteButton.addEventListener("click", () => deleteAppointment(appointment.id));
+                        actionsCell.appendChild(deleteButton);
+                    }
 
                     row.appendChild(idCell);
                     row.appendChild(dateTimeCell);
                     row.appendChild(patientCell);
                     row.appendChild(doctorCell);
                     row.appendChild(locationCell);
-                    row.appendChild(actionsCell);
+
+                    if (actionHeaderExists) {
+                        row.appendChild(actionsCell);
+                    }
 
                     tableBody.appendChild(row);
                 });
             })
             .catch(error => {
-                if(error.message === "No content"){
+                if (error.message === "No content") {
                     // Handle No Content (204) status: No appointments found
                     tableBody.innerHTML = "";
                     const row = document.createElement("tr");
@@ -103,20 +113,20 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function deleteAppointment(appointmentId) {
-        if(!confirm(`Are you sure you want to delete appointment with ID ${appointmentId}?`))
+        if (!confirm(`Are you sure you want to delete appointment with ID ${appointmentId}?`))
             return;
 
         fetch(`/api/appointments/${appointmentId}`, {
             method: "DELETE",
         })
-        .then(response => {
-            if (!response.ok) {
-                throw new Error("Failed to delete appointment");
-            }
-            // Refresh the table after successful deletion
-            fetchAppointments();
-        })
-        .catch(error => console.error("Error deleting appointment:", error));
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error("Failed to delete appointment");
+                }
+                // Refresh the table after successful deletion
+                fetchAppointments();
+            })
+            .catch(error => console.error("Error deleting appointment:", error));
     }
 
     // Initial load

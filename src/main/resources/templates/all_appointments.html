@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta th:replace="~{fragments/head :: head}" />
     <title>Appointments</title>
@@ -13,7 +13,7 @@
 <!-- Insert Main -->
 <div th:replace="~{fragments/main :: main}">
     <section>
-        <h1>📅 Appointments page</h1>
+        <h1>📅 My appointments</h1>
         <p>Here you will find a list of all the appointments</p>
 
         <form id="search-form" class="mb-3">
@@ -29,7 +29,7 @@
                 <th>Patient</th>
                 <th>Doctor</th>
                 <th>Location</th>
-                <th>Actions</th>
+                <th sec:authorize="hasRole('ADMIN') or hasRole('DOCTOR')" id="actions-header">Actions</th>
             </tr>
             </thead>
             <tbody id="appointments-table-body">
