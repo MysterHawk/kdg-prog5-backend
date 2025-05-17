@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
   <meta th:replace="~{fragments/head :: head}" />
   <title>Doctors</title>
@@ -15,27 +16,29 @@
     <h1>🥼 Doctors page</h1>
     <p>Here you will find a list of available doctors</p>
 
-    <a href="/doctors/new" class="btn btn-primary">Add new Doctor</a>
+    <div sec:authorize="hasRole('ADMIN')">
+      <a href="/doctors/new" class="btn btn-primary">Add new Doctor</a>
+    </div>
 
     <table class="table table-bordered mt-3">
       <thead>
       <tr>
-        <th>ID</th>
+        <th sec:authorize="isAuthenticated()">ID</th>
         <th>Name</th>
         <th>Surname</th>
-        <th>Email</th>
+        <th sec:authorize="isAuthenticated()">Email</th>
         <th>Gender</th>
-        <th>Birth Date</th>
+        <th sec:authorize="hasRole('ADMIN')">Birth Date</th>
       </tr>
       </thead>
       <tbody>
       <tr th:each="doctor : ${doctors}">
-        <td><a href="#" th:href="@{/doctors/{id}(id=${doctor.id})}" th:text="${doctor.id}">ID</a></td>
+        <td sec:authorize="isAuthenticated()"><a href="#" th:href="@{/doctors/{id}(id=${doctor.id})}" th:text="${doctor.id}">ID</a></td>
         <td th:text="${doctor.name}">Name</td>
         <td th:text="${doctor.surname}">Surname</td>
-        <td th:text="${doctor.email}">Email</td>
+        <td sec:authorize="isAuthenticated()" th:text="${doctor.email}">Email</td>
         <td th:text="${doctor.gender}">Gender</td>
-        <td th:text="${#temporals.format(doctor.birthDate, 'dd-MM-yyyy')}">Birth Date</td>
+        <td sec:authorize="hasRole('ADMIN')" th:text="${#temporals.format(doctor.birthDate, 'dd-MM-yyyy')}">Birth Date</td>
       </tr>
       </tbody>
     </table>
