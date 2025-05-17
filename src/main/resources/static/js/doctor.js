@@ -22,12 +22,14 @@ document.addEventListener("DOMContentLoaded", function () {
             return response.json();
         })
         .then(doctor => {
-            document.getElementById("doctorId").textContent = doctor.id || "N/A";
             document.getElementById("doctorName").textContent = doctor.name || "N/A";
             document.getElementById("doctorSurname").textContent = doctor.surname || "N/A";
             document.getElementById("doctorEmail").textContent = doctor.email || "N/A";
             document.getElementById("doctorGender").textContent = doctor.gender || "N/A";
-            document.getElementById("doctorBirthDate").textContent = formatDate(new Date(doctor.birthDate), false) || "N/A";
+            const birthDateElement = document.getElementById("doctorBirthDate");
+            if (birthDateElement) {
+                birthDateElement.textContent = formatDate(new Date(doctor.birthDate), false) || "N/A";
+            }
         })
         .catch(error => {
             console.error("Failed to load doctor data:", error);
