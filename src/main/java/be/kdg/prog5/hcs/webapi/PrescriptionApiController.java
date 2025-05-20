@@ -1,5 +1,6 @@
 package be.kdg.prog5.hcs.webapi;
 
+import be.kdg.prog5.hcs.domain.exception.NotFoundException;
 import be.kdg.prog5.hcs.dto.DoctorDto;
 import be.kdg.prog5.hcs.dto.PrescriptionDto;
 import be.kdg.prog5.hcs.dto.mapper.PrescriptionMapper;
@@ -35,5 +36,13 @@ public class PrescriptionApiController {
                 )
         );
 
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_DOCTOR')")
+    public ResponseEntity<Void> deletePrescription(@PathVariable Integer id) {
+        LOGGER.info("Deleting prescription with id: {}", id);
+        prescriptionService.deletePrescription(prescriptionService.getPrescriptionById(id));
+        return ResponseEntity.noContent().build();
     }
 }

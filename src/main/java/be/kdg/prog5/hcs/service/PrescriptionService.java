@@ -39,4 +39,10 @@ public class PrescriptionService {
                 .map(this::getPrescriptionById)
                 .collect(Collectors.toList());
     }
+
+    public void deletePrescription(Prescription prescription) {
+        LOGGER.info("Deleting prescription: {}", prescription);
+        prescriptionRepository.delete(prescription);
+    }
+
 }

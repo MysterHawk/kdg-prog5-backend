@@ -170,6 +170,15 @@ Cookie: JSESSIONID={{spring_cookie}}
   "description": "test",
   "prescriptionType": "MEDICATION",
   "appointmentId": 4
+}
+
+### Delete a prescription
+
+DELETE http://localhost:8081/api/prescriptions/1
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+
 ### Delete a patient
 
 DELETE http://localhost:8081/api/patients/1
