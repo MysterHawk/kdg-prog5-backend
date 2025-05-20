@@ -1,11 +1,9 @@
 package be.kdg.prog5.hcs.service;
 
-import be.kdg.prog5.hcs.domain.Appointment;
-import be.kdg.prog5.hcs.domain.CustomUser;
-import be.kdg.prog5.hcs.domain.Doctor;
-import be.kdg.prog5.hcs.domain.Patient;
+import be.kdg.prog5.hcs.domain.*;
 import be.kdg.prog5.hcs.domain.exception.NotFoundException;
 import be.kdg.prog5.hcs.repository.AppointmentRepository;
+import be.kdg.prog5.hcs.repository.PrescriptionRepository;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,14 +15,18 @@ import org.springframework.security.core.GrantedAuthority;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 @Service
 public class AppointmentService {
     private final Logger LOGGER = LoggerFactory.getLogger(AppointmentService.class);
     private final AppointmentRepository appointmentRepository;
+    private final PrescriptionRepository prescriptionRepository;
 
-    public AppointmentService(AppointmentRepository appointmentRepository) {
+    public AppointmentService(AppointmentRepository appointmentRepository, PrescriptionRepository prescriptionRepository) {
         this.appointmentRepository = appointmentRepository;
+        this.prescriptionRepository = prescriptionRepository;
     }
 
     public List<Appointment> getAllAppointmentForPatient(Patient patient) {
@@ -107,6 +109,14 @@ public class AppointmentService {
 
     public Appointment createAppointment(Appointment appointment){
         LOGGER.info("Creating appointment: {}", appointment);
-        return appointmentRepository.save(appointment);
+        Appointment savedAppointment =  appointmentRepository.save(appointment);
+
+        // link all prescriptions to the appointment
+        for (Prescription p : appointment.getPrescriptions()) {
+            p.setAppointment(appointment);
+            prescriptionRepository.save(p);
+        }
+
+        return savedAppointment;
     }
 }
