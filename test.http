@@ -124,6 +124,12 @@ Cookie: JSESSIONID={{spring_cookie}}
   "birthDate": "2024-01-01"
 }
 
+### Get all doctors
+
+GET http://localhost:8081/api/doctors
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
 ### Create a new appointment
 
 POST http://localhost:8081/api/appointments

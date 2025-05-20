@@ -11,6 +11,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
 @RestController
 @RequestMapping("/api/doctors")
 public class DoctorApiController {
@@ -21,6 +24,17 @@ public class DoctorApiController {
     public DoctorApiController(DoctorService doctorService, DoctorMapper doctorMapper) {
         this.doctorService = doctorService;
         this.doctorMapper = doctorMapper;
+    }
+
+    @GetMapping
+    public ResponseEntity<List<DoctorDto>> getDoctors() {
+        LOGGER.info("GET /api/doctors");
+
+        List<DoctorDto> doctors = doctorService.getAllDoctors().stream()
+                .map(doctorMapper::toDoctorDto)
+                .toList();
+
+        return ResponseEntity.ok(doctors);
     }
 
     @GetMapping("{id}")
