@@ -42,4 +42,10 @@ public class AppointmentController {
         LOGGER.info("Called appointments page");
         return "all_appointments";
     }
+
+    @GetMapping("new")
+    public String getNewAppointmentPage() {
+        LOGGER.info("Called new appointment page");
+        return "create_appointment";
+    }
 }
