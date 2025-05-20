@@ -6,5 +6,6 @@ public enum PrescriptionType {
     DIET,         // For dietary prescriptions or recommendations
     LAB_TEST,     // For lab tests or diagnostics
     REFILL,       // For refilling an existing prescription
-    MEDICAL_LEAVE // For sick leave or medical leave recommendations
+    MEDICAL_LEAVE, // For sick leave or medical leave recommendations,
+    OTHER         // For other types of prescriptions not covered above
 }
