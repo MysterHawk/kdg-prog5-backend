@@ -6,6 +6,7 @@ import be.kdg.prog5.hcs.domain.exception.NotFoundException;
 import be.kdg.prog5.hcs.dto.DoctorDto;
 import be.kdg.prog5.hcs.dto.mapper.DoctorMapper;
 import be.kdg.prog5.hcs.repository.DoctorRepository;
+import org.mapstruct.Named;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -31,6 +32,7 @@ public class DoctorService {
         return allDoctors;
     }
 
+    @Named("doctorIdToDoctor")
     public Doctor getDoctorById(int id) {
         LOGGER.info("Getting doctor with id {}", id);
         final Doctor doctor = doctorRepository.findById(id).orElseThrow(() -> NotFoundException.forDoctor(id));

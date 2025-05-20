@@ -34,6 +34,7 @@ public class PatientService {
         return allPatients;
     }
 
+    @Named("patientIdToPatient")
     public Patient getPatientById(Integer id) {
         LOGGER.info("Getting patient with id {}", id);
         final Patient patient = patientRepository.findById(id).orElseThrow(() -> NotFoundException.forPatient(id));
