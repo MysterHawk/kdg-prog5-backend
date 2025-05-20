@@ -4,6 +4,7 @@ import be.kdg.prog5.hcs.domain.Appointment;
 import be.kdg.prog5.hcs.domain.Doctor;
 import be.kdg.prog5.hcs.domain.Patient;
 import be.kdg.prog5.hcs.dto.PatientDto;
+import be.kdg.prog5.hcs.dto.mapper.PatientMapper;
 import be.kdg.prog5.hcs.service.AppointmentService;
 import be.kdg.prog5.hcs.service.PatientService;
 import org.slf4j.Logger;
@@ -21,10 +22,12 @@ public class PatientController {
     private final Logger LOGGER = LoggerFactory.getLogger(PatientController.class);
     private final PatientService patientService;
     private final AppointmentService appointmentService;
+    private final PatientMapper patientMapper;
 
-    public PatientController(PatientService patientService, AppointmentService appointmentService) {
+    public PatientController(PatientService patientService, AppointmentService appointmentService, PatientMapper patientMapper) {
         this.patientService = patientService;
         this.appointmentService = appointmentService;
+        this.patientMapper = patientMapper;
     }
 
     @GetMapping("{id}")
@@ -73,7 +76,7 @@ public class PatientController {
     @PreAuthorize("hasRole('ADMIN') or hasRole('DOCTOR')")
     public String createPatient(@ModelAttribute PatientDto patient) {
         LOGGER.info("Creating patient: {}", patient);
-        patientService.savePatient(patient);
+        patientService.savePatient(patientMapper.toPatient(patient));
         return "redirect:/patients"; // or wherever you want after saving
     }
 }

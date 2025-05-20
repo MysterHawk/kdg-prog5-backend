@@ -2,11 +2,7 @@ package be.kdg.prog5.hcs.service;
 
 import be.kdg.prog5.hcs.domain.CustomUser;
 import be.kdg.prog5.hcs.domain.Patient;
-import be.kdg.prog5.hcs.domain.enums.Gender;
 import be.kdg.prog5.hcs.domain.exception.NotFoundException;
-import be.kdg.prog5.hcs.dto.PatientDto;
-import be.kdg.prog5.hcs.dto.PatientPatchDto;
-import be.kdg.prog5.hcs.dto.mapper.PatientMapper;
 import be.kdg.prog5.hcs.repository.PatientRepository;
 import org.mapstruct.Named;
 import org.slf4j.Logger;
@@ -16,20 +12,19 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 @Service
 public class PatientService {
     private final Logger LOGGER = LoggerFactory.getLogger(PatientService.class);
     private final PatientRepository patientRepository;
-    private final PatientMapper patientMapper;
 
-    public PatientService(PatientRepository patientRepository, PatientMapper patientMapper) {
+    public PatientService(PatientRepository patientRepository) {
         this.patientRepository = patientRepository;
-        this.patientMapper = patientMapper;
     }
 
     public List<Patient> getAllPatients() {
@@ -78,10 +73,9 @@ public class PatientService {
         return patient;
     }
 
-    public void savePatient(PatientDto patientDto) {
-        LOGGER.info("Saving patient {}", patientDto);
-        final Patient patient = patientMapper.toPatient(patientDto); // used mapper to convert dto to entity
-        patientRepository.save(patient);
+    public Patient savePatient(Patient patient) {
+        LOGGER.info("Saving patient {}", patient);
+        return patientRepository.save(patient);
     }
 
     // update patient using a patch method

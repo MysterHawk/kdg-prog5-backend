@@ -18,11 +18,9 @@ import java.util.List;
 public class DoctorService {
     private final Logger LOGGER = LoggerFactory.getLogger(DoctorService.class);
     private final DoctorRepository doctorRepository;
-    private final DoctorMapper doctorMapper;
 
-    public DoctorService(DoctorRepository doctorRepository, DoctorMapper doctorMapper) {
+    public DoctorService(DoctorRepository doctorRepository) {
         this.doctorRepository = doctorRepository;
-        this.doctorMapper = doctorMapper;
     }
     public List<Doctor> getAllDoctors() {
         LOGGER.info("Getting all doctors");
@@ -40,12 +38,8 @@ public class DoctorService {
         return doctor;
     }
 
-    public Doctor createDoctor(DoctorDto doctorDto) {
-        LOGGER.info("Creating doctor {}", doctorDto);
-        // convert doctorDto to doctor
-        final Doctor doctor = doctorMapper.toDoctor(doctorDto);
-        final Doctor savedDoctor = doctorRepository.save(doctor);
-        LOGGER.debug("Created doctor {}", savedDoctor);
-        return savedDoctor;
+    public Doctor createDoctor(Doctor doctor) {
+        LOGGER.info("Creating doctor {}", doctor);
+        return doctorRepository.save(doctor);
     }
 }

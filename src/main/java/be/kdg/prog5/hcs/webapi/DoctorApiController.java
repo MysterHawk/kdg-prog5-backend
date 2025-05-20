@@ -49,7 +49,7 @@ public class DoctorApiController {
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<DoctorDto> createDoctor(@RequestBody @Valid DoctorDto doctorDto) {
         LOGGER.info("POST /api/doctor");
-        DoctorDto doctor = doctorMapper.toDoctorDto(doctorService.createDoctor(doctorDto));
-        return new ResponseEntity<DoctorDto>(doctor, HttpStatus.CREATED);
+        DoctorDto doctor = doctorMapper.toDoctorDto(doctorService.createDoctor(doctorMapper.toDoctor(doctorDto)));
+        return new ResponseEntity<>(doctor, HttpStatus.CREATED);
     }
 }

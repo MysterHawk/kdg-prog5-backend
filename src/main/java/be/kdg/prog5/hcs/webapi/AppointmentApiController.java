@@ -1,9 +1,9 @@
 package be.kdg.prog5.hcs.webapi;
 
 import be.kdg.prog5.hcs.dto.AppointmentDto;
+import be.kdg.prog5.hcs.dto.AppointmentPatchDto;
 import be.kdg.prog5.hcs.dto.NewAppointmentDto;
 import be.kdg.prog5.hcs.dto.mapper.AppointmentMapper;
-import be.kdg.prog5.hcs.dto.mapper.NewAppointmentMapper;
 import be.kdg.prog5.hcs.service.AppointmentService;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
@@ -21,12 +21,10 @@ public class AppointmentApiController {
     private final Logger LOGGER = LoggerFactory.getLogger(AppointmentApiController.class);
     private final AppointmentService appointmentService;
     private final AppointmentMapper appointmentMapper;
-    private final NewAppointmentMapper newAppointmentMapper;
 
-    public AppointmentApiController(AppointmentService appointmentService, AppointmentMapper appointmentMapper, NewAppointmentMapper newAppointmentMapper) {
+    public AppointmentApiController(AppointmentService appointmentService, AppointmentMapper appointmentMapper) {
         this.appointmentService = appointmentService;
         this.appointmentMapper = appointmentMapper;
-        this.newAppointmentMapper = newAppointmentMapper;
     }
 
 
@@ -63,7 +61,7 @@ public class AppointmentApiController {
         return ResponseEntity.status(HttpStatus.CREATED).body(
                 appointmentMapper.toAppointmentDto(
                         appointmentService.createAppointment(
-                                newAppointmentMapper.toEntity(newAppointmentDto)
+                                appointmentMapper.newDtoToAppointment(newAppointmentDto)
                         )
                 )
         ); // 201 Created
