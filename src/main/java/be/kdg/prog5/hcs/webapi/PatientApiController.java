@@ -3,6 +3,8 @@ package be.kdg.prog5.hcs.webapi;
 import be.kdg.prog5.hcs.dto.DoctorDto;
 import be.kdg.prog5.hcs.dto.PatientDto;
 import be.kdg.prog5.hcs.dto.PatientPatchDto;
+import be.kdg.prog5.hcs.dto.mapper.DoctorMapper;
+import be.kdg.prog5.hcs.dto.mapper.PatientMapper;
 import be.kdg.prog5.hcs.service.PatientService;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
@@ -11,14 +13,19 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
 @RestController
 @RequestMapping("/api/patients")
 public class PatientApiController {
     private final Logger LOGGER = LoggerFactory.getLogger(PatientApiController.class);
     private final PatientService patientService;
+    private final PatientMapper patientMapper;
 
-    public PatientApiController(PatientService patientService) {
+    public PatientApiController(PatientService patientService, PatientMapper patientMapper) {
         this.patientService = patientService;
+        this.patientMapper = patientMapper;
     }
 
     @PatchMapping("{id}")
@@ -27,5 +34,16 @@ public class PatientApiController {
         LOGGER.info("updatePatient api called");
         patientService.updatePatient(id, patientDto);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping()
+    public ResponseEntity<List<PatientDto>> getAllPatients() {
+        LOGGER.info("getAllPatients api called");
+
+        List<PatientDto> patients = patientService.getAllPatients().stream()
+                .map(patientMapper::toPatientDto)
+                .toList();
+
+        return ResponseEntity.ok(patients);
     }
 }

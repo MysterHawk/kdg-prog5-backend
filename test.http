@@ -130,6 +130,14 @@ GET http://localhost:8081/api/doctors
 Content-Type: application/json
 Accept: application/json
 Cookie: JSESSIONID={{spring_cookie}}
+
+### Get all patients
+
+GET http://localhost:8081/api/patients
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+
 ### Create a new appointment
 
 POST http://localhost:8081/api/appointments
