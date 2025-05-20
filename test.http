@@ -124,3 +124,17 @@ Cookie: JSESSIONID={{spring_cookie}}
   "birthDate": "2024-01-01"
 }
 
+### Create a new appointment
+
+POST http://localhost:8081/api/appointments
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+
+{
+  "doctorId": 1,
+  "patientId": 1,
+  "dateAppointment": "2024-01-01 10:00:00",
+  "location": "test"
+}
+

@@ -9,7 +9,6 @@ import be.kdg.prog5.hcs.repository.AppointmentRepository;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.stereotype.Service;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.Authentication;
@@ -104,5 +103,10 @@ public class AppointmentService {
 
         appointmentRepository.deleteById(id);
         LOGGER.info("Deleted appointment with id: {}", id);
+    }
+
+    public Appointment createAppointment(Appointment appointment){
+        LOGGER.info("Creating appointment: {}", appointment);
+        return appointmentRepository.save(appointment);
     }
 }

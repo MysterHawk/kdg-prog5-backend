@@ -1,10 +1,14 @@
 package be.kdg.prog5.hcs.webapi;
 
 import be.kdg.prog5.hcs.dto.AppointmentDto;
+import be.kdg.prog5.hcs.dto.NewAppointmentDto;
 import be.kdg.prog5.hcs.dto.mapper.AppointmentMapper;
+import be.kdg.prog5.hcs.dto.mapper.NewAppointmentMapper;
 import be.kdg.prog5.hcs.service.AppointmentService;
+import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -17,15 +21,17 @@ public class AppointmentApiController {
     private final Logger LOGGER = LoggerFactory.getLogger(AppointmentApiController.class);
     private final AppointmentService appointmentService;
     private final AppointmentMapper appointmentMapper;
+    private final NewAppointmentMapper newAppointmentMapper;
 
-    public AppointmentApiController(AppointmentService appointmentService, AppointmentMapper appointmentMapper) {
+    public AppointmentApiController(AppointmentService appointmentService, AppointmentMapper appointmentMapper, NewAppointmentMapper newAppointmentMapper) {
         this.appointmentService = appointmentService;
         this.appointmentMapper = appointmentMapper;
+        this.newAppointmentMapper = newAppointmentMapper;
     }
 
 
     @GetMapping
-    public ResponseEntity<List<AppointmentDto>> getAllAppointments(@RequestParam(value = "searchTerm", required = false, defaultValue = "") String searchTerm){
+    public ResponseEntity<List<AppointmentDto>> getAllAppointments(@RequestParam(value = "searchTerm", required = false, defaultValue = "") String searchTerm) {
         LOGGER.info("Called restApi to fetch all appointments");
 
         final List<AppointmentDto> appointments = appointmentService.searchAppointments(searchTerm)
@@ -49,5 +55,17 @@ public class AppointmentApiController {
         LOGGER.info("Called restApi to delete appointment with id {}", id);
         appointmentService.deleteAppointment(id);
         return ResponseEntity.noContent().build(); // 204 No Content
+    }
+
+    @PostMapping
+    public ResponseEntity<AppointmentDto> createAppointment(@RequestBody @Valid NewAppointmentDto newAppointmentDto) {
+        LOGGER.info("Called restApi to create appointment {}", newAppointmentDto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(
+                appointmentMapper.toAppointmentDto(
+                        appointmentService.createAppointment(
+                                newAppointmentMapper.toEntity(newAppointmentDto)
+                        )
+                )
+        ); // 201 Created
     }
 }
