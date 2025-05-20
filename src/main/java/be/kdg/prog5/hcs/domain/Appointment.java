@@ -1,6 +1,7 @@
 package be.kdg.prog5.hcs.domain;
 
 import jakarta.persistence.*;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -13,6 +14,7 @@ import java.util.List;
 @Getter
 @Setter
 @NoArgsConstructor
+@EqualsAndHashCode(of = {"id", "doctor", "patient", "dateAppointment", "prescriptions", "location"})
 @Table(name = "appointments")
 public class Appointment {
     @Id
@@ -30,7 +32,7 @@ public class Appointment {
     @Column(name = "date_appointment")
     private LocalDateTime dateAppointment;
 
-    @OneToMany(mappedBy = "appointment", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "appointment", fetch = FetchType.LAZY, cascade = {CascadeType.MERGE, CascadeType.REFRESH, CascadeType.REMOVE})
     private List<Prescription> prescriptions;
 
     @Column(name = "location")

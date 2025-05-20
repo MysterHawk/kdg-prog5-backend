@@ -3,10 +3,7 @@ package be.kdg.prog5.hcs.domain;
 import be.kdg.prog5.hcs.domain.enums.Gender;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 import java.time.LocalDate;
 import java.util.Date;
@@ -18,6 +15,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Table(name = "doctors")
+@EqualsAndHashCode(of = {"id", "name", "surname", "email", "gender", "birthDate"})
 public class Doctor{
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
