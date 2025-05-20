@@ -150,6 +150,7 @@ Cookie: JSESSIONID={{spring_cookie}}
 {
   "doctorId": 1,
   "patientId": 1,
+  "prescriptionsIds": [1, 2, 3],
   "dateAppointment": "2024-01-01 10:00:00",
   "location": "test"
 }
