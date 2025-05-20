@@ -99,4 +99,9 @@ public class PatientService {
 
         patientRepository.save(patient);
     }
+
+    public void deletePatient(Patient patient) {
+        LOGGER.info("Deleting patient {}", patient);
+        patientRepository.delete(patient);
+    }
 }
