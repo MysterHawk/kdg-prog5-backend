@@ -18,7 +18,8 @@ public interface PatientMapper {
     PatientDto toPatientDto(Patient patient);
     @Mappings({
             @Mapping(target = "birthDate", source = "birthDate", dateFormat = "yyyy-MM-dd"),
-            @Mapping(target = "gender", source = "gender")
+            @Mapping(target = "gender", source = "gender"),
+            @Mapping(target = "appointments", ignore = true)
     })
     Patient toPatient(PatientDto patientDto);
 }

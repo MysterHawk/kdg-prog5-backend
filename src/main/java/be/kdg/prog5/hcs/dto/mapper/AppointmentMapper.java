@@ -7,8 +7,10 @@ import org.mapstruct.Mapping;
 
 import static org.mapstruct.MappingConstants.ComponentModel.SPRING;
 
-@Mapper(componentModel = SPRING, uses = {DoctorMapper.class, PatientMapper.class})
+@Mapper(componentModel = SPRING, uses = {DoctorMapper.class, PatientMapper.class, PrescriptionMapper.class})
 public interface AppointmentMapper {
     @Mapping(target = "dateAppointment", source = "dateAppointment", dateFormat = "yyyy-MM-dd HH:mm:ss")
     AppointmentDto toAppointmentDto(Appointment appointment);
+    @Mapping(target = "dateAppointment", source = "dateAppointment", dateFormat = "yyyy-MM-dd HH:mm:ss")
+    Appointment toAppointment(AppointmentDto appointment);
 }

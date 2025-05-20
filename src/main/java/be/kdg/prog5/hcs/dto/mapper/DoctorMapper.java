@@ -17,7 +17,8 @@ public interface DoctorMapper {
     DoctorDto toDoctorDto(Doctor doctor);
     @Mappings({
             @Mapping(target = "birthDate", source = "birthDate", dateFormat = "yyyy-MM-dd"),
-            @Mapping(target = "gender", source = "gender")
+            @Mapping(target = "gender", source = "gender"),
+            @Mapping(target = "appointments", ignore = true)
     })
     Doctor toDoctor(DoctorDto doctorDto);
 }
