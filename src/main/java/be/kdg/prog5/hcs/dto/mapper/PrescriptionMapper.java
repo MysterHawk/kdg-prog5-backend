@@ -8,7 +8,7 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
 
-@Mapper(componentModel = "spring", uses = {AppointmentMapper.class})
+@Mapper(componentModel = "spring")
 public interface PrescriptionMapper {
 
     @Mapping(source = "appointment.id", target = "appointmentId")
