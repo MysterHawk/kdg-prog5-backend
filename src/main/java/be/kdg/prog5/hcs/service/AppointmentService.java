@@ -119,4 +119,32 @@ public class AppointmentService {
 
         return savedAppointment;
     }
+
+    private <T> void updateIfChanged(Supplier<T> getter, Consumer<T> setter, T newValue) {
+        if (newValue != null && !newValue.equals(getter.get())) {
+            setter.accept(newValue);
+        }
+    }
+
+    @Transactional
+    public void updateAppointment(Integer id, Appointment data){
+        LOGGER.info("Updating appointment with id: {}", id);
+
+        final Appointment appointment = appointmentRepository.findById(id)
+                .orElseThrow(() -> NotFoundException.forAppointment(id));
+
+        // compare the new appointment with the old appointment and update the fields that are different
+        updateIfChanged(appointment::getDoctor, appointment::setDoctor, data.getDoctor());
+        updateIfChanged(appointment::getPatient, appointment::setPatient, data.getPatient());
+        updateIfChanged(appointment::getDateAppointment, appointment::setDateAppointment, data.getDateAppointment());
+        updateIfChanged(appointment::getPrescriptions, appointment::setPrescriptions, data.getPrescriptions());
+        updateIfChanged(appointment::getLocation, appointment::setLocation, data.getLocation());
+
+        // link all prescriptions to the appointment
+        for (Prescription p : appointment.getPrescriptions()) {
+            p.setAppointment(appointment);
+        }
+
+        appointmentRepository.save(appointment);
+    }
 }

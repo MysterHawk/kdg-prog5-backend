@@ -66,4 +66,14 @@ public class AppointmentApiController {
                 )
         ); // 201 Created
     }
+
+    @PatchMapping("/{id}")
+    @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_DOCTOR')")
+    public ResponseEntity<Void> updateAppointment(@PathVariable("id") Integer id, @RequestBody @Valid AppointmentPatchDto appointmentPatchDto) {
+        LOGGER.info("Called restApi to update appointment with id {} and data {}", id, appointmentPatchDto);
+
+        appointmentService.updateAppointment(id, appointmentMapper.patchDtoToAppointment(appointmentPatchDto));
+
+        return ResponseEntity.noContent().build(); // 204 No Content
+    }
 }

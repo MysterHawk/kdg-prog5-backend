@@ -186,6 +186,22 @@ Content-Type: application/json
 Accept: application/json
 Cookie: JSESSIONID={{spring_cookie}}
 
+
+### Update an appointment (PATCH) (OK)
+
+PATCH http://localhost:8081/api/appointments/1
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+
+{
+  "doctorId": 2,
+  "patientId": 2,
+  "prescriptionsIds": [1, 2, 3],
+  "dateAppointment": "2024-01-01 10:00:00",
+  "location": "test"
+}
+
 ### Create new patient (OK)
 
 POST http://localhost:8081/api/patients
