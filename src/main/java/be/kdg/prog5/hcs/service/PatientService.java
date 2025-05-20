@@ -78,32 +78,24 @@ public class PatientService {
         return patientRepository.save(patient);
     }
 
-    // update patient using a patch method
-    public void updatePatient(Integer id, PatientPatchDto dto) {
+
+    private <T> void updateIfChanged(Supplier<T> getter, Consumer<T> setter, T newValue) {
+        if (newValue != null && !newValue.equals(getter.get())) {
+            setter.accept(newValue);
+        }
+    }
+
+    // update a patient using a patch method
+    public void updatePatient(Integer id, Patient data) {
         LOGGER.info("Updating patient with id {}", id);
         final Patient patient = patientRepository.findById(id).orElseThrow(() -> NotFoundException.forPatient(id));
 
         // compare the new patient with the old patient and update the fields that are different
-        if (dto.getName() != null && !dto.getName().equals(patient.getName()))
-            patient.setName(dto.getName());
-        if (dto.getSurname() != null && !dto.getSurname().equals(patient.getSurname()))
-            patient.setSurname(dto.getSurname());
-        if (dto.getGender() != null){
-            // convert string to enum and then compare it with the old gender
-            final Gender gender = Gender.valueOf(dto.getGender().toUpperCase());
-            if (!gender.equals(patient.getGender()))
-                patient.setGender(gender);
-        }
-
-        if (dto.getBirthDate() != null)
-        {
-            // convert string to local date and then compare it with the old birth date
-            final LocalDate birthDate = LocalDate.parse(dto.getBirthDate());
-            if (!birthDate.equals(patient.getBirthDate()))
-                patient.setBirthDate(birthDate);
-        }
-        if (dto.getEmail() != null && !dto.getEmail().equals(patient.getEmail()))
-            patient.setEmail(dto.getEmail());
+        updateIfChanged(patient::getName, patient::setName, data.getName());
+        updateIfChanged(patient::getSurname, patient::setSurname, data.getSurname());
+        updateIfChanged(patient::getGender, patient::setGender, data.getGender());
+        updateIfChanged(patient::getBirthDate, patient::setBirthDate, data.getBirthDate());
+        updateIfChanged(patient::getEmail, patient::setEmail, data.getEmail());
 
         patientRepository.save(patient);
     }
