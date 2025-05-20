@@ -2,11 +2,16 @@ package be.kdg.prog5.hcs.service;
 
 import be.kdg.prog5.hcs.domain.Prescription;
 import be.kdg.prog5.hcs.domain.exception.NotFoundException;
-import be.kdg.prog5.hcs.repository.AppointmentRepository;
 import be.kdg.prog5.hcs.repository.PrescriptionRepository;
+import org.mapstruct.Context;
+import org.mapstruct.Named;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class PrescriptionService {
@@ -20,5 +25,18 @@ public class PrescriptionService {
     public Prescription addPrescription(Prescription prescription) {
         LOGGER.info("Adding prescription: {}", prescription);
         return prescriptionRepository.save(prescription);
+    }
+
+    public Prescription getPrescriptionById(Integer id) {
+        LOGGER.info("Getting prescription by id: {}", id);
+        return prescriptionRepository.findById(id).orElseThrow(() -> NotFoundException.forPrescription(id));
+    }
+
+
+    @Named("prescriptionsIdsToPrescriptions")
+    public List<Prescription> mapPrescriptionIds(List<Integer> ids) {
+        return ids.stream()
+                .map(this::getPrescriptionById)
+                .collect(Collectors.toList());
     }
 }
