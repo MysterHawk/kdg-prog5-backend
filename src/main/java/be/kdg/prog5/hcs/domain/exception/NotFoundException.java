@@ -23,4 +23,9 @@ public class NotFoundException extends RuntimeException {
         );
     }
 
+    public static NotFoundException forPrescriptionType(final String prescriptionType){
+        return new NotFoundException("PrescriptionType %s does not exist.".formatted(prescriptionType)
+        );
+    }
+
 }
