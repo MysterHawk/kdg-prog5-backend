@@ -152,3 +152,19 @@ Cookie: JSESSIONID={{spring_cookie}}
   "location": "test"
 }
 
+
+### Create a new prescription
+
+POST http://localhost:8081/api/prescriptions
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+
+{
+
+  "name": "test",
+  "quantity": 1,
+  "description": "test",
+  "prescriptionType": "MEDICATION",
+  "appointmentId": 4
+}
