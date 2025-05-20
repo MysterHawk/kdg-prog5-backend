@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.Getter;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -49,18 +50,41 @@ public class ErrorHandler {
     }
 
     @ExceptionHandler(Exception.class)
-    public ModelAndView handleGeneralError(Exception e) {
-        ModelAndView modelAndView = new ModelAndView("error"); // your error.html view
+    public Object handleGeneralError(Exception e, final HttpServletRequest request) {
+        final boolean isApi = request.getRequestURI().startsWith("/api");
 
-        // Pass useful error details
+        if (isApi) {
+            // Return JSON error response
+            return ResponseEntity
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ErrorDto("An unexpected error occurred: " + e.getMessage()));
+        }
+
+        // Return HTML error view
+        ModelAndView modelAndView = new ModelAndView("error"); // maps to error.html or error.jsp
         modelAndView.addObject("errorMessage", e.getMessage());
         modelAndView.addObject("errorCause", e.getCause() != null ? e.getCause().toString() : "No cause available");
 
-        // Optional: convert stack trace to string
         StringWriter sw = new StringWriter();
         e.printStackTrace(new PrintWriter(sw));
         modelAndView.addObject("stackTrace", sw.toString());
 
+        return modelAndView;
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public Object handleAccessDeniedException(AccessDeniedException ex, HttpServletRequest request) {
+        final boolean isApi = request.getRequestURI().startsWith("/api");
+
+        if (isApi) {
+            return ResponseEntity
+                    .status(HttpStatus.FORBIDDEN) // 403
+                    .body(new ErrorDto(ex.getMessage()));
+        }
+
+        ModelAndView modelAndView = new ModelAndView("access-denied");
+        modelAndView.addObject("errorMessage", "Access Denied");
+        modelAndView.addObject("errorCause", ex.getMessage());
         return modelAndView;
     }
 
