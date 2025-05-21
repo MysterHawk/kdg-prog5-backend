@@ -13,6 +13,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 @Service
 public class DoctorService {
@@ -41,5 +43,24 @@ public class DoctorService {
     public Doctor createDoctor(Doctor doctor) {
         LOGGER.info("Creating doctor {}", doctor);
         return doctorRepository.save(doctor);
+    }
+
+    private <T> void updateIfChanged(Supplier<T> getter, Consumer<T> setter, T newValue) {
+        if (newValue != null && !newValue.equals(getter.get())) {
+            setter.accept(newValue);
+        }
+    }
+    public void updateDoctor(int id, Doctor data) {
+        LOGGER.info("Updating doctor with id {}", id);
+        final Doctor doctor = getDoctorById(id);
+
+        // Update fields if they are different from the current ones
+        updateIfChanged(doctor::getName, doctor::setName, data.getName());
+        updateIfChanged(doctor::getSurname, doctor::setSurname, data.getSurname());
+        updateIfChanged(doctor::getEmail, doctor::setEmail, data.getEmail());
+        updateIfChanged(doctor::getBirthDate, doctor::setBirthDate, data.getBirthDate());
+        updateIfChanged(doctor::getGender, doctor::setGender, data.getGender());
+
+        doctorRepository.save(doctor);
     }
 }

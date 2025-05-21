@@ -1,6 +1,7 @@
 package be.kdg.prog5.hcs.webapi;
 
 import be.kdg.prog5.hcs.dto.DoctorDto;
+import be.kdg.prog5.hcs.dto.PatchDoctorDto;
 import be.kdg.prog5.hcs.dto.mapper.DoctorMapper;
 import be.kdg.prog5.hcs.service.DoctorService;
 import jakarta.validation.Valid;
@@ -51,5 +52,13 @@ public class DoctorApiController {
         LOGGER.info("POST /api/doctor");
         DoctorDto doctor = doctorMapper.toDoctorDto(doctorService.createDoctor(doctorMapper.toDoctor(doctorDto)));
         return new ResponseEntity<>(doctor, HttpStatus.CREATED);
+    }
+
+    @PatchMapping("{id}")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    public ResponseEntity<Void> updateDoctor(@PathVariable Integer id, @RequestBody @Valid PatchDoctorDto patchDoctorDto) {
+        LOGGER.info("PATCH /api/doctor");
+        doctorService.updateDoctor(id, doctorMapper.patchDtoToDoctor(patchDoctorDto));
+        return ResponseEntity.noContent().build();
     }
 }
