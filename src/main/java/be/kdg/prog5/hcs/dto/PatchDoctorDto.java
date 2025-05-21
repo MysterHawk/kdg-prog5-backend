@@ -14,7 +14,7 @@ import lombok.NoArgsConstructor;
 public class PatchDoctorDto {
     @Pattern(regexp = "^\\s*\\S.*$", message = "Name must not be blank")
     private String name;
-    @Pattern(regexp = "^\\s*\\S.*$", message = "Name must not be blank")
+    @Pattern(regexp = "^\\s*\\S.*$", message = "Surname must not be blank")
     private String surname;
     @Email(message = "Email should be valid")
     private String email;

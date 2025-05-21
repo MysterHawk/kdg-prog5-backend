@@ -13,8 +13,10 @@ import java.util.List;
 @NoArgsConstructor
 public class NewAppointmentDto {
     @NotNull(message = "Doctor id is required")
+    @Positive(message = "Doctor ID must be greater than 0")
     private Integer doctorId;
     @NotNull(message = "Patient id is required")
+    @Positive(message = "Patient ID must be greater than 0")
     private Integer patientId;
     private List<@Positive(message = "Prescription ID must be greater than 0") Integer> prescriptionsIds;
     @NotBlank(message = "Date is required")
