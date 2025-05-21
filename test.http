@@ -231,3 +231,10 @@ Cookie: JSESSIONID={{spring_cookie}}
   "gender": "MALE",
   "birthDate": "2000-01-01"
 }
+
+### Delete a doctor (DELETE) (OK)
+
+DELETE http://localhost:8081/api/doctors/1
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}

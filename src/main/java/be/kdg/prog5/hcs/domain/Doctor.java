@@ -31,7 +31,7 @@ public class Doctor{
   @Column(name = "birthDate")
   private LocalDate birthDate;
 
-  @OneToMany(mappedBy = "doctor", fetch = FetchType.LAZY)
+  @OneToMany(mappedBy = "doctor", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
   @JsonIgnore
   private List<Appointment> appointments;
 }

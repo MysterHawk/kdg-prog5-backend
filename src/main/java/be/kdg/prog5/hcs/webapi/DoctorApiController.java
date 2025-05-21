@@ -61,4 +61,12 @@ public class DoctorApiController {
         doctorService.updateDoctor(id, doctorMapper.patchDtoToDoctor(patchDoctorDto));
         return ResponseEntity.noContent().build();
     }
+
+    @DeleteMapping("{id}")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    public ResponseEntity<Void> deleteDoctor(@PathVariable Integer id) {
+        LOGGER.info("DELETE /api/doctor");
+        doctorService.deleteDoctor(doctorService.getDoctorById(id));
+        return ResponseEntity.noContent().build();
+    }
 }

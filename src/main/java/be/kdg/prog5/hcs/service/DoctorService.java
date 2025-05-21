@@ -2,10 +2,12 @@ package be.kdg.prog5.hcs.service;
 
 import be.kdg.prog5.hcs.domain.Appointment;
 import be.kdg.prog5.hcs.domain.Doctor;
+import be.kdg.prog5.hcs.domain.User;
 import be.kdg.prog5.hcs.domain.exception.NotFoundException;
 import be.kdg.prog5.hcs.dto.DoctorDto;
 import be.kdg.prog5.hcs.dto.mapper.DoctorMapper;
 import be.kdg.prog5.hcs.repository.DoctorRepository;
+import be.kdg.prog5.hcs.repository.UserRepository;
 import org.mapstruct.Named;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,9 +22,11 @@ import java.util.function.Supplier;
 public class DoctorService {
     private final Logger LOGGER = LoggerFactory.getLogger(DoctorService.class);
     private final DoctorRepository doctorRepository;
+    private final UserRepository userRepository;
 
-    public DoctorService(DoctorRepository doctorRepository) {
+    public DoctorService(DoctorRepository doctorRepository, UserRepository userRepository) {
         this.doctorRepository = doctorRepository;
+        this.userRepository = userRepository;
     }
     public List<Doctor> getAllDoctors() {
         LOGGER.info("Getting all doctors");
@@ -62,5 +66,17 @@ public class DoctorService {
         updateIfChanged(doctor::getGender, doctor::setGender, data.getGender());
 
         doctorRepository.save(doctor);
+    }
+
+    public void deleteDoctor(Doctor doctor){
+        LOGGER.info("Deleting doctor {}", doctor);
+
+        // Delete the associated user if it exists
+        User user = userRepository.findByDoctorId(doctor.getId());
+        if (user != null) {
+            userRepository.delete(user);
+        }
+
+        doctorRepository.delete(doctor);
     }
 }
