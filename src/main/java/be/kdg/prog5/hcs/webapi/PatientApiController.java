@@ -45,6 +45,17 @@ public class PatientApiController {
         return ResponseEntity.ok(patients);
     }
 
+    @GetMapping("/{id}")
+    @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_DOCTOR')")
+    public ResponseEntity<PatientDto> getPatientById(@PathVariable Integer id) {
+        LOGGER.info("getPatientById api called");
+        return ResponseEntity.ok(
+                patientMapper.toPatientDto(
+                        patientService.getPatientById(id)
+                )
+        ); // 200 OK
+    }
+
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_DOCTOR')")
     public ResponseEntity<Void> deletePatient(@PathVariable Integer id) {
