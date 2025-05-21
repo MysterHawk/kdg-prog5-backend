@@ -238,3 +238,11 @@ DELETE http://localhost:8081/api/doctors/1
 Content-Type: application/json
 Accept: application/json
 Cookie: JSESSIONID={{spring_cookie}}
+
+
+### Get appointment by id (OK)
+
+GET http://localhost:8081/api/appointments/1
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}

@@ -47,6 +47,16 @@ public class AppointmentApiController {
         return ResponseEntity.ok(appointments); // 200 OK
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<AppointmentDto> getAppointmentById(@PathVariable("id") Integer id) {
+        LOGGER.info("Called restApi to fetch appointment with id {}", id);
+        return ResponseEntity.ok(
+                appointmentMapper.toAppointmentDto(
+                        appointmentService.getAppointmentById(id)
+                )
+        ); // 200 OK
+    }
+
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_DOCTOR')")
     public ResponseEntity<Void> deleteAppointment(@PathVariable("id") Integer id) {
