@@ -253,3 +253,18 @@ GET http://localhost:8081/api/patients/1
 Content-Type: application/json
 Accept: application/json
 Cookie: JSESSIONID={{spring_cookie}}
+
+### Update prescription (PUT) (OK)
+
+PUT http://localhost:8081/api/prescriptions/1
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+
+{
+  "name": "test",
+  "quantity": 1,
+  "description": "test",
+  "prescriptionType": "MEDICATION",
+  "appointmentId": 2
+}

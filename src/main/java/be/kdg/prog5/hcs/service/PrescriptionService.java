@@ -45,4 +45,18 @@ public class PrescriptionService {
         prescriptionRepository.delete(prescription);
     }
 
+    public void updatePrescription(int id, Prescription data) {
+        LOGGER.info("Updating prescription: {}", data);
+        Prescription prescription = getPrescriptionById(id);
+
+        // override the data
+        prescription.setName(data.getName());
+        prescription.setQuantity(data.getQuantity());
+        prescription.setDescription(data.getDescription());
+        prescription.setPrescriptionType(data.getPrescriptionType());
+        prescription.setAppointment(data.getAppointment());
+
+        prescriptionRepository.save(prescription);
+    }
+
 }

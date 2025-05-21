@@ -38,6 +38,18 @@ public class PrescriptionApiController {
 
     }
 
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_DOCTOR')")
+    public ResponseEntity<Void> updatePrescription(@PathVariable Integer id, @RequestBody @Valid PrescriptionDto prescriptionDto) {
+        LOGGER.info("Updating prescription with id: {}", id);
+
+        prescriptionService.updatePrescription(id,
+                prescriptionMapper.toPrescription(prescriptionDto)
+        );
+
+        return ResponseEntity.noContent().build();
+    }
+
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_DOCTOR')")
     public ResponseEntity<Void> deletePrescription(@PathVariable Integer id) {
