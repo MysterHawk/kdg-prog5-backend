@@ -1,9 +1,7 @@
 package be.kdg.prog5.hcs.webapi;
 
-import be.kdg.prog5.hcs.dto.DoctorDto;
 import be.kdg.prog5.hcs.dto.PatientDto;
-import be.kdg.prog5.hcs.dto.PatientPatchDto;
-import be.kdg.prog5.hcs.dto.mapper.DoctorMapper;
+import be.kdg.prog5.hcs.dto.PatchPatientDto;
 import be.kdg.prog5.hcs.dto.mapper.PatientMapper;
 import be.kdg.prog5.hcs.service.PatientService;
 import jakarta.validation.Valid;
@@ -15,7 +13,6 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/patients")
@@ -31,7 +28,7 @@ public class PatientApiController {
 
     @PatchMapping("{id}")
     @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_DOCTOR')")
-    public ResponseEntity<Void> updatePatient(@PathVariable Integer id, @RequestBody @Valid PatientPatchDto patientDto) {
+    public ResponseEntity<Void> updatePatient(@PathVariable Integer id, @RequestBody @Valid PatchPatientDto patientDto) {
         LOGGER.info("updatePatient api called");
         patientService.updatePatient(id, patientMapper.patchDtoToPatient(patientDto));
         return ResponseEntity.noContent().build();

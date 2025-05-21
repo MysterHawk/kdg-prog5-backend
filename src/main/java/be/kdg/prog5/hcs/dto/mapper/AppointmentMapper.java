@@ -3,7 +3,7 @@ package be.kdg.prog5.hcs.dto.mapper;
 import be.kdg.prog5.hcs.domain.Appointment;
 import be.kdg.prog5.hcs.domain.Prescription;
 import be.kdg.prog5.hcs.dto.AppointmentDto;
-import be.kdg.prog5.hcs.dto.AppointmentPatchDto;
+import be.kdg.prog5.hcs.dto.PatchAppointmentDto;
 import be.kdg.prog5.hcs.dto.NewAppointmentDto;
 import be.kdg.prog5.hcs.service.DoctorService;
 import be.kdg.prog5.hcs.service.PatientService;
@@ -32,7 +32,7 @@ public interface AppointmentMapper {
     @Mapping(target = "dateAppointment", source = "dateAppointment", dateFormat = "yyyy-MM-dd HH:mm:ss")
     @Mapping(source = "prescriptionsIds", target = "prescriptions", qualifiedByName = "prescriptionsIdsToPrescriptions")
     @Mapping(target = "id", ignore = true)
-    Appointment patchDtoToAppointment(AppointmentPatchDto appointmentPatchDto);
+    Appointment patchDtoToAppointment(PatchAppointmentDto patchAppointmentDto);
 
     @AfterMapping
     default void linkPrescriptions(@MappingTarget Appointment appointment) {

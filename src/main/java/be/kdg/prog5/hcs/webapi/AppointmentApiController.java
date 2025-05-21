@@ -1,7 +1,7 @@
 package be.kdg.prog5.hcs.webapi;
 
 import be.kdg.prog5.hcs.dto.AppointmentDto;
-import be.kdg.prog5.hcs.dto.AppointmentPatchDto;
+import be.kdg.prog5.hcs.dto.PatchAppointmentDto;
 import be.kdg.prog5.hcs.dto.NewAppointmentDto;
 import be.kdg.prog5.hcs.dto.mapper.AppointmentMapper;
 import be.kdg.prog5.hcs.service.AppointmentService;
@@ -69,10 +69,10 @@ public class AppointmentApiController {
 
     @PatchMapping("/{id}")
     @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_DOCTOR')")
-    public ResponseEntity<Void> updateAppointment(@PathVariable("id") Integer id, @RequestBody @Valid AppointmentPatchDto appointmentPatchDto) {
-        LOGGER.info("Called restApi to update appointment with id {} and data {}", id, appointmentPatchDto);
+    public ResponseEntity<Void> updateAppointment(@PathVariable("id") Integer id, @RequestBody @Valid PatchAppointmentDto patchAppointmentDto) {
+        LOGGER.info("Called restApi to update appointment with id {} and data {}", id, patchAppointmentDto);
 
-        appointmentService.updateAppointment(id, appointmentMapper.patchDtoToAppointment(appointmentPatchDto));
+        appointmentService.updateAppointment(id, appointmentMapper.patchDtoToAppointment(patchAppointmentDto));
 
         return ResponseEntity.noContent().build(); // 204 No Content
     }

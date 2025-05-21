@@ -1,9 +1,8 @@
 package be.kdg.prog5.hcs.dto.mapper;
 
 import be.kdg.prog5.hcs.domain.Patient;
-import be.kdg.prog5.hcs.domain.enums.Gender;
 import be.kdg.prog5.hcs.dto.PatientDto;
-import be.kdg.prog5.hcs.dto.PatientPatchDto;
+import be.kdg.prog5.hcs.dto.PatchPatientDto;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Mappings;
@@ -30,6 +29,6 @@ public interface PatientMapper {
             @Mapping(target = "appointments", ignore = true),
             @Mapping(target = "id", ignore = true)
     })
-    Patient patchDtoToPatient(PatientPatchDto patientPatchDto);
+    Patient patchDtoToPatient(PatchPatientDto patchPatientDto);
 }
 

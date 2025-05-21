@@ -10,7 +10,7 @@ import java.util.List;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class AppointmentPatchDto {
+public class PatchAppointmentDto {
     @Positive(message = "doctorId must be greater than 0")
     private int doctorId;
     @Positive(message = "patientId must be greater than 0")

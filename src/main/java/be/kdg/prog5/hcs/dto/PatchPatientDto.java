@@ -1,22 +1,17 @@
 package be.kdg.prog5.hcs.dto;
 
-import be.kdg.prog5.hcs.domain.enums.Gender;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.springframework.format.annotation.DateTimeFormat;
-
-import java.util.Date;
 
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class PatientPatchDto {
+public class PatchPatientDto {
     @Pattern(regexp = "^\\s*\\S.*$", message = "Name must not be blank")
     private String name;
-    @Pattern(regexp = "^\\s*\\S.*$", message = "Name must not be blank")
+    @Pattern(regexp = "^\\s*\\S.*$", message = "Surname must not be blank")
     private String surname;
 
     @Email(message = "Email should be valid")
