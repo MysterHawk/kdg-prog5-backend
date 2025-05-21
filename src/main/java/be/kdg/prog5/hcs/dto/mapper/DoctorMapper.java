@@ -2,6 +2,7 @@ package be.kdg.prog5.hcs.dto.mapper;
 
 import be.kdg.prog5.hcs.domain.Doctor;
 import be.kdg.prog5.hcs.dto.DoctorDto;
+import be.kdg.prog5.hcs.dto.PatchDoctorDto;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Mappings;
@@ -21,4 +22,12 @@ public interface DoctorMapper {
             @Mapping(target = "appointments", ignore = true)
     })
     Doctor toDoctor(DoctorDto doctorDto);
+
+    @Mappings({
+            @Mapping(target = "birthDate", source = "birthDate", dateFormat = "yyyy-MM-dd"),
+            @Mapping(target = "gender", source = "gender"),
+            @Mapping(target = "appointments", ignore = true),
+            @Mapping(target = "id", ignore = true)
+    })
+    Doctor patchDtoToDoctor(PatchDoctorDto patchDoctorDto);
 }
