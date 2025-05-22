@@ -1,21 +1,24 @@
 package be.kdg.prog5.hcs.service;
 
+import be.kdg.prog5.hcs.domain.Appointment;
 import be.kdg.prog5.hcs.domain.CustomUser;
 import be.kdg.prog5.hcs.domain.User;
 import be.kdg.prog5.hcs.domain.enums.UserRole;
 import be.kdg.prog5.hcs.domain.exception.ConflictException;
 import be.kdg.prog5.hcs.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.HashSet;
-import java.util.Set;
+import java.util.*;
 
 @Service
 public class UserDetailsServiceImpl implements UserDetailsService {
@@ -57,6 +60,20 @@ public class UserDetailsServiceImpl implements UserDetailsService {
             throw ConflictException.forUser(username);
         }
         userRepository.save(new User(null, username, passwordEncoder.encode(password), UserRole.PATIENT, null, null));
+    }
+
+    public CustomUser getLoggedInUser() throws AccessDeniedException {
+        // stuff to get userDetails from the security context
+        final Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        final Object principal = authentication.getPrincipal();
+
+        // extract user details from the principal
+        if (principal instanceof final CustomUser userDetails) {
+            return userDetails;
+        }
+        else{
+            throw new AccessDeniedException("User not authenticated");
+        }
     }
 }
 
