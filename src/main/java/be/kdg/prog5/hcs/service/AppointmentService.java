@@ -158,17 +158,25 @@ public class AppointmentService {
             }
         });
 
+        // Handle prescriptions separately and properly
+        if (data.getPrescriptions() != null) {
+            // Clear existing prescriptions first
+            if (appointment.getPrescriptions() != null) {
+                appointment.getPrescriptions().forEach(p -> p.setAppointment(null));
+                appointment.getPrescriptions().clear();
+            }
+
+            // Add new prescriptions
+            appointment.setPrescriptions(new ArrayList<>(data.getPrescriptions()));
+            appointment.getPrescriptions().forEach(p -> p.setAppointment(appointment));
+        }
+
         // compare the new appointment with the old appointment and update the fields that are different
         updateIfChanged(appointment::getDoctor, appointment::setDoctor, data.getDoctor());
         updateIfChanged(appointment::getPatient, appointment::setPatient, data.getPatient());
         updateIfChanged(appointment::getDateAppointment, appointment::setDateAppointment, data.getDateAppointment());
         updateIfChanged(appointment::getPrescriptions, appointment::setPrescriptions, data.getPrescriptions());
         updateIfChanged(appointment::getLocation, appointment::setLocation, data.getLocation());
-
-        // link all prescriptions to the appointment
-        for (Prescription p : appointment.getPrescriptions()) {
-            p.setAppointment(appointment);
-        }
 
         appointmentRepository.save(appointment);
     }
