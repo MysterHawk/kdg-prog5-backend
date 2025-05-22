@@ -8,7 +8,9 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface AppointmentRepository extends JpaRepository<Appointment, Integer> {
@@ -32,4 +34,11 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Intege
             "and (:patientId IS NULL OR a.patient.id = :patientId) " +
             "and (:doctorId IS NULL OR a.doctor.id = :doctorId)")
     List<Appointment> searchAllAppointments(String searchTerm, @Param("patientId") Integer patientId, @Param("doctorId") Integer doctorId);
+
+    Optional<Appointment> findByDoctorAndPatientAndDateAppointmentAndLocation(
+            Doctor doctor,
+            Patient patient,
+            LocalDateTime dateAppointment,
+            String location
+    );
 }
