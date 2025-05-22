@@ -29,6 +29,13 @@ A prescription can be of various types, including medication, therapy, diet, lab
 
 Fundamentally, the appointment entity is the Many-to-Many relationship between patient and doctor.
 
+---
+# **Note all the PATCH calls documented here have inside the json all the elements, but they are all optional**
+
+(you can see this happening more after week 2)
+---
+
+
 ## Week 2:
 
 - **Searching Appointment (OK):**
