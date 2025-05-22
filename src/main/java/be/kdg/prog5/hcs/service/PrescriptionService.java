@@ -66,7 +66,7 @@ public class PrescriptionService {
         Prescription prescription = getPrescriptionById(id);
 
         // check if another prescription with the same data already exists
-        this.exists(prescription).ifPresent(p -> {
+        this.exists(data).ifPresent(p -> {
             if(p.getId() != id) {
                 throw ConflictException.forPrescription();
             }
