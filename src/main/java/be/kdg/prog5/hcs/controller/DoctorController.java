@@ -28,6 +28,7 @@ public class DoctorController {
     }
 
     @GetMapping("{id}")
+    // anyone can see the doctor page
     public ModelAndView getDoctorPage(@PathVariable int id){
         LOGGER.info("Getting doctor page for doctor with id: {}", id);
 
@@ -44,6 +45,7 @@ public class DoctorController {
     }
 
     @GetMapping
+    // anyone can see the doctors page
     public ModelAndView getAllDoctorsPage(){
         LOGGER.info("Getting all doctors page");
 

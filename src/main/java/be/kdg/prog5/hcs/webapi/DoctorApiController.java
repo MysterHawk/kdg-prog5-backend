@@ -28,6 +28,7 @@ public class DoctorApiController {
     }
 
     @GetMapping
+    // anyone can see the list of doctors, but only admins can see the details and do changes
     public ResponseEntity<List<DoctorDto>> getDoctors() {
         LOGGER.info("GET /api/doctors");
 
@@ -39,6 +40,7 @@ public class DoctorApiController {
     }
 
     @GetMapping("{id}")
+    // anyone can see the details of a doctor, but only admins can do changes
     public ResponseEntity<DoctorDto> getDoctor(@PathVariable Integer id) {
         LOGGER.info("GET /api/doctor");
         DoctorDto doctor = doctorMapper.toDoctorDto(doctorService.getDoctorById(id));

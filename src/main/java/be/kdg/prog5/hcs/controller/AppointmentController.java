@@ -24,6 +24,7 @@ public class AppointmentController {
 
 
     @GetMapping("{id}")
+    // the security checks to see if you can access the appointment are done in the service
     public ModelAndView getAppointmentPage(@PathVariable("id") int id) {
         LOGGER.info("Called appointment page with id {}", id);
 
@@ -38,12 +39,14 @@ public class AppointmentController {
     }
 
     @GetMapping
+    // anyone can see all appointments, the service layer will decide what appointments to show
     public String getAppointmentsPage() {
         LOGGER.info("Called appointments page");
         return "all_appointments";
     }
 
     @GetMapping("new")
+    // anyone can see the new appointment page, but only doctor and admin can add prescriptions
     public String getNewAppointmentPage() {
         LOGGER.info("Called new appointment page");
         return "create_appointment";

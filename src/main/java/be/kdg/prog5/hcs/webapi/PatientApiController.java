@@ -35,6 +35,7 @@ public class PatientApiController {
     }
 
     @GetMapping()
+    // the security checks to see if the user is allowed to access the list of patients are done in the service layer
     public ResponseEntity<List<PatientDto>> getAllPatients() {
         LOGGER.info("getAllPatients api called");
 

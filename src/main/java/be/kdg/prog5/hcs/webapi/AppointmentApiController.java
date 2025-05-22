@@ -29,6 +29,7 @@ public class AppointmentApiController {
 
 
     @GetMapping
+    // the security checks to see if the user is allowed to access the appointments are done in the service layer
     public ResponseEntity<List<AppointmentDto>> getAllAppointments(@RequestParam(value = "searchTerm", required = false, defaultValue = "") String searchTerm) {
         LOGGER.info("Called restApi to fetch all appointments");
 
@@ -48,6 +49,7 @@ public class AppointmentApiController {
     }
 
     @GetMapping("/{id}")
+    // the security checks to see if the user is allowed to access the appointment are done in the service layer
     public ResponseEntity<AppointmentDto> getAppointmentById(@PathVariable("id") Integer id) {
         LOGGER.info("Called restApi to fetch appointment with id {}", id);
         return ResponseEntity.ok(
@@ -66,6 +68,7 @@ public class AppointmentApiController {
     }
 
     @PostMapping
+    // everyone can make an appointment, but only the admin and the doctor can update it and add prescriptions
     public ResponseEntity<AppointmentDto> createAppointment(@RequestBody @Valid NewAppointmentDto newAppointmentDto) {
         LOGGER.info("Called restApi to create appointment {}", newAppointmentDto);
         return ResponseEntity.status(HttpStatus.CREATED).body(
