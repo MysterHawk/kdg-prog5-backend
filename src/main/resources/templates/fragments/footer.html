@@ -2,7 +2,11 @@
 <th:block th:fragment="footer">
     <footer class="footer fixed-bottom bg-light py-3 text-center">
         <div class="container">
-            <span>Copyright © 2024 Antonio Gagliarducci. All rights reserved.</span>
+            <span>
+                Copyright ©
+                <span th:text="${T(java.time.Year).now()}"></span>
+                Antonio Gagliarducci. All rights reserved.
+            </span>
         </div>
     </footer>
 </th:block>
