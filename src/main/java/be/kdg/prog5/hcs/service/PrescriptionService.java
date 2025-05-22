@@ -9,6 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -22,7 +23,7 @@ public class PrescriptionService {
         this.prescriptionRepository = prescriptionRepository;
     }
 
-    private Optional<Prescription> exists(Prescription prescription){
+    private Optional<Prescription> exists(Prescription prescription) {
         return prescriptionRepository.findByAppointmentAndPrescriptionTypeAndQuantityAndNameAndDescription(
                 prescription.getAppointment(),
                 prescription.getPrescriptionType(),
@@ -45,14 +46,32 @@ public class PrescriptionService {
 
     public Prescription getPrescriptionById(Integer id) throws NotFoundException {
         LOGGER.info("Getting prescription by id: {}", id);
-        return prescriptionRepository.findById(id).orElseThrow(() -> NotFoundException.forPrescription(id));
+        return prescriptionRepository.findById(id)
+                .orElseThrow(() -> {
+                    LOGGER.error("Prescription not found with id: {}", id);
+                    return NotFoundException.forPrescription(id);
+                });
     }
 
 
     @Named("prescriptionsIdsToPrescriptions")
     public List<Prescription> mapPrescriptionIds(List<Integer> ids) {
+        if (ids == null || ids.isEmpty()) {
+            LOGGER.info("Prescription IDs list is null or empty");
+            return new ArrayList<>();
+        }
+
+        LOGGER.info("Mapping prescription IDs: {}", ids);
         return ids.stream()
-                .map(this::getPrescriptionById)
+                .map(id -> {
+                    LOGGER.info("Looking up prescription with ID: {}", id);
+                    try {
+                        return this.getPrescriptionById(id);
+                    } catch (NotFoundException e) {
+                        LOGGER.error("Prescription not found with ID: {}", id, e);
+                        throw e; // Re-throw to ensure it propagates
+                    }
+                })
                 .collect(Collectors.toList());
     }
 
@@ -67,7 +86,7 @@ public class PrescriptionService {
 
         // check if another prescription with the same data already exists
         this.exists(data).ifPresent(p -> {
-            if(p.getId() != id) {
+            if (p.getId() != id) {
                 throw ConflictException.forPrescription();
             }
         });
