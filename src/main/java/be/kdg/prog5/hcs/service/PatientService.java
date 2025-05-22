@@ -2,6 +2,7 @@ package be.kdg.prog5.hcs.service;
 
 import be.kdg.prog5.hcs.domain.CustomUser;
 import be.kdg.prog5.hcs.domain.Patient;
+import be.kdg.prog5.hcs.domain.exception.ConflictException;
 import be.kdg.prog5.hcs.domain.exception.NotFoundException;
 import be.kdg.prog5.hcs.repository.PatientRepository;
 import org.mapstruct.Named;
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -25,6 +27,10 @@ public class PatientService {
 
     public PatientService(PatientRepository patientRepository) {
         this.patientRepository = patientRepository;
+    }
+
+    private Optional<Patient> getPatientByEmail(String email) {
+        return patientRepository.findByEmail(email);
     }
 
     public List<Patient> getAllPatients() {
@@ -66,15 +72,21 @@ public class PatientService {
     }
 
     @Named("patientIdToPatient")
-    public Patient getPatientById(Integer id) {
+    public Patient getPatientById(Integer id) throws NotFoundException {
         LOGGER.info("Getting patient with id {}", id);
         final Patient patient = patientRepository.findById(id).orElseThrow(() -> NotFoundException.forPatient(id));
         LOGGER.debug("Found patient {}", patient);
         return patient;
     }
 
-    public Patient savePatient(Patient patient) {
+    public Patient createPatient(Patient patient) throws ConflictException {
         LOGGER.info("Saving patient {}", patient);
+
+        // Check if the email is already in use in case throw an error
+        this.getPatientByEmail(patient.getEmail()).ifPresent(p -> {
+            throw ConflictException.forPatientEmail(patient.getEmail());
+        });
+
         return patientRepository.save(patient);
     }
 
@@ -86,9 +98,16 @@ public class PatientService {
     }
 
     // update a patient using a patch method
-    public void updatePatient(Integer id, Patient data) {
+    public void updatePatient(int id, Patient data) throws ConflictException {
         LOGGER.info("Updating patient with id {}", id);
-        final Patient patient = patientRepository.findById(id).orElseThrow(() -> NotFoundException.forPatient(id));
+        final Patient patient = this.getPatientById(id);
+
+        // Check if the email is already in use in case throw an error
+        this.getPatientByEmail(data.getEmail()).ifPresent(p -> {
+            if (p.getId() != id) {
+                throw ConflictException.forPatientEmail(data.getEmail());
+            }
+        });
 
         // compare the new patient with the old patient and update the fields that are different
         updateIfChanged(patient::getName, patient::setName, data.getName());

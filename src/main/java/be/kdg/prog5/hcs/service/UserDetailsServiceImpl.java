@@ -3,9 +3,8 @@ package be.kdg.prog5.hcs.service;
 import be.kdg.prog5.hcs.domain.CustomUser;
 import be.kdg.prog5.hcs.domain.User;
 import be.kdg.prog5.hcs.domain.enums.UserRole;
-import be.kdg.prog5.hcs.domain.exception.UsernameExistsException;
+import be.kdg.prog5.hcs.domain.exception.ConflictException;
 import be.kdg.prog5.hcs.repository.UserRepository;
-import jakarta.validation.constraints.Null;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -52,9 +51,10 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         );
     }
 
-    public void createNewUser(String username, String password) throws UsernameExistsException {
+    public void createNewUser(String username, String password) throws ConflictException {
+        // Check if the username already exists in case throws an exception
         if (userRepository.findByUsername(username).isPresent()) {
-            throw new UsernameExistsException();
+            throw ConflictException.forUser(username);
         }
         userRepository.save(new User(null, username, passwordEncoder.encode(password), UserRole.PATIENT, null, null));
     }

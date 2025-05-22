@@ -3,6 +3,7 @@ package be.kdg.prog5.hcs.service;
 import be.kdg.prog5.hcs.domain.Appointment;
 import be.kdg.prog5.hcs.domain.Doctor;
 import be.kdg.prog5.hcs.domain.User;
+import be.kdg.prog5.hcs.domain.exception.ConflictException;
 import be.kdg.prog5.hcs.domain.exception.NotFoundException;
 import be.kdg.prog5.hcs.dto.DoctorDto;
 import be.kdg.prog5.hcs.dto.mapper.DoctorMapper;
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -28,6 +30,11 @@ public class DoctorService {
         this.doctorRepository = doctorRepository;
         this.userRepository = userRepository;
     }
+
+    private Optional<Doctor> getDoctorByEmail(String email) {
+        return doctorRepository.findByEmail(email);
+    }
+
     public List<Doctor> getAllDoctors() {
         LOGGER.info("Getting all doctors");
         final List<Doctor> allDoctors = doctorRepository.findAll();
@@ -37,15 +44,21 @@ public class DoctorService {
     }
 
     @Named("doctorIdToDoctor")
-    public Doctor getDoctorById(int id) {
+    public Doctor getDoctorById(int id) throws NotFoundException {
         LOGGER.info("Getting doctor with id {}", id);
         final Doctor doctor = doctorRepository.findById(id).orElseThrow(() -> NotFoundException.forDoctor(id));
         LOGGER.debug("Found doctor {}", doctor);
         return doctor;
     }
 
-    public Doctor createDoctor(Doctor doctor) {
+    public Doctor createDoctor(Doctor doctor) throws ConflictException {
         LOGGER.info("Creating doctor {}", doctor);
+
+        // Check if the email is already in use in case throw an error
+        this.getDoctorByEmail(doctor.getEmail()).ifPresent(d -> {
+            throw ConflictException.forDoctorEmail(doctor.getEmail());
+        });
+
         return doctorRepository.save(doctor);
     }
 
@@ -54,9 +67,16 @@ public class DoctorService {
             setter.accept(newValue);
         }
     }
-    public void updateDoctor(int id, Doctor data) {
+    public void updateDoctor(int id, Doctor data) throws ConflictException {
         LOGGER.info("Updating doctor with id {}", id);
         final Doctor doctor = getDoctorById(id);
+
+        // Check if the email is already in use in case throw an error
+        this.getDoctorByEmail(data.getEmail()).ifPresent(d -> {
+            if (d.getId() != id) {
+                throw ConflictException.forDoctorEmail(data.getEmail());
+            }
+        });
 
         // Update fields if they are different from the current ones
         updateIfChanged(doctor::getName, doctor::setName, data.getName());

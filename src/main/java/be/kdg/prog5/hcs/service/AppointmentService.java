@@ -1,6 +1,7 @@
 package be.kdg.prog5.hcs.service;
 
 import be.kdg.prog5.hcs.domain.*;
+import be.kdg.prog5.hcs.domain.exception.ConflictException;
 import be.kdg.prog5.hcs.domain.exception.NotFoundException;
 import be.kdg.prog5.hcs.repository.AppointmentRepository;
 import be.kdg.prog5.hcs.repository.PrescriptionRepository;
@@ -15,6 +16,7 @@ import org.springframework.security.core.GrantedAuthority;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -27,6 +29,15 @@ public class AppointmentService {
     public AppointmentService(AppointmentRepository appointmentRepository, PrescriptionRepository prescriptionRepository) {
         this.appointmentRepository = appointmentRepository;
         this.prescriptionRepository = prescriptionRepository;
+    }
+
+    private Optional<Appointment> exist(Appointment appointment){
+        return appointmentRepository.findByDoctorAndPatientAndDateAppointmentAndLocation(
+                appointment.getDoctor(),
+                appointment.getPatient(),
+                appointment.getDateAppointment(),
+                appointment.getLocation()
+        );
     }
 
     public List<Appointment> getAllAppointmentForPatient(Patient patient) {
@@ -46,7 +57,7 @@ public class AppointmentService {
     }
 
     @Transactional
-    public Appointment getAppointmentById(int id) {
+    public Appointment getAppointmentById(int id) throws NotFoundException {
         LOGGER.info("Getting appointment with id: {}", id);
         final Appointment appointment = appointmentRepository.findById(id).orElseThrow(() -> NotFoundException.forAppointment(id));
         // Force the loading of the prescriptions collection while the session is still open
@@ -107,8 +118,14 @@ public class AppointmentService {
         LOGGER.info("Deleted appointment with id: {}", id);
     }
 
-    public Appointment createAppointment(Appointment appointment){
+    public Appointment createAppointment(Appointment appointment) throws ConflictException {
         LOGGER.info("Creating appointment: {}", appointment);
+
+        // check if another appointment with the same data exists already
+        this.exist(appointment).ifPresent(a -> {
+            throw ConflictException.forAppointment();
+        });
+
         Appointment savedAppointment =  appointmentRepository.save(appointment);
 
         // link all prescriptions to the appointment
@@ -127,11 +144,17 @@ public class AppointmentService {
     }
 
     @Transactional
-    public void updateAppointment(Integer id, Appointment data){
+    public void updateAppointment(Integer id, Appointment data) throws ConflictException {
         LOGGER.info("Updating appointment with id: {}", id);
 
-        final Appointment appointment = appointmentRepository.findById(id)
-                .orElseThrow(() -> NotFoundException.forAppointment(id));
+        final Appointment appointment = this.getAppointmentById(id);
+
+        // check if another appointment with the same data exists already
+        this.exist(data).ifPresent(a -> {
+            if (!a.getId().equals(id)) {
+                throw ConflictException.forAppointment();
+            }
+        });
 
         // compare the new appointment with the old appointment and update the fields that are different
         updateIfChanged(appointment::getDoctor, appointment::setDoctor, data.getDoctor());
