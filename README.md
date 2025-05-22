@@ -280,6 +280,38 @@ HTTP/1.1 204
 <Response body is empty>
 ```
 
+- **Update information of a patient (404 patient not found):**
+
+```bash
+PATCH http://localhost:8081/api/patients/45
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+```json
+{
+  "name": "test",
+  "surname": "test",
+  "email": "test@test.com",
+  "gender": "OTHER",
+  "birthDate": "2024-01-01"
+}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 404 
+Content-Type: application/json
+```
+
+```json
+{
+  "message": "Patient with ID 45 was not found"
+}
+```
+
 - **Update information of a patient (400 error):**
 
 ```bash
@@ -315,6 +347,965 @@ Content-Type: application/json
       "email": "Email should be valid"
     }
   }
+```
+
+## Week 4
+
+### List of users:
+
+- **username**: sarah_connor **password**: admin
+- **username**: emily_johnson **password**: doctor
+- **username**: david_lee **password**: patient
+
+### Hyperlinks:
+
+- Pages accessible by everyone (without login): 
+    - [Home page](http://localhost:8081/)
+    - [Doctors page](http://localhost:8081/doctors)
+    - [Register page](http://localhost:8081/register)
+    - [Login page](http://localhost:8081/login)
+- Pages that require authentication:
+    - [New doctor page](http://localhost:8081/doctors/new)
+    - [Doctor page](http://localhost:8081/doctors/1)
+    - [Patients page](http://localhost:8081/patients)
+    - [Patient page](http://localhost:8081/patients/1)
+    - [New patient page](http://localhost:8081/patients/new)
+    - [Appointments page](http://localhost:8081/appointments)
+    - [Appointment page](http://localhost:8081/appointments/1)
+    - [New appointment page](http://localhost:8081/appointments/new)
+
+I have also created the rest end points missing for Appointments/Doctors/Patients/Prescriptions:
+
+- **Get all doctors (OK):**
+
+```bash
+GET http://localhost:8081/api/doctors
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 200
+Content-Type: application/json
+```
+
+```json
+[
+  {
+    "id": 1,
+    "name": "Emily",
+    "surname": "Johnson",
+    "email": "emily.johnson@example.com",
+    "gender": "FEMALE",
+    "birthDate": "1978-09-23"
+  },
+  {
+    "id": 2,
+    "name": "Sarah",
+    "surname": "Smith",
+    "email": "sarah.smith@example.com",
+    "gender": "FEMALE",
+    "birthDate": "1975-06-18"
+  },
+  {
+    "id": 3,
+    "name": "Alex",
+    "surname": "Green",
+    "email": "alex.green@example.com",
+    "gender": "MALE",
+    "birthDate": "1985-07-14"
+  }
+]
+```
+
+- **Get all patients (OK):**
+
+The outcome of this request depends on your role:
+- If you're logged in as a patient, you will only receive your own data.
+- If you're logged in as a doctor or administrator, you will receive data for all patients.
+
+```bash
+GET http://localhost:8081/api/patients
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 200 
+Content-Type: application/json
+```
+
+```json
+[
+  {
+    "id": 1,
+    "name": "Mary",
+    "surname": "Brown",
+    "email": "mary.brown@example.com",
+    "gender": "FEMALE",
+    "birthDate": "1982-11-07"
+  },
+  {
+    "id": 2,
+    "name": "David",
+    "surname": "Lee",
+    "email": "david.lee@example.com",
+    "gender": "MALE",
+    "birthDate": "1993-04-25"
+  },
+  {
+    "id": 3,
+    "name": "Michael",
+    "surname": "Wilson",
+    "email": "michael.wilson@example.com",
+    "gender": "MALE",
+    "birthDate": "1988-02-13"
+  }
+]
+```
+
+Or in the case if you are logged in as a patient:
+
+```json
+[
+  {
+    "id": 2,
+    "name": "David",
+    "surname": "Lee",
+    "email": "david.lee@example.com",
+    "gender": "MALE",
+    "birthDate": "1993-04-25"
+  }
+]
+```
+
+- **Create a new appointment (OK):**
+
+```bash
+POST http://localhost:8081/api/appointments
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+```json
+{
+  "doctorId": 1,
+  "patientId": 1,
+  "prescriptionsIds": [1, 2, 3],
+  "dateAppointment": "2024-01-01 10:00:00",
+  "location": "test"
+}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 201 
+Content-Type: application/json
+```
+
+```json
+{
+  "id": 4,
+  "doctor": {
+    "id": 1,
+    "name": "Emily",
+    "surname": "Johnson",
+    "email": "emily.johnson@example.com",
+    "gender": "FEMALE",
+    "birthDate": "1978-09-23"
+  },
+  "patient": {
+    "id": 1,
+    "name": "Mary",
+    "surname": "Brown",
+    "email": "mary.brown@example.com",
+    "gender": "FEMALE",
+    "birthDate": "1982-11-07"
+  },
+  "prescriptions": [
+    {
+      "id": 1,
+      "name": "Paracetamol",
+      "quantity": 3,
+      "description": "Take one tablet three times a day",
+      "prescriptionType": "MEDICATION",
+      "appointmentId": 4
+    },
+    {
+      "id": 2,
+      "name": "Diet Plan",
+      "quantity": 5,
+      "description": "Follow the diet plan provided, daily, vegetables and fruits 3 times a day",
+      "prescriptionType": "DIET",
+      "appointmentId": 4
+    },
+    {
+      "id": 3,
+      "name": "Ibuprofen",
+      "quantity": 2,
+      "description": "Take two tablets twice a day",
+      "prescriptionType": "MEDICATION",
+      "appointmentId": 4
+    }
+  ],
+  "dateAppointment": "2024-01-01 10:00:00",
+  "location": "test"
+}
+```
+
+- **Create a new appointment (400 errors):**
+
+```bash
+POST http://localhost:8081/api/appointments
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+```json
+{
+  "doctorId": 0,
+  "patientId": 0,
+  "prescriptionsIds": [0],
+  "dateAppointment": "19",
+  "location": ""
+}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 400
+Content-Type: application/json 
+```
+
+```json
+{
+  "errors": {
+    "dateAppointment": "Birth date must be in format yyyy-MM-dd HH:mm:ss",
+    "patientId": "Patient ID must be greater than 0",
+    "doctorId": "Doctor ID must be greater than 0",
+    "location": "Location is required",
+    "prescriptionsIds[0]": "Prescription ID must be greater than 0"
+  }
+}
+```
+
+- **Create a new prescription (OK):**
+
+```bash
+POST http://localhost:8081/api/prescriptions
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+```json
+{
+
+  "name": "test",
+  "quantity": 1,
+  "description": "test",
+  "prescriptionType": "MEDICATION",
+  "appointmentId": 4
+}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 200
+Content-Type: application/json
+```
+
+```json
+{
+  "id": 4,
+  "name": "test",
+  "quantity": 1,
+  "description": "test",
+  "prescriptionType": "MEDICATION",
+  "appointmentId": 4
+}
+```
+
+- **Create a new prescription (400 errors):**
+
+```bash
+POST http://localhost:8081/api/prescriptions
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+```json
+{
+  "name": "",
+  "quantity": 0,
+  "description": "",
+  "prescriptionType": "MED",
+  "appointmentId": 0
+}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 400
+Content-Type: application/json
+```
+
+```json
+{
+  "errors": {
+    "prescriptionType": "Prescription type must be one of: MEDICATION, THERAPY, DIET, LAB_TEST, REFILL, MEDICAL_LEAVE, OTHER",
+    "quantity": "Quantity must be greater than 0",
+    "appointmentId": "Appointment ID must be greater than 0",
+    "name": "Name cannot be blank",
+    "description": "Description cannot be blank"
+  }
+}
+```
+
+- **Delete a prescription (OK):**
+
+```bash
+DELETE http://localhost:8081/api/prescriptions/1
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 204
+```
+
+```bash
+<Response body is empty>
+```
+
+- **Delete a prescription (404):**
+
+```bash
+DELETE http://localhost:8081/api/prescriptions/45
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 404
+Content-Type: application/json
+```
+
+```json
+{
+  "message": "Prescription with ID 45 was not found"
+}
+```
+
+- **Delete a patient (OK):**
+
+```bash
+DELETE http://localhost:8081/api/patients/1
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 204
+```
+
+```bash
+<Response body is empty>
+```
+
+- **Delete a patient (404):**
+
+```bash
+DELETE http://localhost:8081/api/patients/45
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 404 
+Content-Type: application/json
+```
+
+```json
+{
+  "message": "Patient with ID 45 was not found"
+}
+```
+
+- **Update an appointment (OK):**
+
+```bash
+PATCH http://localhost:8081/api/appointments/1
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+```json
+{
+  "doctorId": 2,
+  "patientId": 2,
+  "prescriptionsIds": [1, 2, 3],
+  "dateAppointment": "2024-01-01 10:00:00",
+  "location": "test"
+}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 204
+```
+
+```bash
+<Response body is empty>
+```
+
+- **Update an appointment (404):**
+
+```bash
+PATCH http://localhost:8081/api/appointments/45
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+```json
+{
+  "doctorId": 2,
+  "patientId": 2,
+  "prescriptionsIds": [1, 2, 3],
+  "dateAppointment": "2024-01-01 10:00:00",
+  "location": "test"
+}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 404
+Content-Type: application/json
+```
+
+```json
+{
+  "message": "Appointment with ID 45 was not found"
+}
+```
+
+- **Update an appointment (400 errors):**
+
+```bash
+PATCH http://localhost:8081/api/appointments/1
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+```json
+{
+  "doctorId": 0,
+  "patientId": 0,
+  "prescriptionsIds": [0],
+  "dateAppointment": "11",
+  "location": ""
+}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 400
+Content-Type: application/json
+```
+
+```json
+{
+  "errors": {
+    "dateAppointment": "Birth date must be in format yyyy-MM-dd HH:mm:ss",
+    "doctorId": "doctorId must be greater than 0",
+    "patientId": "patientId must be greater than 0",
+    "prescriptionsIds[0]": "Prescription ID must be greater than 0",
+    "location": "Gender must not be blank"
+  }
+}
+```
+
+- **Create new patient (OK):**
+
+```bash
+POST http://localhost:8081/api/patients
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+```json
+{
+  "name": "test",
+  "surname": "test",
+  "email": "test@test.com",
+  "gender": "MALE",
+  "birthDate": "2000-01-01"
+}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 201
+Content-Type: application/json
+```
+
+```json
+{
+  "id": 4,
+  "name": "test",
+  "surname": "test",
+  "email": "test@test.com",
+  "gender": "MALE",
+  "birthDate": "2000-01-01"
+}
+```
+
+- **Create new patient (400 errors):**
+
+```bash
+POST http://localhost:8081/api/patients
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+```json
+{
+  "name": "",
+  "surname": "",
+  "email": "",
+  "gender": "M",
+  "birthDate": "21"
+}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 400
+Content-Type: application/json
+```
+
+```json
+{
+  "errors": {
+    "gender": "Gender must be MALE, FEMALE or OTHER",
+    "surname": "Surname is mandatory",
+    "name": "Name is mandatory",
+    "birthDate": "Birth date must be in format yyyy-MM-dd",
+    "email": "Email is mandatory"
+  }
+}
+```
+
+- **Update a doctor (OK):**
+
+```bash
+PATCH http://localhost:8081/api/doctors/1
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+```json
+{
+  "name": "test",
+  "surname": "test",
+  "email": "test@test.com",
+  "gender": "MALE",
+  "birthDate": "2000-01-01"
+}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 204
+```
+
+```bash
+<Response body is empty>
+```
+
+- **Update a doctor (404):**
+
+```bash
+PATCH http://localhost:8081/api/doctors/45
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+```json
+{
+  "name": "test",
+  "surname": "test",
+  "email": "test@test.com",
+  "gender": "MALE",
+  "birthDate": "2000-01-01"
+}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 404
+Content-Type: application/json 
+```
+
+```json
+{
+  "message": "Doctor with ID 45 was not found"
+}
+```
+
+- **Update a doctor (400 errors):**
+
+```bash
+PATCH http://localhost:8081/api/doctors/1
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+```json
+{
+  "name": "",
+  "surname": "",
+  "email": "asd",
+  "gender": "M",
+  "birthDate": "2"
+}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 400
+Content-Type: application/json
+```
+
+```json
+{
+  "errors": {
+    "gender": "Gender must be MALE, FEMALE or OTHER",
+    "surname": "Surname must not be blank",
+    "name": "Name must not be blank",
+    "birthDate": "Birth date must be in format yyyy-MM-dd",
+    "email": "Email should be valid"
+  }
+}
+```
+
+- **Delete a doctor (OK):**
+
+```bash
+DELETE http://localhost:8081/api/doctors/1
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 204
+```
+
+```bash
+<Response body is empty>
+```
+
+- **Delete a doctor (404):**
+
+```bash
+DELETE http://localhost:8081/api/doctors/45
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 404
+Content-Type: application/json 
+```
+
+```json
+{
+  "message": "Doctor with ID 45 was not found"
+}
+```
+
+- **Get appointment by id (OK):**
+
+```bash
+GET http://localhost:8081/api/appointments/1
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 200
+Content-Type: application/json
+```
+
+```json
+
+{
+  "id": 1,
+  "doctor": {
+    "id": 2,
+    "name": "Sarah",
+    "surname": "Smith",
+    "email": "sarah.smith@example.com",
+    "gender": "FEMALE",
+    "birthDate": "1975-06-18"
+  },
+  "patient": {
+    "id": 2,
+    "name": "David",
+    "surname": "Lee",
+    "email": "david.lee@example.com",
+    "gender": "MALE",
+    "birthDate": "1993-04-25"
+  },
+  "prescriptions": [
+    {
+      "id": 1,
+      "name": "Paracetamol",
+      "quantity": 3,
+      "description": "Take one tablet three times a day",
+      "prescriptionType": "MEDICATION",
+      "appointmentId": 1
+    },
+    {
+      "id": 2,
+      "name": "Diet Plan",
+      "quantity": 5,
+      "description": "Follow the diet plan provided, daily, vegetables and fruits 3 times a day",
+      "prescriptionType": "DIET",
+      "appointmentId": 1
+    },
+    {
+      "id": 3,
+      "name": "Ibuprofen",
+      "quantity": 2,
+      "description": "Take two tablets twice a day",
+      "prescriptionType": "MEDICATION",
+      "appointmentId": 1
+    }
+  ],
+  "dateAppointment": "2024-01-01 10:00:00",
+  "location": "test"
+}
+```
+
+- **Get appointment by id (404):**
+
+```bash
+GET http://localhost:8081/api/appointments/45
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 404
+Content-Type: application/json
+```
+
+```json
+{
+  "message": "Appointment with ID 45 was not found"
+}
+```
+
+- **Get Patient by id (OK):**
+
+```bash
+GET http://localhost:8081/api/patients/1
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 200
+Content-Type: application/json 
+```
+
+```json
+{
+  "id": 1,
+  "name": "Mary",
+  "surname": "Brown",
+  "email": "mary.brown@example.com",
+  "gender": "FEMALE",
+  "birthDate": "1982-11-07"
+}
+```
+
+- **Get Patient by id (404):**
+
+```bash
+GET http://localhost:8081/api/patients/45
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 404
+Content-Type: application/json
+```
+
+```json
+{
+  "message": "Patient with ID 45 was not found"
+}
+```
+
+- **Update prescription (OK):**
+
+```bash
+PUT http://localhost:8081/api/prescriptions/1
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+```json
+{
+  "name": "test",
+  "quantity": 1,
+  "description": "test",
+  "prescriptionType": "MEDICATION",
+  "appointmentId": 2
+}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 204
+```
+
+```bash
+<Response body is empty>
+```
+
+- **Update prescription (404):**
+
+```bash
+PUT http://localhost:8081/api/prescriptions/45
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+```json
+{
+  "name": "test",
+  "quantity": 1,
+  "description": "test",
+  "prescriptionType": "MEDICATION",
+  "appointmentId": 2
+}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 404
+Content-Type: application/json
+```
+
+```json
+{
+  "message": "Prescription with ID 45 was not found"
+}
+```
+
+- **Update prescription (400 errors):**
+
+```bash
+PUT http://localhost:8081/api/prescriptions/1
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+```json
+{
+  "name": "",
+  "quantity": 0,
+  "description": "",
+  "prescriptionType": "MED",
+  "appointmentId": 0
+}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 400
+Content-Type: application/json
+```
+
+```json
+{
+  "errors": {
+    "prescriptionType": "Prescription type must be one of: MEDICATION, THERAPY, DIET, LAB_TEST, REFILL, MEDICAL_LEAVE, OTHER",
+    "quantity": "Quantity must be greater than 0",
+    "appointmentId": "Appointment ID must be greater than 0",
+    "name": "Name cannot be blank",
+    "description": "Description cannot be blank"
+  }
+}
 ```
 
 ## Requirements:
