@@ -1,7 +1,5 @@
 package be.kdg.prog5.hcs.webapi;
 
-import be.kdg.prog5.hcs.domain.exception.NotFoundException;
-import be.kdg.prog5.hcs.dto.DoctorDto;
 import be.kdg.prog5.hcs.dto.PrescriptionDto;
 import be.kdg.prog5.hcs.dto.mapper.PrescriptionMapper;
 import be.kdg.prog5.hcs.service.PrescriptionService;
@@ -30,7 +28,7 @@ public class PrescriptionApiController {
         LOGGER.info("Creating prescription: {}", prescriptionDto);
         return ResponseEntity.ok(
                 prescriptionMapper.toPrescriptionDto(
-                        prescriptionService.addPrescription(
+                        prescriptionService.createPrescription(
                                 prescriptionMapper.toPrescription(prescriptionDto)
                         )
                 )

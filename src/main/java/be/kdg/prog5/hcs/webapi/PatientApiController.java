@@ -69,7 +69,7 @@ public class PatientApiController {
     @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_DOCTOR')")
     public ResponseEntity<PatientDto> createPatient(@RequestBody @Valid PatientDto patientDto) {
         LOGGER.info("createPatient api called");
-        PatientDto createdPatient = patientMapper.toPatientDto(patientService.savePatient(patientMapper.toPatient(patientDto)));
+        PatientDto createdPatient = patientMapper.toPatientDto(patientService.createPatient(patientMapper.toPatient(patientDto)));
         return ResponseEntity.status(HttpStatus.CREATED).body(createdPatient);
     }
 }

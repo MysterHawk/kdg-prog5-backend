@@ -1,7 +1,6 @@
 package be.kdg.prog5.hcs.controller;
 
 import be.kdg.prog5.hcs.domain.Appointment;
-import be.kdg.prog5.hcs.domain.Doctor;
 import be.kdg.prog5.hcs.domain.Patient;
 import be.kdg.prog5.hcs.dto.PatientDto;
 import be.kdg.prog5.hcs.dto.mapper.PatientMapper;
@@ -76,7 +75,7 @@ public class PatientController {
     @PreAuthorize("hasRole('ADMIN') or hasRole('DOCTOR')")
     public String createPatient(@ModelAttribute PatientDto patient) {
         LOGGER.info("Creating patient: {}", patient);
-        patientService.savePatient(patientMapper.toPatient(patient));
+        patientService.createPatient(patientMapper.toPatient(patient));
         return "redirect:/patients"; // or wherever you want after saving
     }
 }
