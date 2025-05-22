@@ -8,13 +8,7 @@ import be.kdg.prog5.hcs.repository.PatientRepository;
 import org.mapstruct.Named;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
-
-import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -24,46 +18,34 @@ import java.util.function.Supplier;
 public class PatientService {
     private final Logger LOGGER = LoggerFactory.getLogger(PatientService.class);
     private final PatientRepository patientRepository;
+    private final UserDetailsServiceImpl userDetailsService;
 
-    public PatientService(PatientRepository patientRepository) {
+    public PatientService(PatientRepository patientRepository, UserDetailsServiceImpl userDetailsService) {
         this.patientRepository = patientRepository;
+        this.userDetailsService = userDetailsService;
     }
 
     private Optional<Patient> getPatientByEmail(String email) {
         return patientRepository.findByEmail(email);
     }
 
-    public List<Patient> getAllPatients() {
+    public List<Patient> getAllPatients() throws IllegalArgumentException {
         LOGGER.info("Getting all patients");
 
-        // stuff to get userDetails from the security context
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        Object principal = authentication.getPrincipal();
-
+        // fetch user details from the security context
+        final CustomUser userDetails = userDetailsService.getLoggedInUser();
         final List<Patient> allPatients;
 
-        // extract user details from the principal
-        if (principal instanceof CustomUser userDetails) {
-            int userId = userDetails.getId();
-            String username = userDetails.getUsername();
-            Collection<? extends GrantedAuthority> roles = userDetails.getAuthorities();
-            LOGGER.info("User ID: {}, Username: {}, Roles: {}", userId, username, roles);
-
-            boolean isAdminOrDoctor = roles.stream()
-                    .map(GrantedAuthority::getAuthority)  // extract the role string from each GrantedAuthority
-                    .anyMatch(role -> role.equals("ROLE_ADMIN") || role.equals("ROLE_DOCTOR"));
-
-            if(isAdminOrDoctor){
-                // if you are a doctor or admin, return all patients
-                allPatients = patientRepository.findAll();
-            } else {
-                // if you are a patient, only return yourself as a result for privacy of others
-                allPatients = List.of(patientRepository.findById(userDetails.getPatient_id())
-                        .orElseThrow(() -> NotFoundException.forPatient(userDetails.getPatient_id())));
-            }
-        }else{
-            LOGGER.error("User is not logged in");
-            allPatients = new ArrayList<>();
+        if(userDetails.isAdmin() || userDetails.isDoctor()){
+            // if you are a doctor or admin, return all patients
+            allPatients = patientRepository.findAll();
+        } else if (userDetails.isPatient()) {
+            // if you are a patient, only return yourself as a result for privacy of others
+            allPatients = List.of(patientRepository.findById(userDetails.getPatient_id())
+                    .orElseThrow(() -> NotFoundException.forPatient(userDetails.getPatient_id())));
+        }
+        else {
+            throw new IllegalArgumentException("Other roles still not implemented in getAllPatients");
         }
 
         LOGGER.info("Found {} patients", allPatients.size());   

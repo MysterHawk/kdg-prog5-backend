@@ -41,4 +41,6 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Intege
             LocalDateTime dateAppointment,
             String location
     );
+
+    Optional<Appointment> findByIdAndPatientId(Integer appointmentId, Integer patientId);
 }

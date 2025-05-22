@@ -9,13 +9,10 @@ import jakarta.transaction.Transactional;
 import org.mapstruct.Named;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.GrantedAuthority;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -26,13 +23,15 @@ public class AppointmentService {
     private final Logger LOGGER = LoggerFactory.getLogger(AppointmentService.class);
     private final AppointmentRepository appointmentRepository;
     private final PrescriptionRepository prescriptionRepository;
+    private final UserDetailsServiceImpl userDetailsService;
 
-    public AppointmentService(AppointmentRepository appointmentRepository, PrescriptionRepository prescriptionRepository) {
+    public AppointmentService(AppointmentRepository appointmentRepository, PrescriptionRepository prescriptionRepository, UserDetailsServiceImpl userDetailsService) {
         this.appointmentRepository = appointmentRepository;
         this.prescriptionRepository = prescriptionRepository;
+        this.userDetailsService = userDetailsService;
     }
 
-    private Optional<Appointment> exist(Appointment appointment){
+    private Optional<Appointment> exist(Appointment appointment) {
         return appointmentRepository.findByDoctorAndPatientAndDateAppointmentAndLocation(
                 appointment.getDoctor(),
                 appointment.getPatient(),
@@ -59,9 +58,29 @@ public class AppointmentService {
 
     @Transactional
     @Named("appointmentIdToAppointment")
-    public Appointment getAppointmentById(Integer appointmentId) throws NotFoundException {
+    public Appointment getAppointmentById(Integer appointmentId) throws NotFoundException, AccessDeniedException, IllegalArgumentException {
         LOGGER.info("Getting appointment with id: {}", appointmentId);
-        final Appointment appointment = appointmentRepository.findById(appointmentId).orElseThrow(() -> NotFoundException.forAppointment(appointmentId));
+
+        // fetch user details from the security context
+        final CustomUser userDetails = userDetailsService.getLoggedInUser();
+        final Appointment appointment;
+
+        // check if the user is an admin or a doctor in that case he can see all appointments
+        if(userDetails.isAdmin() || userDetails.isDoctor()){
+            appointment = appointmentRepository
+                    .findById(appointmentId)
+                    .orElseThrow(() -> NotFoundException.forAppointment(appointmentId));
+        }
+        else if(userDetails.isPatient()){
+            appointment = appointmentRepository
+                    .findByIdAndPatientId(appointmentId, userDetails.getPatient_id())
+                    .orElseThrow(() -> new AccessDeniedException("You are not allowed to access this appointment"));
+        }
+        else{
+            throw new IllegalArgumentException("Other roles still not implemented in getAppointmentById");
+        }
+
+
         // Force the loading of the prescriptions collection while the session is still open
         appointment.getPrescriptions().size();  // Triggers loading of prescriptions
         LOGGER.debug("Appointment: {}", appointment);
@@ -72,9 +91,8 @@ public class AppointmentService {
     public List<Appointment> searchAppointments(String searchTerm) {
         LOGGER.info("searching all appointments");
 
-        // stuff to get userDetails from the security context
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        Object principal = authentication.getPrincipal();
+        // fetch user details from the security context
+        final CustomUser userDetails = userDetailsService.getLoggedInUser();
         final List<Appointment> appointments;
 
         if (searchTerm.isEmpty()) {
@@ -82,24 +100,13 @@ public class AppointmentService {
             searchTerm = "%";
         }
 
-        // extract user details from the principal
-        if (principal instanceof CustomUser userDetails) {
-            int userId = userDetails.getId();
-            String username = userDetails.getUsername();
-            Collection<? extends GrantedAuthority> roles = userDetails.getAuthorities();
-            LOGGER.info("User ID: {}, Username: {}, Roles: {}", userId, username, roles);
+        LOGGER.info("Searching appointments with term: {}, patient_id(): {}, doctor_id(): {}",
+                searchTerm, userDetails.getPatient_id(), userDetails.getDoctor_id());
 
-            // Perform the search with the user details so that the user can only see their own appointments
-            // for the doctors and patients works the same
-            // admins can see all appointments
-            LOGGER.info("Searching appointments with term: {}, patient_id(): {}, doctor_id(): {}",
-                    searchTerm, userDetails.getPatient_id(), userDetails.getDoctor_id());
-            appointments = appointmentRepository.searchAllAppointments(searchTerm, userDetails.getPatient_id(), userDetails.getDoctor_id());
-        }
-        else{
-            LOGGER.info("User is not authenticated, returning empty list");
-            appointments = new ArrayList<>();
-        }
+        // Perform the search with the user details so that the user can only see their own appointments
+        // for the doctors and patients works the same
+        // admins can see all appointments
+        appointments = appointmentRepository.searchAllAppointments(searchTerm, userDetails.getPatient_id(), userDetails.getDoctor_id());
 
 
         LOGGER.info("Searching appointments with term: {}", searchTerm);
@@ -113,7 +120,7 @@ public class AppointmentService {
         LOGGER.info("Deleting appointment with id: {}", id);
 
         // Check if the appointment exists
-        if(!appointmentRepository.existsById(id))
+        if (!appointmentRepository.existsById(id))
             throw NotFoundException.forAppointment(id);
 
         appointmentRepository.deleteById(id);
@@ -128,7 +135,7 @@ public class AppointmentService {
             throw ConflictException.forAppointment();
         });
 
-        Appointment savedAppointment =  appointmentRepository.save(appointment);
+        Appointment savedAppointment = appointmentRepository.save(appointment);
 
         // link all prescriptions to the appointment
         for (Prescription p : appointment.getPrescriptions()) {
