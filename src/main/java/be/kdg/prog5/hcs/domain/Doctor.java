@@ -24,7 +24,7 @@ public class Doctor{
   private String name;
   @Column(name = "surname")
   private String surname;
-  @Column(name = "email")
+  @Column(name = "email", unique = true)
   private String email;
   @Enumerated(EnumType.STRING)
   private Gender gender;
