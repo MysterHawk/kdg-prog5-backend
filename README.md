@@ -1,14 +1,14 @@
 # Programming 5 project
 ## Made by: Antonio Gagliarducci
-## Student n. 0159554-86
+## Student n. 0159554–86
 ## Class ACS201
-## Academic year 2024-2025
+## Academic year 2024–2025
 
 ### Description:
 
-This is a simple Spring Boot project that uses Spring Data JPA to interact with a PostgreSQL database.
+This is a simple Spring Boot project that uses Spring Data JPA to interact with a Postgresql database.
 
-Essentially it is Healthcare management system, where you can manage patients, doctors, appointments and prescriptions.
+Essentially, it is a Healthcare management system, where you can manage patients, doctors, appointments, and prescriptions.
 
 ### Schema of the entities:
 
@@ -30,7 +30,7 @@ A prescription can be of various types, including medication, therapy, diet, lab
 Fundamentally, the appointment entity is the Many-to-Many relationship between patient and doctor.
 
 ---
-# **Note all the PATCH calls documented here have inside the json all the elements, but they are all optional**
+# **Note all the PATCH calls documented here have inside the JSON all the elements, but they are all optional**
 
 (you can see this happening more after week 2)
 ---
@@ -43,6 +43,10 @@ Fundamentally, the appointment entity is the Many-to-Many relationship between p
 Searches for appointments by patient name, surname, email, doctor name/surname/email, date of appointment (dd-MM-yyyy, yyyy, HH24:MI), or location.
 
 (in this case the name of the patient is david)
+
+The outcome of this request depends on your role:
+- If you're logged in as a patient, you will only receive your own appointments.
+- If you're logged in as a doctor or administrator, you will see all appointments.
 
 ```bash
 GET http://localhost:8081/api/appointments?searchTerm=david
@@ -104,10 +108,9 @@ Accept: application/json
 HTTP/1.1 204
 ```
 
-```json
+```bash
 <Response body is empty>
 ```
-
 
 - **Get a doctor by id (OK):**
 
@@ -165,7 +168,7 @@ DELETE http://localhost:8081/api/appointments/1
 HTTP/1.1 204
 ```
 
-```json
+```bash
 <Response body is empty>
 ```
 
@@ -256,7 +259,7 @@ Content-Type: application/json
 }
 ```
 
-- **Create a doctor (400 error):**
+- **Create a doctor (400 user error):**
 
 ```bash
 POST http://localhost:8081/api/doctors
@@ -427,7 +430,7 @@ Content-Type: application/json
 
 ### Hyperlinks:
 
-- Pages accessible by everyone (without login): 
+- Pages accessible by everyone: 
     - [Home page](http://localhost:8081/)
     - [Doctors page](http://localhost:8081/doctors)
     - [Register page](http://localhost:8081/register)
@@ -553,7 +556,7 @@ Or in the case if you are logged in as a patient:
 ]
 ```
 
-- **Create an appointment (404 doctor does not exist):**
+- **Create an appointment (404 user error, doctor does not exist):**
 
 ```bash
 POST http://localhost:8081/api/appointments
@@ -585,7 +588,7 @@ Content-Type: application/json
 }
 ```
 
-- **Create an appointment (404 patient does not exist):**
+- **Create an appointment (404 user error, patient does not exist):**
 
 ```bash
 POST http://localhost:8081/api/appointments
@@ -617,7 +620,7 @@ Content-Type: application/json
 }
 ```
 
-- **Create an appointment (404 prescription does not exist):**
+- **Create an appointment (404 user error, prescription does not exist):**
 
 ```bash
 POST http://localhost:8081/api/appointments
@@ -898,7 +901,7 @@ Content-Type: application/json
 }
 ```
 
-- **Create a prescription (404 appointment does not exists):**
+- **Create a prescription (404 appointment does not exist):**
 
 ```bash
 POST http://localhost:8081/api/prescriptions
@@ -1123,7 +1126,7 @@ Content-Type: application/json
 }
 ```
 
-- **Update an appointment (404 doctor does not exist):**
+- **Update an appointment (404 user error, doctor does not exist):**
 
 ```bash
 PATCH http://localhost:8081/api/appointments/1
@@ -1155,7 +1158,7 @@ Content-Type: application/json
 }
 ```
 
-- **Update an appointment (404 patient does not exist):**
+- **Update an appointment (404 user error, patient does not exist):**
 
 ```bash
 PATCH http://localhost:8081/api/appointments/1
@@ -1274,7 +1277,7 @@ HTTP/1.1 204
 Content-Type: application/json
 ```
 
-```json
+```bash
 <Response body is empty>
 ```
 
@@ -1692,6 +1695,30 @@ Content-Type: application/json
 }
 ```
 
+- **Get appointment by id (403 - patient cannot access other patient's appointments):**
+
+(Here I was logged in as David Lee, it is not my appointment)
+```bash
+GET http://localhost:8081/api/appointments/1
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+- _Result:
+
+```bash
+HTTP/1.1 403
+Content-Type: application/json 
+```
+
+```json
+{
+  "message": "You are not allowed to access this appointment"
+}
+```
+
+
 - **Get appointment by id (OK):**
 
 ```bash
@@ -1778,6 +1805,30 @@ Content-Type: application/json
 ```json
 {
   "message": "Appointment with ID 45 was not found"
+}
+```
+
+- **Get Patient by id (403 - patients cannot access this API) :**
+
+(I was logged in as David Lee)
+
+```bash
+GET http://localhost:8081/api/patients/1
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 403
+Content-Type: application/json
+```
+
+```json
+{
+  "message": "Access Denied"
 }
 ```
 
@@ -1893,7 +1944,7 @@ HTTP/1.1 204
 
 - **Update a prescription (409 conflict on data):**
 
-(same as before but with a different prescription, appointments can't have duplicates prescriptions)
+(same as before but with a different prescription, appointments can't have duplicate prescriptions)
 
 ```bash
 PUT http://localhost:8081/api/prescriptions/2
@@ -2004,6 +2055,7 @@ Content-Type: application/json
 ## Build instructions:
 
 1. Clone this repository
+
 ```angular2html
 git clone https://gitlab.com/kdg-ti/programming-5/projects-24-25/acs201/antonio.gagliarducci/spring-backend.git prog5-project
 cd prog5-project
@@ -2020,6 +2072,7 @@ cd prog5-project
 ```bash
 ./gradlew build
 ```
+
 3. Run the project
 
 **Windows:**
@@ -2105,10 +2158,10 @@ I have added a docker compose plugin so that the database can be started automat
 │   │           │   └── navbar.html # fragment for the navbar
 │   │           ├── index.html # homepage
 │   │           ├── not-found.html # 404 error page
-│   │           └── patient.html # detailes page for the patient
+│   │           └── patient.html # details page for the patient
 │   └── test/ # To be completed with the test for the web application
 ```
 
 ### License:
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License—see the [LICENSE](LICENSE) file for details.

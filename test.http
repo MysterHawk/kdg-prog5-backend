@@ -4,8 +4,8 @@
 POST http://localhost:8081/login
 Content-Type: application/x-www-form-urlencoded
 
-username=sarah_connor&password=admin
-#username=david_lee&password=patient
+#username=sarah_connor&password=admin
+username=david_lee&password=patient
 #username=emily_johnson&password=doctor
 
 > {%
@@ -589,6 +589,12 @@ Content-Type: application/json
 Accept: application/json
 Cookie: JSESSIONID={{spring_cookie}}
 
+### Get appointment by id (403 - patient cannot access other patient's appointments)
+GET http://localhost:8081/api/appointments/1
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+
 ### Get appointment by id (OK)
 GET http://localhost:8081/api/appointments/1
 Content-Type: application/json
@@ -597,6 +603,12 @@ Cookie: JSESSIONID={{spring_cookie}}
 
 ### Get appointment by id (404)
 GET http://localhost:8081/api/appointments/45
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+
+### Get Patient by id (403 - patients cannot access this API)
+GET http://localhost:8081/api/patients/1
 Content-Type: application/json
 Accept: application/json
 Cookie: JSESSIONID={{spring_cookie}}
