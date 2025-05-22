@@ -546,7 +546,204 @@ Or in the case if you are logged in as a patient:
 ]
 ```
 
-- **Create an appointment (OK):**
+- **Create an appointment (404 doctor does not exist):**
+
+```bash
+POST http://localhost:8081/api/appointments
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+```json
+{
+  "doctorId": 45,
+  "patientId": 1,
+  "prescriptionsIds": [1, 2, 3],
+  "dateAppointment": "2024-01-01 10:00:00",
+  "location": "test"
+}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 404 
+Content-Type: application/json
+```
+
+```json
+{
+  "message": "Doctor with ID 45 was not found"
+}
+```
+
+- **Create an appointment (404 patient does not exist):**
+
+```bash
+POST http://localhost:8081/api/appointments
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+```json
+{
+  "doctorId": 1,
+  "patientId": 45,
+  "prescriptionsIds": [1, 2, 3],
+  "dateAppointment": "2024-01-01 10:00:00",
+  "location": "test"
+}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 404 
+Content-Type: application/json
+```
+
+```json
+{
+  "message": "Patient with ID 45 was not found"
+}
+```
+
+- **Create an appointment (404 prescription does not exist):**
+
+```bash
+POST http://localhost:8081/api/appointments
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+```json
+{
+  "doctorId": 1,
+  "patientId": 1,
+  "prescriptionsIds": [45],
+  "dateAppointment": "2024-01-01 10:00:00",
+  "location": "test"
+}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 404
+Content-Type: application/json
+```
+
+```json
+{
+  "message": "Prescription with ID 45 was not found"
+}
+```
+
+- **Create an appointment (OK with empty prescriptions):**
+
+```bash
+POST http://localhost:8081/api/appointments
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+```json
+{
+  "doctorId": 1,
+  "patientId": 1,
+  "prescriptionsIds": [],
+  "dateAppointment": "2024-01-01 10:00:00",
+  "location": "test"
+}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 201
+Content-Type: application/json
+```
+
+```json
+{
+  "id": 4,
+  "doctor": {
+    "id": 1,
+    "name": "Emily",
+    "surname": "Johnson",
+    "email": "emily.johnson@example.com",
+    "gender": "FEMALE",
+    "birthDate": "1978-09-23"
+  },
+  "patient": {
+    "id": 1,
+    "name": "Mary",
+    "surname": "Brown",
+    "email": "mary.brown@example.com",
+    "gender": "FEMALE",
+    "birthDate": "1982-11-07"
+  },
+  "prescriptions": [],
+  "dateAppointment": "2024-01-01 10:00:00",
+  "location": "test"
+}
+```
+
+- **Create an appointment (OK without prescriptions):**
+
+```bash
+POST http://localhost:8081/api/appointments
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+```json
+{
+  "doctorId": 1,
+  "patientId": 1,
+  "dateAppointment": "2024-01-01 10:00:00",
+  "location": "test"
+}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 201
+Content-Type: application/json
+```
+
+```json
+{
+  "id": 4,
+  "doctor": {
+    "id": 1,
+    "name": "Emily",
+    "surname": "Johnson",
+    "email": "emily.johnson@example.com",
+    "gender": "FEMALE",
+    "birthDate": "1978-09-23"
+  },
+  "patient": {
+    "id": 1,
+    "name": "Mary",
+    "surname": "Brown",
+    "email": "mary.brown@example.com",
+    "gender": "FEMALE",
+    "birthDate": "1982-11-07"
+  },
+  "prescriptions": [],
+  "dateAppointment": "2024-01-01 10:00:00",
+  "location": "test"
+}
+```
+
+- **Create an appointment (OK with prescriptions):**
 
 ```bash
 POST http://localhost:8081/api/appointments
@@ -691,6 +888,38 @@ Content-Type: application/json
     "location": "Location is required",
     "prescriptionsIds[0]": "Prescription ID must be greater than 0"
   }
+}
+```
+
+- **Create a prescription (404 appointment does not exists):**
+
+```bash
+POST http://localhost:8081/api/prescriptions
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+```json
+{
+  "name": "test",
+  "quantity": 1,
+  "description": "test",
+  "prescriptionType": "MEDICATION",
+  "appointmentId": 45
+}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 404 
+Content-Type: application/json
+```
+
+```json
+{
+  "message": "Appointment with ID 45 was not found"
 }
 ```
 
@@ -885,6 +1114,161 @@ Content-Type: application/json
 {
   "message": "Patient with ID 45 was not found"
 }
+```
+
+- **Update an appointment (404 doctor does not exist):**
+
+```bash
+PATCH http://localhost:8081/api/appointments/1
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+```json
+{
+  "doctorId": 45,
+  "patientId": 2,
+  "prescriptionsIds": [1, 2, 3],
+  "dateAppointment": "2024-01-01 10:00:00",
+  "location": "test"
+}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 404
+Content-Type: application/json
+```
+
+```json
+{
+  "message": "Doctor with ID 45 was not found"
+}
+```
+
+- **Update an appointment (404 patient does not exist):**
+
+```bash
+PATCH http://localhost:8081/api/appointments/1
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+```json
+{
+  "doctorId": 2,
+  "patientId": 45,
+  "prescriptionsIds": [1, 2, 3],
+  "dateAppointment": "2024-01-01 10:00:00",
+  "location": "test"
+}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 404
+Content-Type: application/json
+```
+
+```json
+{
+  "message": "Patient with ID 45 was not found"
+}
+```
+
+- **Update an appointment (404 prescriptions dont exist):**
+
+```bash
+PATCH http://localhost:8081/api/appointments/1
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+```json
+{
+  "doctorId": 2,
+  "patientId": 2,
+  "prescriptionsIds": [45],
+  "dateAppointment": "2024-01-01 10:00:00",
+  "location": "test"
+}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 404
+Content-Type: application/json
+```
+
+```json
+{
+  "message": "Prescription with ID 45 was not found"
+}
+```
+
+- **Update an appointment (OK without prescriptions):**
+
+```bash
+PATCH http://localhost:8081/api/appointments/1
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+```json
+{
+  "doctorId": 2,
+  "patientId": 2,
+  "dateAppointment": "2024-01-01 10:00:00",
+  "location": "test"
+}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 204
+Content-Type: application/json
+```
+
+```bash
+<Response body is empty>
+```
+
+- **Update an appointment (OK remove previous prescriptions):**
+
+```bash
+PATCH http://localhost:8081/api/appointments/1
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+```json
+{
+  "doctorId": 2,
+  "patientId": 2,
+  "dateAppointment": "2024-01-01 10:00:00",
+  "prescriptionsIds": [],
+  "location": "test"
+}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 204
+Content-Type: application/json
+```
+
+```json
+<Response body is empty>
 ```
 
 - **Update an appointment (OK):**
@@ -1436,6 +1820,38 @@ Content-Type: application/json
 ```json
 {
   "message": "Patient with ID 45 was not found"
+}
+```
+
+- **Update a prescription (404 appointment doesnt exist):**
+
+```bash
+PUT http://localhost:8081/api/prescriptions/1
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+```json
+{
+  "name": "test",
+  "quantity": 1,
+  "description": "test",
+  "prescriptionType": "MEDICATION",
+  "appointmentId": 45
+}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 404
+Content-Type: application/json
+```
+
+```json
+{
+  "message": "Appointment with ID 45 was not found"
 }
 ```
 
