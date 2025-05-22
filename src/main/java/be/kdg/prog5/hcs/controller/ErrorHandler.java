@@ -1,8 +1,8 @@
 package be.kdg.prog5.hcs.controller;
 
 
+import be.kdg.prog5.hcs.domain.exception.ConflictException;
 import be.kdg.prog5.hcs.domain.exception.NotFoundException;
-import be.kdg.prog5.hcs.domain.exception.UsernameExistsException;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.Getter;
 import org.springframework.http.HttpStatus;
@@ -41,12 +41,14 @@ public class ErrorHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorDto);
     }
 
-    private record ErrorDto(String message) {
+    @ExceptionHandler(ConflictException.class)
+    public ResponseEntity<ErrorDto> handleConflictException(ConflictException ex) {
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(new ErrorDto(ex.getMessage()));
     }
 
-    @ExceptionHandler(UsernameExistsException.class)
-    public ResponseEntity<String> handleUsernameExistsException(UsernameExistsException ex) {
-        return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT); // 409
+    public record ErrorDto(String message) {
     }
 
     @ExceptionHandler(Exception.class)
