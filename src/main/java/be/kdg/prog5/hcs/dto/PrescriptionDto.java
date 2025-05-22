@@ -14,7 +14,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class PrescriptionDto {
-    private int id;
+    private Integer id;
     @NotBlank(message = "Name cannot be blank")
     private String name;
     @NotNull(message = "Quantity cannot be null")
@@ -26,5 +26,5 @@ public class PrescriptionDto {
     private String prescriptionType;
     @NotNull(message = "Appointment ID cannot be null")
     @Positive(message = "Appointment ID must be greater than 0")
-    private int appointmentId;
+    private Integer appointmentId;
 }

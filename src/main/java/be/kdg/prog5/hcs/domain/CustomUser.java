@@ -9,12 +9,12 @@ import java.util.Collection;
 
 @Getter
 public class CustomUser extends User {
-    private final int id;
+    private final Integer id;
     private final Integer patient_id;
     private final Integer doctor_id;
     private final String role;
 
-    public CustomUser(int id,
+    public CustomUser(Integer id,
                       String username,
                       String password,
                       Collection<? extends GrantedAuthority> authorities,

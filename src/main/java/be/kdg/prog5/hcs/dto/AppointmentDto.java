@@ -14,7 +14,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class AppointmentDto {
-    private int id;
+    private Integer id;
     @NotNull(message = "Doctor is required")
     private DoctorDto doctor;
     @NotNull(message = "Patient is required")
