@@ -55,7 +55,7 @@ Cookie: JSESSIONID={{spring_cookie}}
 DELETE http://localhost:8081/api/appointments/45
 Cookie: JSESSIONID={{spring_cookie}}
 
-### Create a new doctor (OK)
+### Create a doctor (OK)
 POST http://localhost:8081/api/doctors
 Content-Type: application/json
 Accept: application/json
@@ -69,7 +69,23 @@ Cookie: JSESSIONID={{spring_cookie}}
     "birthDate": "1990-01-01"
 }
 
-### Create a new doctor (400 error)
+
+### Create a doctor (409 conflict on email)
+
+POST http://localhost:8081/api/doctors
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+
+{
+  "name": "John",
+  "surname": "Doe",
+  "email": "emily.johnson@example.com",
+  "gender": "MALE",
+  "birthDate": "1990-01-01"
+}
+
+### Create a doctor (400 error)
 POST http://localhost:8081/api/doctors
 Content-Type: application/json
 Accept: application/json
@@ -83,7 +99,7 @@ Cookie: JSESSIONID={{spring_cookie}}
   "gender": "asd"
 }
 
-### Update information of a patient (OK)
+### Update a patient (OK)
 
 PATCH http://localhost:8081/api/patients/1
 Content-Type: application/json
@@ -95,8 +111,21 @@ Cookie: JSESSIONID={{spring_cookie}}
   "gender": "OTHER"
 }
 
+### Update a patient (409 conflict on email)
 
-### Update information of a patient (400 error)
+PATCH http://localhost:8081/api/patients/1
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+
+{
+  "name": "Matilda",
+  "gender": "OTHER",
+  "email": "david.lee@example.com"
+}
+
+
+### Update a patient (400 error)
 
 PATCH http://localhost:8081/api/patients/1
 Content-Type: application/json
@@ -111,7 +140,7 @@ Cookie: JSESSIONID={{spring_cookie}}
   "birthDate": "2026"
 }
 
-### Update information of a patient (404 patient not found)
+### Update a patient (404 patient not found)
 
 PATCH http://localhost:8081/api/patients/45
 Content-Type: application/json
@@ -140,7 +169,7 @@ Content-Type: application/json
 Accept: application/json
 Cookie: JSESSIONID={{spring_cookie}}
 
-### Create a new appointment (OK)
+### Create an appointment (OK)
 
 POST http://localhost:8081/api/appointments
 Content-Type: application/json
@@ -155,7 +184,22 @@ Cookie: JSESSIONID={{spring_cookie}}
   "location": "test"
 }
 
-### Create a new appointment (400 errors)
+### Create an appointment (409 conflict)
+
+POST http://localhost:8081/api/appointments
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+
+{
+  "doctorId": 1,
+  "patientId": 1,
+  "prescriptionsIds": [1, 2, 3],
+  "dateAppointment": "2024-01-01 10:00:00",
+  "location": "test"
+}
+
+### Create an appointment (400 errors)
 
 POST http://localhost:8081/api/appointments
 Content-Type: application/json
@@ -171,7 +215,7 @@ Cookie: JSESSIONID={{spring_cookie}}
 }
 
 
-### Create a new prescription (OK)
+### Create a prescription (OK)
 
 POST http://localhost:8081/api/prescriptions
 Content-Type: application/json
@@ -187,7 +231,23 @@ Cookie: JSESSIONID={{spring_cookie}}
   "appointmentId": 4
 }
 
-### Create a new prescription (400 errors)
+### Create a prescription (409 conflict)
+
+POST http://localhost:8081/api/prescriptions
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+
+{
+
+  "name": "test",
+  "quantity": 1,
+  "description": "test",
+  "prescriptionType": "MEDICATION",
+  "appointmentId": 4
+}
+
+### Create a prescription (400 errors)
 
 POST http://localhost:8081/api/prescriptions
 Content-Type: application/json
@@ -246,6 +306,21 @@ Cookie: JSESSIONID={{spring_cookie}}
   "location": "test"
 }
 
+### Update an appointment (409 conflict)
+
+PATCH http://localhost:8081/api/appointments/2
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+
+{
+  "doctorId": 2,
+  "patientId": 2,
+  "prescriptionsIds": [1, 2, 3],
+  "dateAppointment": "2024-01-01 10:00:00",
+  "location": "test"
+}
+
 ### Update an appointment (404)
 
 PATCH http://localhost:8081/api/appointments/45
@@ -277,7 +352,7 @@ Cookie: JSESSIONID={{spring_cookie}}
   "location": ""
 }
 
-### Create new patient (OK)
+### Create a patient (OK)
 
 POST http://localhost:8081/api/patients
 Content-Type: application/json
@@ -292,7 +367,22 @@ Cookie: JSESSIONID={{spring_cookie}}
   "birthDate": "2000-01-01"
 }
 
-### Create new patient (400 errors)
+### Create a patient (409 conflict on email)
+
+POST http://localhost:8081/api/patients
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+
+{
+  "name": "test",
+  "surname": "test",
+  "email": "test@test.com",
+  "gender": "MALE",
+  "birthDate": "2000-01-01"
+}
+
+### Create a patient (400 errors)
 
 POST http://localhost:8081/api/patients
 Content-Type: application/json
@@ -318,6 +408,21 @@ Cookie: JSESSIONID={{spring_cookie}}
   "name": "test",
   "surname": "test",
   "email": "test@test.com",
+  "gender": "MALE",
+  "birthDate": "2000-01-01"
+}
+
+### Update a doctor (409 conflict on email)
+
+PATCH http://localhost:8081/api/doctors/2
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+
+{
+  "name": "test",
+  "surname": "test",
+  "email": "emily.johnson@example.com",
   "gender": "MALE",
   "birthDate": "2000-01-01"
 }
@@ -395,7 +500,7 @@ Content-Type: application/json
 Accept: application/json
 Cookie: JSESSIONID={{spring_cookie}}
 
-### Update prescription (OK)
+### Update a prescription (OK)
 
 PUT http://localhost:8081/api/prescriptions/1
 Content-Type: application/json
@@ -410,7 +515,22 @@ Cookie: JSESSIONID={{spring_cookie}}
   "appointmentId": 2
 }
 
-### Update prescription (404)
+### Update a prescription (409 conflict)
+
+PUT http://localhost:8081/api/prescriptions/2
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+
+{
+  "name": "test",
+  "quantity": 1,
+  "description": "test",
+  "prescriptionType": "MEDICATION",
+  "appointmentId": 2
+}
+
+### Update a prescription (404)
 
 PUT http://localhost:8081/api/prescriptions/45
 Content-Type: application/json
@@ -426,7 +546,7 @@ Cookie: JSESSIONID={{spring_cookie}}
 }
 
 
-### Update prescription (400 errors)
+### Update a prescription (400 errors)
 
 PUT http://localhost:8081/api/prescriptions/1
 Content-Type: application/json

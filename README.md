@@ -182,7 +182,7 @@ HTTP/1.1 404
 
 ## Week 3
 
-- **Create a new doctor (OK)**
+- **Create a doctor (OK)**
 
 ```bash
 POST http://localhost:8081/api/doctors
@@ -217,8 +217,39 @@ Content-Type: application/json
   "birthDate": "1990-01-01"
 }
 ```
+- **Create a doctor (409 conflict on email)**
 
-- **Create a new doctor (400 error):**
+```bash
+POST http://localhost:8081/api/doctors
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+```json
+{
+  "name": "John",
+  "surname": "Doe",
+  "email": "emily.johnson@example.com",
+  "gender": "MALE",
+  "birthDate": "1990-01-01"
+}
+```
+
+- _Response:_
+
+```bash 
+HTTP/1.1 409
+Content-Type: application/json
+```
+
+```json
+{
+  "message": "A doctor with email 'emily.johnson@example.com' already exists."
+}
+```
+
+- **Create a doctor (400 error):**
 
 ```bash
 POST http://localhost:8081/api/doctors
@@ -255,7 +286,7 @@ Content-Type: application/json
 }
 ```
 
-- **Update information of a patient (OK):**
+- **Update a patient (OK):**
 
 ```bash
 PATCH http://localhost:8081/api/patients/1
@@ -280,7 +311,37 @@ HTTP/1.1 204
 <Response body is empty>
 ```
 
-- **Update information of a patient (404 patient not found):**
+- **Update a patient (409 conflict on email):**
+
+```bash
+PATCH http://localhost:8081/api/patients/1
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+```json
+{
+  "name": "Matilda",
+  "gender": "OTHER",
+  "email": "david.lee@example.com"
+}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 409
+Content-Type: application/json
+```
+
+```json
+{
+  "message": "A patient with email 'david.lee@example.com' already exists."
+}
+```
+
+- **Update a patient (404 patient not found):**
 
 ```bash
 PATCH http://localhost:8081/api/patients/45
@@ -312,7 +373,7 @@ Content-Type: application/json
 }
 ```
 
-- **Update information of a patient (400 error):**
+- **Update a patient (400 error):**
 
 ```bash
 PATCH http://localhost:8081/api/patients/1
@@ -485,7 +546,7 @@ Or in the case if you are logged in as a patient:
 ]
 ```
 
-- **Create a new appointment (OK):**
+- **Create an appointment (OK):**
 
 ```bash
 POST http://localhost:8081/api/appointments
@@ -561,7 +622,41 @@ Content-Type: application/json
 }
 ```
 
-- **Create a new appointment (400 errors):**
+- **Create an appointment (409 conflict):**
+
+(same request as before but duplicate on doctor, patient, dateAppointment, location)
+
+```bash
+POST http://localhost:8081/api/appointments
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+```json
+{
+  "doctorId": 1,
+  "patientId": 1,
+  "prescriptionsIds": [1, 2, 3],
+  "dateAppointment": "2024-01-01 10:00:00",
+  "location": "test"
+}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 409
+Content-Type: application/json
+```
+
+```json
+{
+  "message": "An appointment with the same exact data already exists."
+}
+```
+
+- **Create an appointment (400 errors):**
 
 ```bash
 POST http://localhost:8081/api/appointments
@@ -599,7 +694,7 @@ Content-Type: application/json
 }
 ```
 
-- **Create a new prescription (OK):**
+- **Create a prescription (OK):**
 
 ```bash
 POST http://localhost:8081/api/prescriptions
@@ -637,7 +732,42 @@ Content-Type: application/json
 }
 ```
 
-- **Create a new prescription (400 errors):**
+- **Create a prescription (409 conflict):**
+
+(same as before, but there can't be a duplicate prescription for the same appointment)
+
+```bash
+POST http://localhost:8081/api/prescriptions
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+```json
+{
+
+  "name": "test",
+  "quantity": 1,
+  "description": "test",
+  "prescriptionType": "MEDICATION",
+  "appointmentId": 4
+}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 409
+Content-Type: application/json
+```
+
+```json
+{
+  "message": "A prescription with the same exact data already exists."
+}
+```
+
+- **Create a prescription (400 errors):**
 
 ```bash
 POST http://localhost:8081/api/prescriptions
@@ -786,6 +916,40 @@ HTTP/1.1 204
 <Response body is empty>
 ```
 
+- **Update an appointment (409 conflict on same data):**
+
+(same as before but now there is a duplicate of two exact appointments)
+
+```bash
+PATCH http://localhost:8081/api/appointments/1
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+```json
+{
+  "doctorId": 2,
+  "patientId": 2,
+  "prescriptionsIds": [1, 2, 3],
+  "dateAppointment": "2024-01-01 10:00:00",
+  "location": "test"
+}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 409 
+Content-Type: application/json
+```
+
+```bash
+{
+  "message": "An appointment with the same exact data already exists."
+}
+```
+
 - **Update an appointment (404):**
 
 ```bash
@@ -856,7 +1020,7 @@ Content-Type: application/json
 }
 ```
 
-- **Create new patient (OK):**
+- **Create a patient (OK):**
 
 ```bash
 POST http://localhost:8081/api/patients
@@ -893,7 +1057,41 @@ Content-Type: application/json
 }
 ```
 
-- **Create new patient (400 errors):**
+- **Create a patient (409 conflict on email):**
+
+(same as before but now there is a duplicate on email)
+
+```bash
+POST http://localhost:8081/api/patients
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+```json
+{
+  "name": "test",
+  "surname": "test",
+  "email": "test@test.com",
+  "gender": "MALE",
+  "birthDate": "2000-01-01"
+}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 409
+Content-Type: application/json
+```
+
+```json
+{
+  "message": "A patient with email 'test@test.com' already exists."
+}
+```
+
+- **Create a patient (400 errors):**
 
 ```bash
 POST http://localhost:8081/api/patients
@@ -958,6 +1156,38 @@ HTTP/1.1 204
 
 ```bash
 <Response body is empty>
+```
+
+- **Update a doctor (409 conflict on email):**
+
+```bash
+PATCH http://localhost:8081/api/doctors/1
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+```json
+{
+  "name": "test",
+  "surname": "test",
+  "email": "emily.johnson@example.com",
+  "gender": "MALE",
+  "birthDate": "2000-01-01"
+}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 409
+Content-Type: application/json
+```
+
+```bash
+{
+  "message": "A doctor with email 'emily.johnson@example.com' already exists."
+}
 ```
 
 - **Update a doctor (404):**
@@ -1209,7 +1439,7 @@ Content-Type: application/json
 }
 ```
 
-- **Update prescription (OK):**
+- **Update a prescription (OK):**
 
 ```bash
 PUT http://localhost:8081/api/prescriptions/1
@@ -1238,7 +1468,41 @@ HTTP/1.1 204
 <Response body is empty>
 ```
 
-- **Update prescription (404):**
+- **Update a prescription (409 conflict on data):**
+
+(same as before but with a different prescription, appointments can't have duplicates prescriptions)
+
+```bash
+PUT http://localhost:8081/api/prescriptions/2
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+```json
+{
+  "name": "test",
+  "quantity": 1,
+  "description": "test",
+  "prescriptionType": "MEDICATION",
+  "appointmentId": 2
+}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 409
+Content-Type: application/json 
+```
+
+```bash
+{
+  "message": "A prescription with the same exact data already exists."
+}
+```
+
+- **Update a prescription (404):**
 
 ```bash
 PUT http://localhost:8081/api/prescriptions/45
@@ -1270,7 +1534,7 @@ Content-Type: application/json
 }
 ```
 
-- **Update prescription (400 errors):**
+- **Update a prescription (400 errors):**
 
 ```bash
 PUT http://localhost:8081/api/prescriptions/1
@@ -1387,7 +1651,7 @@ I have added a docker compose plugin so that the database can be started automat
 │   │   │                   │   ├── Patient.java # Patient entity
 │   │   │                   │   ├── Prescription.java # Prescription entity
 │   │   │                   ├── dto
-│   │   │                   │   └── PatientDto.java # Dto for patient (used in the form to create a new patient)
+│   │   │                   │   └── PatientDto.java # Dto for patient (used in the form to Create a patient)
 
 │   │   │                   ├── HealthcareSystemApplication.java # Class to startup the application
 │   │   │                   ├── repository
@@ -1408,7 +1672,7 @@ I have added a docker compose plugin so that the database can be started automat
 │   │           ├── all_doctors.html # general page for all doctors
 │   │           ├── all_patients.html # general page for all patients
 │   │           ├── appointment.html # details page for appointment
-│   │           ├── create_patient.html # page to create a new patient
+│   │           ├── create_patient.html # page to Create a patient
 │   │           ├── doctor.html # details page for doctor
 │   │           ├── error.html # general error page for error
 │   │           ├── fragments
