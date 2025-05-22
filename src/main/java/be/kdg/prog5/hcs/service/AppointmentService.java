@@ -6,6 +6,7 @@ import be.kdg.prog5.hcs.domain.exception.NotFoundException;
 import be.kdg.prog5.hcs.repository.AppointmentRepository;
 import be.kdg.prog5.hcs.repository.PrescriptionRepository;
 import jakarta.transaction.Transactional;
+import org.mapstruct.Named;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -57,9 +58,10 @@ public class AppointmentService {
     }
 
     @Transactional
-    public Appointment getAppointmentById(int id) throws NotFoundException {
-        LOGGER.info("Getting appointment with id: {}", id);
-        final Appointment appointment = appointmentRepository.findById(id).orElseThrow(() -> NotFoundException.forAppointment(id));
+    @Named("appointmentIdToAppointment")
+    public Appointment getAppointmentById(Integer appointmentId) throws NotFoundException {
+        LOGGER.info("Getting appointment with id: {}", appointmentId);
+        final Appointment appointment = appointmentRepository.findById(appointmentId).orElseThrow(() -> NotFoundException.forAppointment(appointmentId));
         // Force the loading of the prescriptions collection while the session is still open
         appointment.getPrescriptions().size();  // Triggers loading of prescriptions
         LOGGER.debug("Appointment: {}", appointment);
