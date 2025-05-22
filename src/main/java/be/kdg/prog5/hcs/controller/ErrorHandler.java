@@ -55,6 +55,15 @@ public class ErrorHandler {
     public Object handleGeneralError(Exception e, final HttpServletRequest request) {
         final boolean isApi = request.getRequestURI().startsWith("/api");
 
+        // Unwrap to check if root cause is NotFoundException
+        Throwable cause = e;
+        while (cause.getCause() != null) {
+            cause = cause.getCause();
+        }
+        if (cause instanceof NotFoundException notFound) {
+            return handleNotFound(notFound, request);
+        }
+
         if (isApi) {
             // Return JSON error response
             return ResponseEntity
