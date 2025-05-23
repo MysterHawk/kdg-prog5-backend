@@ -1,7 +1,6 @@
-package be.kdg.prog5.hcs.domain;
+package be.kdg.prog5.hcs.security;
 
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.User;
 

@@ -1,10 +1,10 @@
-package be.kdg.prog5.hcs.dto.mapper;
+package be.kdg.prog5.hcs.webapi.dto.mapper;
 
 import be.kdg.prog5.hcs.domain.Appointment;
 import be.kdg.prog5.hcs.domain.Prescription;
-import be.kdg.prog5.hcs.dto.AppointmentDto;
-import be.kdg.prog5.hcs.dto.PatchAppointmentDto;
-import be.kdg.prog5.hcs.dto.NewAppointmentDto;
+import be.kdg.prog5.hcs.webapi.dto.AppointmentDto;
+import be.kdg.prog5.hcs.webapi.dto.PatchAppointmentDto;
+import be.kdg.prog5.hcs.webapi.dto.NewAppointmentDto;
 import be.kdg.prog5.hcs.service.DoctorService;
 import be.kdg.prog5.hcs.service.PatientService;
 import be.kdg.prog5.hcs.service.PrescriptionService;

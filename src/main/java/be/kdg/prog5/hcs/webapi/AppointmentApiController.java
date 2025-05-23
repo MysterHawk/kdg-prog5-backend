@@ -1,9 +1,9 @@
 package be.kdg.prog5.hcs.webapi;
 
-import be.kdg.prog5.hcs.dto.AppointmentDto;
-import be.kdg.prog5.hcs.dto.PatchAppointmentDto;
-import be.kdg.prog5.hcs.dto.NewAppointmentDto;
-import be.kdg.prog5.hcs.dto.mapper.AppointmentMapper;
+import be.kdg.prog5.hcs.webapi.dto.AppointmentDto;
+import be.kdg.prog5.hcs.webapi.dto.PatchAppointmentDto;
+import be.kdg.prog5.hcs.webapi.dto.NewAppointmentDto;
+import be.kdg.prog5.hcs.webapi.dto.mapper.AppointmentMapper;
 import be.kdg.prog5.hcs.service.AppointmentService;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;

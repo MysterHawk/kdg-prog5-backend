@@ -1,8 +1,8 @@
-package be.kdg.prog5.hcs.dto.mapper;
+package be.kdg.prog5.hcs.webapi.dto.mapper;
 
 import be.kdg.prog5.hcs.domain.Doctor;
-import be.kdg.prog5.hcs.dto.DoctorDto;
-import be.kdg.prog5.hcs.dto.PatchDoctorDto;
+import be.kdg.prog5.hcs.webapi.dto.DoctorDto;
+import be.kdg.prog5.hcs.webapi.dto.PatchDoctorDto;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Mappings;

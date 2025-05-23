@@ -1,4 +1,4 @@
-package be.kdg.prog5.hcs.dto;
+package be.kdg.prog5.hcs.webapi.dto;
 
 import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;

@@ -1,8 +1,8 @@
 package be.kdg.prog5.hcs.webapi;
 
-import be.kdg.prog5.hcs.dto.PatientDto;
-import be.kdg.prog5.hcs.dto.PatchPatientDto;
-import be.kdg.prog5.hcs.dto.mapper.PatientMapper;
+import be.kdg.prog5.hcs.webapi.dto.PatientDto;
+import be.kdg.prog5.hcs.webapi.dto.PatchPatientDto;
+import be.kdg.prog5.hcs.webapi.dto.mapper.PatientMapper;
 import be.kdg.prog5.hcs.service.PatientService;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;

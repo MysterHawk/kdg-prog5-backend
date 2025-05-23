@@ -2,8 +2,8 @@ package be.kdg.prog5.hcs.controller;
 
 import be.kdg.prog5.hcs.domain.Appointment;
 import be.kdg.prog5.hcs.domain.Patient;
-import be.kdg.prog5.hcs.dto.PatientDto;
-import be.kdg.prog5.hcs.dto.mapper.PatientMapper;
+import be.kdg.prog5.hcs.webapi.dto.PatientDto;
+import be.kdg.prog5.hcs.webapi.dto.mapper.PatientMapper;
 import be.kdg.prog5.hcs.service.AppointmentService;
 import be.kdg.prog5.hcs.service.PatientService;
 import org.slf4j.Logger;

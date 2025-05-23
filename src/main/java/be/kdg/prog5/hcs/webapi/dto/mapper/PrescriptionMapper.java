@@ -1,13 +1,12 @@
-package be.kdg.prog5.hcs.dto.mapper;
+package be.kdg.prog5.hcs.webapi.dto.mapper;
 
 import be.kdg.prog5.hcs.domain.Prescription;
 import be.kdg.prog5.hcs.domain.enums.PrescriptionType;
 import be.kdg.prog5.hcs.domain.exception.NotFoundException;
-import be.kdg.prog5.hcs.dto.PrescriptionDto;
+import be.kdg.prog5.hcs.webapi.dto.PrescriptionDto;
 import be.kdg.prog5.hcs.service.AppointmentService;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
-import org.mapstruct.factory.Mappers;
 
 @Mapper(componentModel = "spring", uses = {AppointmentService.class})
 public interface PrescriptionMapper {

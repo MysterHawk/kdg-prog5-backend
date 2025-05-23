@@ -1,4 +1,4 @@
-package be.kdg.prog5.hcs.dto;
+package be.kdg.prog5.hcs.webapi.dto;
 
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;

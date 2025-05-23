@@ -1,8 +1,8 @@
 package be.kdg.prog5.hcs.webapi;
 
-import be.kdg.prog5.hcs.dto.DoctorDto;
-import be.kdg.prog5.hcs.dto.PatchDoctorDto;
-import be.kdg.prog5.hcs.dto.mapper.DoctorMapper;
+import be.kdg.prog5.hcs.webapi.dto.DoctorDto;
+import be.kdg.prog5.hcs.webapi.dto.PatchDoctorDto;
+import be.kdg.prog5.hcs.webapi.dto.mapper.DoctorMapper;
 import be.kdg.prog5.hcs.service.DoctorService;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
@@ -13,7 +13,6 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/doctors")

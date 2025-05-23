@@ -1,4 +1,4 @@
-package be.kdg.prog5.hcs.service;
+package be.kdg.prog5.hcs.security;
 
 import be.kdg.prog5.hcs.domain.*;
 import be.kdg.prog5.hcs.domain.enums.UserRole;

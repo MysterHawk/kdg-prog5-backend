@@ -1,20 +1,15 @@
 package be.kdg.prog5.hcs.service;
 
-import be.kdg.prog5.hcs.domain.Appointment;
 import be.kdg.prog5.hcs.domain.Doctor;
-import be.kdg.prog5.hcs.domain.User;
 import be.kdg.prog5.hcs.domain.exception.ConflictException;
 import be.kdg.prog5.hcs.domain.exception.NotFoundException;
-import be.kdg.prog5.hcs.dto.DoctorDto;
-import be.kdg.prog5.hcs.dto.mapper.DoctorMapper;
 import be.kdg.prog5.hcs.repository.DoctorRepository;
-import be.kdg.prog5.hcs.repository.UserRepository;
+import be.kdg.prog5.hcs.security.UserDetailsServiceImpl;
 import org.mapstruct.Named;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;

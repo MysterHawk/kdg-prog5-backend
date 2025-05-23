@@ -1,12 +1,11 @@
 package be.kdg.prog5.hcs.service;
 
-import be.kdg.prog5.hcs.domain.CustomUser;
+import be.kdg.prog5.hcs.security.CustomUser;
 import be.kdg.prog5.hcs.domain.Patient;
-import be.kdg.prog5.hcs.domain.User;
 import be.kdg.prog5.hcs.domain.exception.ConflictException;
 import be.kdg.prog5.hcs.domain.exception.NotFoundException;
 import be.kdg.prog5.hcs.repository.PatientRepository;
-import be.kdg.prog5.hcs.repository.UserRepository;
+import be.kdg.prog5.hcs.security.UserDetailsServiceImpl;
 import org.mapstruct.Named;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

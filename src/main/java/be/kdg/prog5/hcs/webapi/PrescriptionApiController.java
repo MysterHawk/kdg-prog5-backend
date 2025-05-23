@@ -1,7 +1,7 @@
 package be.kdg.prog5.hcs.webapi;
 
-import be.kdg.prog5.hcs.dto.PrescriptionDto;
-import be.kdg.prog5.hcs.dto.mapper.PrescriptionMapper;
+import be.kdg.prog5.hcs.webapi.dto.PrescriptionDto;
+import be.kdg.prog5.hcs.webapi.dto.mapper.PrescriptionMapper;
 import be.kdg.prog5.hcs.service.PrescriptionService;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;

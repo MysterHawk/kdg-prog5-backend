@@ -4,6 +4,8 @@ import be.kdg.prog5.hcs.domain.*;
 import be.kdg.prog5.hcs.domain.exception.ConflictException;
 import be.kdg.prog5.hcs.domain.exception.NotFoundException;
 import be.kdg.prog5.hcs.repository.AppointmentRepository;
+import be.kdg.prog5.hcs.security.CustomUser;
+import be.kdg.prog5.hcs.security.UserDetailsServiceImpl;
 import jakarta.transaction.Transactional;
 import org.mapstruct.Named;
 import org.slf4j.Logger;
