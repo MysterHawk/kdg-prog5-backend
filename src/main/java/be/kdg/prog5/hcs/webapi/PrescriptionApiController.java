@@ -22,6 +22,9 @@ public class PrescriptionApiController {
         this.prescriptionMapper = prescriptionMapper;
     }
 
+    // I have not implemented GET all prescriptions or GET(id) prescriptions because they are not needed for the frontend.
+    // usually they come bundled with appointment when needed.
+
     @PostMapping()
     @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_DOCTOR')")
     public ResponseEntity<PrescriptionDto> createPrescription(@RequestBody @Valid final PrescriptionDto prescriptionDto) {
