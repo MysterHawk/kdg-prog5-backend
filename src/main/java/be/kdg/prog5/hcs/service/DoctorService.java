@@ -24,11 +24,11 @@ import java.util.function.Supplier;
 public class DoctorService {
     private final Logger LOGGER = LoggerFactory.getLogger(DoctorService.class);
     private final DoctorRepository doctorRepository;
-    private final UserRepository userRepository;
+    private final UserDetailsServiceImpl userDetailsService;
 
-    public DoctorService(final DoctorRepository doctorRepository, final UserRepository userRepository) {
+    public DoctorService(final DoctorRepository doctorRepository, final UserDetailsServiceImpl userDetailsService) {
         this.doctorRepository = doctorRepository;
-        this.userRepository = userRepository;
+        this.userDetailsService = userDetailsService;
     }
 
     private Optional<Doctor> getDoctorByEmail(final String email) {
@@ -92,10 +92,7 @@ public class DoctorService {
         LOGGER.info("Deleting doctor {}", doctor);
 
         // Delete the associated user if it exists
-        User user = userRepository.findByDoctorId(doctor.getId());
-        if (user != null) {
-            userRepository.delete(user);
-        }
+        userDetailsService.deleteDoctor(doctor);
 
         doctorRepository.delete(doctor);
     }
