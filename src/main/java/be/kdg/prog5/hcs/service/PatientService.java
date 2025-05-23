@@ -20,12 +20,12 @@ public class PatientService {
     private final PatientRepository patientRepository;
     private final UserDetailsServiceImpl userDetailsService;
 
-    public PatientService(PatientRepository patientRepository, UserDetailsServiceImpl userDetailsService) {
+    public PatientService(final PatientRepository patientRepository, final UserDetailsServiceImpl userDetailsService) {
         this.patientRepository = patientRepository;
         this.userDetailsService = userDetailsService;
     }
 
-    private Optional<Patient> getPatientByEmail(String email) {
+    private Optional<Patient> getPatientByEmail(final String email) {
         return patientRepository.findByEmail(email);
     }
 
@@ -54,14 +54,14 @@ public class PatientService {
     }
 
     @Named("patientIdToPatient")
-    public Patient getPatientById(Integer id) throws NotFoundException {
+    public Patient getPatientById(final Integer id) throws NotFoundException {
         LOGGER.info("Getting patient with id {}", id);
         final Patient patient = patientRepository.findById(id).orElseThrow(() -> NotFoundException.forPatient(id));
         LOGGER.debug("Found patient {}", patient);
         return patient;
     }
 
-    public Patient createPatient(Patient patient) throws ConflictException {
+    public Patient createPatient(final Patient patient) throws ConflictException {
         LOGGER.info("Saving patient {}", patient);
 
         // Check if the email is already in use in case throw an error
@@ -73,14 +73,14 @@ public class PatientService {
     }
 
 
-    private <T> void updateIfChanged(Supplier<T> getter, Consumer<T> setter, T newValue) {
+    private <T> void updateIfChanged(final Supplier<T> getter, final Consumer<T> setter, final T newValue) {
         if (newValue != null && !newValue.equals(getter.get())) {
             setter.accept(newValue);
         }
     }
 
     // update a patient using a patch method
-    public void updatePatient(int id, Patient data) throws ConflictException {
+    public void updatePatient(final int id, final Patient data) throws ConflictException {
         LOGGER.info("Updating patient with id {}", id);
         final Patient patient = this.getPatientById(id);
 
@@ -101,7 +101,7 @@ public class PatientService {
         patientRepository.save(patient);
     }
 
-    public void deletePatient(Patient patient) {
+    public void deletePatient(final Patient patient) {
         LOGGER.info("Deleting patient {}", patient);
         patientRepository.delete(patient);
     }

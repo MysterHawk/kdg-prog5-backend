@@ -22,14 +22,14 @@ public class DoctorController {
     private final DoctorService doctorService;
     private final AppointmentService appointmentService;
 
-    public DoctorController(DoctorService doctorService, AppointmentService appointmentService) {
+    public DoctorController(final DoctorService doctorService, final AppointmentService appointmentService) {
         this.doctorService = doctorService;
         this.appointmentService = appointmentService;
     }
 
     @GetMapping("{id}")
     // anyone can see the doctor page
-    public ModelAndView getDoctorPage(@PathVariable int id){
+    public ModelAndView getDoctorPage(@PathVariable final int id){
         LOGGER.info("Getting doctor page for doctor with id: {}", id);
 
         final Doctor doctor = doctorService.getDoctorById(id);

@@ -28,12 +28,12 @@ public class UserDetailsServiceImpl implements UserDetailsService {
 
     private final UserRepository userRepository;
 
-    public UserDetailsServiceImpl(UserRepository userRepository) {
+    public UserDetailsServiceImpl(final UserRepository userRepository) {
         this.userRepository = userRepository;
     }
 
     @Override
-    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+    public UserDetails loadUserByUsername(final String username) throws UsernameNotFoundException {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new UsernameNotFoundException("No user found with username: " + username));
 
@@ -54,7 +54,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         );
     }
 
-    public void createNewUser(String username, String password) throws ConflictException {
+    public void createNewUser(final String username, final String password) throws ConflictException {
         // Check if the username already exists in case throws an exception
         if (userRepository.findByUsername(username).isPresent()) {
             throw ConflictException.forUser(username);

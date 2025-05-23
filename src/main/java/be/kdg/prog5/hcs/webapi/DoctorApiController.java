@@ -22,7 +22,7 @@ public class DoctorApiController {
     private final DoctorService doctorService;
     private final DoctorMapper doctorMapper;
 
-    public DoctorApiController(DoctorService doctorService, DoctorMapper doctorMapper) {
+    public DoctorApiController(final DoctorService doctorService, final DoctorMapper doctorMapper) {
         this.doctorService = doctorService;
         this.doctorMapper = doctorMapper;
     }
@@ -41,7 +41,7 @@ public class DoctorApiController {
 
     @GetMapping("{id}")
     // anyone can see the details of a doctor, but only admins can do changes
-    public ResponseEntity<DoctorDto> getDoctor(@PathVariable Integer id) {
+    public ResponseEntity<DoctorDto> getDoctor(@PathVariable final Integer id) {
         LOGGER.info("GET /api/doctor");
         DoctorDto doctor = doctorMapper.toDoctorDto(doctorService.getDoctorById(id));
 
@@ -50,7 +50,7 @@ public class DoctorApiController {
 
     @PostMapping
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    public ResponseEntity<DoctorDto> createDoctor(@RequestBody @Valid DoctorDto doctorDto) {
+    public ResponseEntity<DoctorDto> createDoctor(@RequestBody @Valid final DoctorDto doctorDto) {
         LOGGER.info("POST /api/doctor");
         DoctorDto doctor = doctorMapper.toDoctorDto(doctorService.createDoctor(doctorMapper.toDoctor(doctorDto)));
         return new ResponseEntity<>(doctor, HttpStatus.CREATED);
@@ -58,7 +58,7 @@ public class DoctorApiController {
 
     @PatchMapping("{id}")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    public ResponseEntity<Void> updateDoctor(@PathVariable Integer id, @RequestBody @Valid PatchDoctorDto patchDoctorDto) {
+    public ResponseEntity<Void> updateDoctor(@PathVariable final Integer id, @RequestBody @Valid final PatchDoctorDto patchDoctorDto) {
         LOGGER.info("PATCH /api/doctor");
         doctorService.updateDoctor(id, doctorMapper.patchDtoToDoctor(patchDoctorDto));
         return ResponseEntity.noContent().build();
@@ -66,7 +66,7 @@ public class DoctorApiController {
 
     @DeleteMapping("{id}")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    public ResponseEntity<Void> deleteDoctor(@PathVariable Integer id) {
+    public ResponseEntity<Void> deleteDoctor(@PathVariable final Integer id) {
         LOGGER.info("DELETE /api/doctor");
         doctorService.deleteDoctor(doctorService.getDoctorById(id));
         return ResponseEntity.noContent().build();

@@ -26,12 +26,12 @@ public class DoctorService {
     private final DoctorRepository doctorRepository;
     private final UserRepository userRepository;
 
-    public DoctorService(DoctorRepository doctorRepository, UserRepository userRepository) {
+    public DoctorService(final DoctorRepository doctorRepository, final UserRepository userRepository) {
         this.doctorRepository = doctorRepository;
         this.userRepository = userRepository;
     }
 
-    private Optional<Doctor> getDoctorByEmail(String email) {
+    private Optional<Doctor> getDoctorByEmail(final String email) {
         return doctorRepository.findByEmail(email);
     }
 
@@ -44,14 +44,14 @@ public class DoctorService {
     }
 
     @Named("doctorIdToDoctor")
-    public Doctor getDoctorById(int id) throws NotFoundException {
+    public Doctor getDoctorById(final int id) throws NotFoundException {
         LOGGER.info("Getting doctor with id {}", id);
         final Doctor doctor = doctorRepository.findById(id).orElseThrow(() -> NotFoundException.forDoctor(id));
         LOGGER.debug("Found doctor {}", doctor);
         return doctor;
     }
 
-    public Doctor createDoctor(Doctor doctor) throws ConflictException {
+    public Doctor createDoctor(final Doctor doctor) throws ConflictException {
         LOGGER.info("Creating doctor {}", doctor);
 
         // Check if the email is already in use in case throw an error
@@ -62,12 +62,12 @@ public class DoctorService {
         return doctorRepository.save(doctor);
     }
 
-    private <T> void updateIfChanged(Supplier<T> getter, Consumer<T> setter, T newValue) {
+    private <T> void updateIfChanged(final Supplier<T> getter, final Consumer<T> setter, final T newValue) {
         if (newValue != null && !newValue.equals(getter.get())) {
             setter.accept(newValue);
         }
     }
-    public void updateDoctor(int id, Doctor data) throws ConflictException {
+    public void updateDoctor(final int id, final Doctor data) throws ConflictException {
         LOGGER.info("Updating doctor with id {}", id);
         final Doctor doctor = getDoctorById(id);
 
@@ -88,7 +88,7 @@ public class DoctorService {
         doctorRepository.save(doctor);
     }
 
-    public void deleteDoctor(Doctor doctor){
+    public void deleteDoctor(final Doctor doctor){
         LOGGER.info("Deleting doctor {}", doctor);
 
         // Delete the associated user if it exists

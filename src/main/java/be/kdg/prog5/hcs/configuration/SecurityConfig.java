@@ -24,7 +24,7 @@ import static org.springframework.security.web.util.matcher.RegexRequestMatcher.
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http)
+    public SecurityFilterChain filterChain(final HttpSecurity http)
             throws Exception {
         http.authorizeHttpRequests(
                         auths -> auths

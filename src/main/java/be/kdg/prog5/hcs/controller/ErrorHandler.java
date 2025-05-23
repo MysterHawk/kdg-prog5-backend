@@ -33,7 +33,7 @@ public class ErrorHandler {
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ValidationErrorDto> handleValidationException(MethodArgumentNotValidException ex) {
+    public ResponseEntity<ValidationErrorDto> handleValidationException(final MethodArgumentNotValidException ex) {
         ValidationErrorDto errorDto = new ValidationErrorDto();
         ex.getBindingResult().getFieldErrors().forEach(fieldError ->
                 errorDto.addError(fieldError.getField(), fieldError.getDefaultMessage())
@@ -42,7 +42,7 @@ public class ErrorHandler {
     }
 
     @ExceptionHandler(ConflictException.class)
-    public ResponseEntity<ErrorDto> handleConflictException(ConflictException ex) {
+    public ResponseEntity<ErrorDto> handleConflictException(final ConflictException ex) {
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)
                 .body(new ErrorDto(ex.getMessage()));
@@ -52,7 +52,7 @@ public class ErrorHandler {
     }
 
     @ExceptionHandler(Exception.class)
-    public Object handleGeneralError(Exception e, final HttpServletRequest request) {
+    public Object handleGeneralError(final Exception e, final HttpServletRequest request) {
         final boolean isApi = request.getRequestURI().startsWith("/api");
 
         // Unwrap to check if root cause is NotFoundException
@@ -84,7 +84,7 @@ public class ErrorHandler {
     }
 
     @ExceptionHandler(AccessDeniedException.class)
-    public Object handleAccessDeniedException(AccessDeniedException ex, HttpServletRequest request) {
+    public Object handleAccessDeniedException(final AccessDeniedException ex, final HttpServletRequest request) {
         final boolean isApi = request.getRequestURI().startsWith("/api");
 
         if (isApi) {

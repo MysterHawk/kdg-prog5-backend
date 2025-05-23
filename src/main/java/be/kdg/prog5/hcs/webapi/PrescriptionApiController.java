@@ -17,14 +17,14 @@ public class PrescriptionApiController {
     private final PrescriptionService prescriptionService;
     private final PrescriptionMapper prescriptionMapper;
 
-    public PrescriptionApiController(PrescriptionService prescriptionService, PrescriptionMapper prescriptionMapper) {
+    public PrescriptionApiController(final PrescriptionService prescriptionService, final PrescriptionMapper prescriptionMapper) {
         this.prescriptionService = prescriptionService;
         this.prescriptionMapper = prescriptionMapper;
     }
 
     @PostMapping()
     @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_DOCTOR')")
-    public ResponseEntity<PrescriptionDto> createPrescription(@RequestBody @Valid PrescriptionDto prescriptionDto) {
+    public ResponseEntity<PrescriptionDto> createPrescription(@RequestBody @Valid final PrescriptionDto prescriptionDto) {
         LOGGER.info("Creating prescription: {}", prescriptionDto);
         return ResponseEntity.ok(
                 prescriptionMapper.toPrescriptionDto(
@@ -38,7 +38,7 @@ public class PrescriptionApiController {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_DOCTOR')")
-    public ResponseEntity<Void> updatePrescription(@PathVariable Integer id, @RequestBody @Valid PrescriptionDto prescriptionDto) {
+    public ResponseEntity<Void> updatePrescription(@PathVariable final Integer id, @RequestBody @Valid final PrescriptionDto prescriptionDto) {
         LOGGER.info("Updating prescription with id: {}", id);
 
         prescriptionService.updatePrescription(id,
@@ -50,7 +50,7 @@ public class PrescriptionApiController {
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_DOCTOR')")
-    public ResponseEntity<Void> deletePrescription(@PathVariable Integer id) {
+    public ResponseEntity<Void> deletePrescription(@PathVariable final Integer id) {
         LOGGER.info("Deleting prescription with id: {}", id);
         prescriptionService.deletePrescription(prescriptionService.getPrescriptionById(id));
         return ResponseEntity.noContent().build();

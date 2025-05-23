@@ -14,13 +14,13 @@ public class CustomUser extends User {
     private final Integer doctor_id;
     private final String role;
 
-    public CustomUser(Integer id,
-                      String username,
-                      String password,
-                      Collection<? extends GrantedAuthority> authorities,
-                      Integer patient_id,
-                      Integer doctor_id,
-                      String role) {
+    public CustomUser(final Integer id,
+                      final String username,
+                      final String password,
+                      final Collection<? extends GrantedAuthority> authorities,
+                      final Integer patient_id,
+                      final Integer doctor_id,
+                      final String role) {
         super(username, password, authorities);
         this.id = id;
         this.patient_id = patient_id;

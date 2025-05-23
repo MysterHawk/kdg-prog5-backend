@@ -23,7 +23,7 @@ public class PatientController {
     private final AppointmentService appointmentService;
     private final PatientMapper patientMapper;
 
-    public PatientController(PatientService patientService, AppointmentService appointmentService, PatientMapper patientMapper) {
+    public PatientController(final PatientService patientService, final AppointmentService appointmentService, final PatientMapper patientMapper) {
         this.patientService = patientService;
         this.appointmentService = appointmentService;
         this.patientMapper = patientMapper;
@@ -31,7 +31,7 @@ public class PatientController {
 
     @GetMapping("{id}")
     @PreAuthorize("hasRole('ADMIN') or hasRole('DOCTOR')")
-    public ModelAndView getPatientPage(@PathVariable int id){
+    public ModelAndView getPatientPage(@PathVariable final int id){
         LOGGER.info("Getting patient page for patient with id {}", id);
 
         final Patient patient = patientService.getPatientById(id);
@@ -73,7 +73,7 @@ public class PatientController {
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN') or hasRole('DOCTOR')")
-    public String createPatient(@ModelAttribute PatientDto patient) {
+    public String createPatient(@ModelAttribute final PatientDto patient) {
         LOGGER.info("Creating patient: {}", patient);
         patientService.createPatient(patientMapper.toPatient(patient));
         return "redirect:/patients"; // or wherever you want after saving

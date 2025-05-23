@@ -18,14 +18,14 @@ import java.util.List;
 public class AppointmentController {
     private final Logger LOGGER = LoggerFactory.getLogger(AppointmentController.class);
     private final AppointmentService appointmentService;
-    public AppointmentController(AppointmentService appointmentService) {
+
+    public AppointmentController(final AppointmentService appointmentService) {
         this.appointmentService = appointmentService;
     }
 
-
     @GetMapping("{id}")
     // the security checks to see if you can access the appointment are done in the service
-    public ModelAndView getAppointmentPage(@PathVariable("id") int id) {
+    public ModelAndView getAppointmentPage(@PathVariable("id") final int id) {
         LOGGER.info("Called appointment page with id {}", id);
 
         final Appointment appointment = appointmentService.getAppointmentById(id);

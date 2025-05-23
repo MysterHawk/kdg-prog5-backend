@@ -19,11 +19,11 @@ public class PrescriptionService {
     private final Logger LOGGER = LoggerFactory.getLogger(PrescriptionService.class);
     private final PrescriptionRepository prescriptionRepository;
 
-    public PrescriptionService(PrescriptionRepository prescriptionRepository) {
+    public PrescriptionService(final PrescriptionRepository prescriptionRepository) {
         this.prescriptionRepository = prescriptionRepository;
     }
 
-    private Optional<Prescription> exists(Prescription prescription) {
+    private Optional<Prescription> exists(final Prescription prescription) {
         return prescriptionRepository.findByAppointmentAndPrescriptionTypeAndQuantityAndNameAndDescription(
                 prescription.getAppointment(),
                 prescription.getPrescriptionType(),
@@ -33,7 +33,7 @@ public class PrescriptionService {
         );
     }
 
-    public Prescription createPrescription(Prescription prescription) throws ConflictException {
+    public Prescription createPrescription(final Prescription prescription) throws ConflictException {
         LOGGER.info("Adding prescription: {}", prescription);
 
         // check if the prescription already exists for the same appointment
@@ -44,7 +44,7 @@ public class PrescriptionService {
         return prescriptionRepository.save(prescription);
     }
 
-    public Prescription getPrescriptionById(Integer id) throws NotFoundException {
+    public Prescription getPrescriptionById(final Integer id) throws NotFoundException {
         LOGGER.info("Getting prescription by id: {}", id);
         return prescriptionRepository.findById(id)
                 .orElseThrow(() -> {
@@ -55,7 +55,7 @@ public class PrescriptionService {
 
 
     @Named("prescriptionsIdsToPrescriptions")
-    public List<Prescription> mapPrescriptionIds(List<Integer> ids) {
+    public List<Prescription> mapPrescriptionIds(final List<Integer> ids) {
         if (ids == null || ids.isEmpty()) {
             LOGGER.info("Prescription IDs list is null or empty");
             return new ArrayList<>();
@@ -75,12 +75,12 @@ public class PrescriptionService {
                 .collect(Collectors.toList());
     }
 
-    public void deletePrescription(Prescription prescription) {
+    public void deletePrescription(final Prescription prescription) {
         LOGGER.info("Deleting prescription: {}", prescription);
         prescriptionRepository.delete(prescription);
     }
 
-    public void updatePrescription(int id, Prescription data) throws ConflictException {
+    public void updatePrescription(final int id, final Prescription data) throws ConflictException {
         LOGGER.info("Updating prescription: {}", data);
         Prescription prescription = getPrescriptionById(id);
 

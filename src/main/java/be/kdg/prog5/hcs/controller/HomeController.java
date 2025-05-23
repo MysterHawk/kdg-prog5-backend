@@ -38,8 +38,8 @@ public class HomeController {
 
     @PostMapping("/register")
     public String registerNewUser(
-            @Valid NewUserDto userViewModel,
-            HttpServletRequest request) throws ServletException {
+            @Valid final NewUserDto userViewModel,
+            final HttpServletRequest request) throws ServletException {
         userService.createNewUser(
                 userViewModel.getUsername(),
                 userViewModel.getPassword());

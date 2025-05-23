@@ -21,14 +21,14 @@ public class PatientApiController {
     private final PatientService patientService;
     private final PatientMapper patientMapper;
 
-    public PatientApiController(PatientService patientService, PatientMapper patientMapper) {
+    public PatientApiController(final PatientService patientService, final PatientMapper patientMapper) {
         this.patientService = patientService;
         this.patientMapper = patientMapper;
     }
 
     @PatchMapping("{id}")
     @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_DOCTOR')")
-    public ResponseEntity<Void> updatePatient(@PathVariable Integer id, @RequestBody @Valid PatchPatientDto patientDto) {
+    public ResponseEntity<Void> updatePatient(@PathVariable final Integer id, @RequestBody @Valid final PatchPatientDto patientDto) {
         LOGGER.info("updatePatient api called");
         patientService.updatePatient(id, patientMapper.patchDtoToPatient(patientDto));
         return ResponseEntity.noContent().build();
@@ -48,7 +48,7 @@ public class PatientApiController {
 
     @GetMapping("/{id}")
     @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_DOCTOR')")
-    public ResponseEntity<PatientDto> getPatientById(@PathVariable Integer id) {
+    public ResponseEntity<PatientDto> getPatientById(@PathVariable final Integer id) {
         LOGGER.info("getPatientById api called");
         return ResponseEntity.ok(
                 patientMapper.toPatientDto(
@@ -59,7 +59,7 @@ public class PatientApiController {
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_DOCTOR')")
-    public ResponseEntity<Void> deletePatient(@PathVariable Integer id) {
+    public ResponseEntity<Void> deletePatient(@PathVariable final Integer id) {
         LOGGER.info("deletePatient api called");
         patientService.deletePatient(patientService.getPatientById(id));
         LOGGER.info("Patient with id {} deleted", id);
@@ -68,7 +68,7 @@ public class PatientApiController {
 
     @PostMapping
     @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_DOCTOR')")
-    public ResponseEntity<PatientDto> createPatient(@RequestBody @Valid PatientDto patientDto) {
+    public ResponseEntity<PatientDto> createPatient(@RequestBody @Valid final PatientDto patientDto) {
         LOGGER.info("createPatient api called");
         PatientDto createdPatient = patientMapper.toPatientDto(patientService.createPatient(patientMapper.toPatient(patientDto)));
         return ResponseEntity.status(HttpStatus.CREATED).body(createdPatient);

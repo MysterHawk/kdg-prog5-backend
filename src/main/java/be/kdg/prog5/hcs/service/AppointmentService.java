@@ -25,13 +25,13 @@ public class AppointmentService {
     private final PrescriptionRepository prescriptionRepository;
     private final UserDetailsServiceImpl userDetailsService;
 
-    public AppointmentService(AppointmentRepository appointmentRepository, PrescriptionRepository prescriptionRepository, UserDetailsServiceImpl userDetailsService) {
+    public AppointmentService(final AppointmentRepository appointmentRepository, final PrescriptionRepository prescriptionRepository, final UserDetailsServiceImpl userDetailsService) {
         this.appointmentRepository = appointmentRepository;
         this.prescriptionRepository = prescriptionRepository;
         this.userDetailsService = userDetailsService;
     }
 
-    private Optional<Appointment> exist(Appointment appointment) {
+    private Optional<Appointment> exist(final Appointment appointment) {
         return appointmentRepository.findByDoctorAndPatientAndDateAppointmentAndLocation(
                 appointment.getDoctor(),
                 appointment.getPatient(),
@@ -40,7 +40,7 @@ public class AppointmentService {
         );
     }
 
-    public List<Appointment> getAllAppointmentForPatient(Patient patient) {
+    public List<Appointment> getAllAppointmentForPatient(final Patient patient) {
         LOGGER.info("Getting all appointments for patient: {}", patient.getId());
         final List<Appointment> allByPatient = appointmentRepository.findAllByPatient(patient);
         LOGGER.info("Found {} appointments", allByPatient.size());
@@ -48,7 +48,7 @@ public class AppointmentService {
         return allByPatient;
     }
 
-    public List<Patient> getAllPatientsForDoctor(Doctor doctor) {
+    public List<Patient> getAllPatientsForDoctor(final Doctor doctor) {
         LOGGER.info("Getting all patients for doctor: {}", doctor.getId());
         final List<Patient> allByDoctor = appointmentRepository.findAllByDoctor(doctor);
         LOGGER.info("Found {} patients", allByDoctor.size());
@@ -58,7 +58,7 @@ public class AppointmentService {
 
     @Transactional
     @Named("appointmentIdToAppointment")
-    public Appointment getAppointmentById(Integer appointmentId) throws NotFoundException, AccessDeniedException, IllegalArgumentException {
+    public Appointment getAppointmentById(final Integer appointmentId) throws NotFoundException, AccessDeniedException, IllegalArgumentException {
         LOGGER.info("Getting appointment with id: {}", appointmentId);
 
         // fetch user details from the security context
@@ -88,35 +88,33 @@ public class AppointmentService {
     }
 
     @Transactional
-    public List<Appointment> searchAppointments(String searchTerm) {
+    public List<Appointment> searchAppointments(final String searchTerm) {
         LOGGER.info("searching all appointments");
 
         // fetch user details from the security context
         final CustomUser userDetails = userDetailsService.getLoggedInUser();
         final List<Appointment> appointments;
 
-        if (searchTerm.isEmpty()) {
-            LOGGER.info("Search term is empty, returning all appointments");
-            searchTerm = "%";
-        }
+        // If the search term is empty, we return all appointments
+        final String searchParameter = searchTerm.isEmpty() ? "%" : searchTerm;
 
         LOGGER.info("Searching appointments with term: {}, patient_id(): {}, doctor_id(): {}",
-                searchTerm, userDetails.getPatient_id(), userDetails.getDoctor_id());
+                searchParameter, userDetails.getPatient_id(), userDetails.getDoctor_id());
 
         // Perform the search with the user details so that the user can only see their own appointments
         // for the doctors and patients works the same
         // admins can see all appointments
-        appointments = appointmentRepository.searchAllAppointments(searchTerm, userDetails.getPatient_id(), userDetails.getDoctor_id());
+        appointments = appointmentRepository.searchAllAppointments(searchParameter, userDetails.getPatient_id(), userDetails.getDoctor_id());
 
 
-        LOGGER.info("Searching appointments with term: {}", searchTerm);
+        LOGGER.info("Searching appointments with term: {}", searchParameter);
         LOGGER.info("Found n.{} appointments", appointments.size());
         LOGGER.debug("Appointments {}", appointments);
         return appointments;
     }
 
 
-    public void deleteAppointment(Integer id) {
+    public void deleteAppointment(final Integer id) {
         LOGGER.info("Deleting appointment with id: {}", id);
 
         // Check if the appointment exists
@@ -127,7 +125,7 @@ public class AppointmentService {
         LOGGER.info("Deleted appointment with id: {}", id);
     }
 
-    public Appointment createAppointment(Appointment appointment) throws ConflictException {
+    public Appointment createAppointment(final Appointment appointment) throws ConflictException {
         LOGGER.info("Creating appointment: {}", appointment);
 
         // check if another appointment with the same data exists already
@@ -146,14 +144,14 @@ public class AppointmentService {
         return savedAppointment;
     }
 
-    private <T> void updateIfChanged(Supplier<T> getter, Consumer<T> setter, T newValue) {
+    private <T> void updateIfChanged(final Supplier<T> getter, final Consumer<T> setter, final T newValue) {
         if (newValue != null && !newValue.equals(getter.get())) {
             setter.accept(newValue);
         }
     }
 
     @Transactional
-    public void updateAppointment(Integer id, Appointment data) throws ConflictException {
+    public void updateAppointment(final Integer id, final Appointment data) throws ConflictException {
         LOGGER.info("Updating appointment with id: {}", id);
 
         final Appointment appointment = this.getAppointmentById(id);
