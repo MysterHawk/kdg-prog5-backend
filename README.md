@@ -492,6 +492,16 @@ Content-Type: application/json
 ]
 ```
 
+You could also receive a 204 No Content response if there are no doctors in the database.
+
+```bash
+HTTP/1.1 204
+```
+
+```bash
+<Response body is empty>
+```
+
 - **Get all patients (OK):**
 
 The outcome of this request depends on your role:
@@ -539,6 +549,16 @@ Content-Type: application/json
     "birthDate": "1988-02-13"
   }
 ]
+```
+
+You could also receive a 204 No Content response if there are no patients in the database.
+
+```bash
+HTTP/1.1 204
+```
+
+```bash
+<Response body is empty>
 ```
 
 Or in the case if you are logged in as a patient:

@@ -155,7 +155,21 @@ Content-Type: application/json
 Accept: application/json
 Cookie: JSESSIONID={{spring_cookie}}
 
+### Get all doctors (204 no content)
+// in case there are no doctors in the database
+GET http://localhost:8081/api/doctors
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+
 ### Get all patients (OK)
+GET http://localhost:8081/api/patients
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+
+### Get all patients (204 no content)
+// in case there are no patients in the database
 GET http://localhost:8081/api/patients
 Content-Type: application/json
 Accept: application/json
