@@ -82,7 +82,7 @@ public class PrescriptionService {
 
     public void updatePrescription(final int id, final Prescription data) throws ConflictException {
         LOGGER.info("Updating prescription: {}", data);
-        Prescription prescription = getPrescriptionById(id);
+        final Prescription prescription = getPrescriptionById(id);
 
         // check if another prescription with the same data already exists
         this.exists(data).ifPresent(p -> {

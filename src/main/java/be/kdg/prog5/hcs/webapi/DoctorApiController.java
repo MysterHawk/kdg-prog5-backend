@@ -32,7 +32,7 @@ public class DoctorApiController {
     public ResponseEntity<List<DoctorDto>> getDoctors() {
         LOGGER.info("GET /api/doctors");
 
-        List<DoctorDto> doctors = doctorService.getAllDoctors().stream()
+        final List<DoctorDto> doctors = doctorService.getAllDoctors().stream()
                 .map(doctorMapper::toDoctorDto)
                 .toList();
 

@@ -10,7 +10,7 @@ public enum Gender {
 
     private final String value;
 
-    Gender(String value) {
+    Gender(final String value) {
         this.value = value;
     }
 

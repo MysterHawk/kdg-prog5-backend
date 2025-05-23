@@ -20,7 +20,7 @@ public class HomeController {
     private final Logger LOGGER = LoggerFactory.getLogger(HomeController.class);
     private final UserDetailsServiceImpl userService;
 
-    public HomeController(UserDetailsServiceImpl userService) {
+    public HomeController(final UserDetailsServiceImpl userService) {
         this.userService = userService;
     }
 

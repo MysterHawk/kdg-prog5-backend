@@ -34,7 +34,7 @@ public class ErrorHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ValidationErrorDto> handleValidationException(final MethodArgumentNotValidException ex) {
-        ValidationErrorDto errorDto = new ValidationErrorDto();
+        final ValidationErrorDto errorDto = new ValidationErrorDto();
         ex.getBindingResult().getFieldErrors().forEach(fieldError ->
                 errorDto.addError(fieldError.getField(), fieldError.getDefaultMessage())
         );
@@ -60,7 +60,7 @@ public class ErrorHandler {
         while (cause.getCause() != null) {
             cause = cause.getCause();
         }
-        if (cause instanceof NotFoundException notFound) {
+        if (cause instanceof final NotFoundException notFound) {
             return handleNotFound(notFound, request);
         }
 
@@ -72,11 +72,11 @@ public class ErrorHandler {
         }
 
         // Return HTML error view
-        ModelAndView modelAndView = new ModelAndView("error"); // maps to error.html or error.jsp
+        final ModelAndView modelAndView = new ModelAndView("error"); // maps to error.html or error.jsp
         modelAndView.addObject("errorMessage", e.getMessage());
         modelAndView.addObject("errorCause", e.getCause() != null ? e.getCause().toString() : "No cause available");
 
-        StringWriter sw = new StringWriter();
+        final StringWriter sw = new StringWriter();
         e.printStackTrace(new PrintWriter(sw));
         modelAndView.addObject("stackTrace", sw.toString());
 
@@ -93,7 +93,7 @@ public class ErrorHandler {
                     .body(new ErrorDto(ex.getMessage()));
         }
 
-        ModelAndView modelAndView = new ModelAndView("access-denied");
+        final ModelAndView modelAndView = new ModelAndView("access-denied");
         modelAndView.addObject("errorMessage", "Access Denied");
         modelAndView.addObject("errorCause", ex.getMessage());
         return modelAndView;
@@ -103,7 +103,7 @@ public class ErrorHandler {
     public static class ValidationErrorDto {
         private final Map<String, String> errors = new HashMap<>();
 
-        public void addError(String field, String message) {
+        public void addError(final String field, final String message) {
             errors.put(field, message);
         }
     }

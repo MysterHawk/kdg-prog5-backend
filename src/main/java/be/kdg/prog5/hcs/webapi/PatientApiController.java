@@ -39,7 +39,7 @@ public class PatientApiController {
     public ResponseEntity<List<PatientDto>> getAllPatients() {
         LOGGER.info("getAllPatients api called");
 
-        List<PatientDto> patients = patientService.getAllPatients().stream()
+        final List<PatientDto> patients = patientService.getAllPatients().stream()
                 .map(patientMapper::toPatientDto)
                 .toList();
 
