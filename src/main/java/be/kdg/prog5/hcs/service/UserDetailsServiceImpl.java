@@ -4,6 +4,8 @@ import be.kdg.prog5.hcs.domain.*;
 import be.kdg.prog5.hcs.domain.enums.UserRole;
 import be.kdg.prog5.hcs.domain.exception.ConflictException;
 import be.kdg.prog5.hcs.repository.UserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
@@ -26,12 +28,16 @@ public class UserDetailsServiceImpl implements UserDetailsService {
 
     private final UserRepository userRepository;
 
+    private final Logger LOGGER = LoggerFactory.getLogger(UserDetailsServiceImpl.class);
+
     public UserDetailsServiceImpl(final UserRepository userRepository) {
         this.userRepository = userRepository;
     }
 
     @Override
     public UserDetails loadUserByUsername(final String username) throws UsernameNotFoundException {
+        LOGGER.info("Loading user by username: {}", username);
+
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new UsernameNotFoundException("No user found with username: " + username));
 
@@ -40,6 +46,11 @@ public class UserDetailsServiceImpl implements UserDetailsService {
 
         Integer doctorId = (user.getDoctor() != null) ? user.getDoctor().getId() : null;
         Integer patientId = (user.getPatient() != null) ? user.getPatient().getId() : null;
+
+        LOGGER.info("User found: {}", user);
+        LOGGER.info("Authorities: {}", authorities);
+        LOGGER.info("Doctor ID: {}", doctorId);
+        LOGGER.info("Patient ID: {}", patientId);
 
         return new CustomUser(
                 user.getId(),
@@ -53,20 +64,27 @@ public class UserDetailsServiceImpl implements UserDetailsService {
     }
 
     public void createNewUser(final String username, final String password) throws ConflictException {
+        LOGGER.info("Creating new user with username: {}", username);
+
         // Check if the username already exists in case throws an exception
         if (userRepository.findByUsername(username).isPresent()) {
+            LOGGER.error("Username already exists: {}", username);
             throw ConflictException.forUser(username);
         }
+
         userRepository.save(new User(null, username, passwordEncoder.encode(password), UserRole.PATIENT, null, null));
     }
 
     public CustomUser getLoggedInUser() throws AccessDeniedException {
+        LOGGER.info("Getting logged in user");
+
         // stuff to get userDetails from the security context
         final Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         final Object principal = authentication.getPrincipal();
 
         // extract user details from the principal
         if (principal instanceof final CustomUser userDetails) {
+            LOGGER.info("User details found: {}", userDetails);
             return userDetails;
         }
         else{
