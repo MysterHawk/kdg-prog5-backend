@@ -1,8 +1,6 @@
 package be.kdg.prog5.hcs.service;
 
-import be.kdg.prog5.hcs.domain.Appointment;
-import be.kdg.prog5.hcs.domain.CustomUser;
-import be.kdg.prog5.hcs.domain.User;
+import be.kdg.prog5.hcs.domain.*;
 import be.kdg.prog5.hcs.domain.enums.UserRole;
 import be.kdg.prog5.hcs.domain.exception.ConflictException;
 import be.kdg.prog5.hcs.repository.UserRepository;
@@ -74,6 +72,18 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         else{
             throw new AccessDeniedException("User not authenticated");
         }
+    }
+
+    public void deleteDoctor(final Doctor doctor){
+        LOGGER.info("Deleting doctor with ID from user repository: {}", doctor.getId());
+        // I don't check for exceptions if not found because some doctors might not have an account
+        userRepository.findByDoctorId(doctor.getId()).ifPresent(userRepository::delete);
+    }
+
+    public void deletePatient(final Patient patient){
+        LOGGER.info("Deleting patient with ID from user repository: {}", patient.getId());
+        // I don't check for exceptions if not found because some patients might not have an account
+        userRepository.findByPatientId(patient.getId()).ifPresent(userRepository::delete);
     }
 }
 
