@@ -31,7 +31,7 @@ public class PatientApiController {
     public ResponseEntity<Void> updatePatient(@PathVariable final Integer id, @RequestBody @Valid final PatchPatientDto patientDto) {
         LOGGER.info("updatePatient api called");
         patientService.updatePatient(id, patientMapper.patchDtoToPatient(patientDto));
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.noContent().build(); // 204 No Content
     }
 
     @GetMapping()
@@ -43,7 +43,11 @@ public class PatientApiController {
                 .map(patientMapper::toPatientDto)
                 .toList();
 
-        return ResponseEntity.ok(patients);
+        if(patients.isEmpty()){
+            return ResponseEntity.noContent().build(); // 204 No Content
+        }
+
+        return ResponseEntity.ok(patients); // 200 OK
     }
 
     @GetMapping("/{id}")
@@ -62,15 +66,19 @@ public class PatientApiController {
     public ResponseEntity<Void> deletePatient(@PathVariable final Integer id) {
         LOGGER.info("deletePatient api called");
         patientService.deletePatient(patientService.getPatientById(id));
-        LOGGER.info("Patient with id {} deleted", id);
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.noContent().build(); // 204 No Content
     }
 
     @PostMapping
     @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_DOCTOR')")
     public ResponseEntity<PatientDto> createPatient(@RequestBody @Valid final PatientDto patientDto) {
         LOGGER.info("createPatient api called");
-        PatientDto createdPatient = patientMapper.toPatientDto(patientService.createPatient(patientMapper.toPatient(patientDto)));
-        return ResponseEntity.status(HttpStatus.CREATED).body(createdPatient);
+        return ResponseEntity.status(HttpStatus.CREATED).body(
+                patientMapper.toPatientDto(
+                        patientService.createPatient(
+                                patientMapper.toPatient(patientDto)
+                        )
+                )
+        ); // 201 Created
     }
 }

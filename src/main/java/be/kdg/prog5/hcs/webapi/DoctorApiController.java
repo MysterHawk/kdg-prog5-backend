@@ -36,24 +36,35 @@ public class DoctorApiController {
                 .map(doctorMapper::toDoctorDto)
                 .toList();
 
-        return ResponseEntity.ok(doctors);
+        if (doctors.isEmpty()) {
+            return ResponseEntity.noContent().build(); // 204 No Content
+        }
+
+        return ResponseEntity.ok(doctors); // 200 OK
     }
 
     @GetMapping("{id}")
     // anyone can see the details of a doctor, but only admins can do changes
     public ResponseEntity<DoctorDto> getDoctor(@PathVariable final Integer id) {
         LOGGER.info("GET /api/doctor");
-        DoctorDto doctor = doctorMapper.toDoctorDto(doctorService.getDoctorById(id));
-
-        return ResponseEntity.ok(doctor);
+        return ResponseEntity.ok(
+                doctorMapper.toDoctorDto(
+                        doctorService.getDoctorById(id)
+                )
+        );
     }
 
     @PostMapping
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<DoctorDto> createDoctor(@RequestBody @Valid final DoctorDto doctorDto) {
         LOGGER.info("POST /api/doctor");
-        DoctorDto doctor = doctorMapper.toDoctorDto(doctorService.createDoctor(doctorMapper.toDoctor(doctorDto)));
-        return new ResponseEntity<>(doctor, HttpStatus.CREATED);
+        return ResponseEntity.status(HttpStatus.CREATED).body(
+                doctorMapper.toDoctorDto(
+                        doctorService.createDoctor(
+                                doctorMapper.toDoctor(doctorDto)
+                        )
+                )
+        );
     }
 
     @PatchMapping("{id}")

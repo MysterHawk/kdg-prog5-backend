@@ -32,7 +32,7 @@ public class PrescriptionApiController {
                                 prescriptionMapper.toPrescription(prescriptionDto)
                         )
                 )
-        );
+        ); // 201 Created
 
     }
 
@@ -45,7 +45,7 @@ public class PrescriptionApiController {
                 prescriptionMapper.toPrescription(prescriptionDto)
         );
 
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.noContent().build(); // 204 No Content
     }
 
     @DeleteMapping("/{id}")
@@ -53,6 +53,6 @@ public class PrescriptionApiController {
     public ResponseEntity<Void> deletePrescription(@PathVariable final Integer id) {
         LOGGER.info("Deleting prescription with id: {}", id);
         prescriptionService.deletePrescription(prescriptionService.getPrescriptionById(id));
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.noContent().build(); // 204 No Content
     }
 }
