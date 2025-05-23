@@ -4,7 +4,6 @@ import be.kdg.prog5.hcs.domain.*;
 import be.kdg.prog5.hcs.domain.exception.ConflictException;
 import be.kdg.prog5.hcs.domain.exception.NotFoundException;
 import be.kdg.prog5.hcs.repository.AppointmentRepository;
-import be.kdg.prog5.hcs.repository.PrescriptionRepository;
 import jakarta.transaction.Transactional;
 import org.mapstruct.Named;
 import org.slf4j.Logger;
@@ -22,13 +21,13 @@ import java.util.function.Supplier;
 public class AppointmentService {
     private final Logger LOGGER = LoggerFactory.getLogger(AppointmentService.class);
     private final AppointmentRepository appointmentRepository;
-    private final PrescriptionRepository prescriptionRepository;
     private final UserDetailsServiceImpl userDetailsService;
+    private final PrescriptionService prescriptionService;
 
-    public AppointmentService(final AppointmentRepository appointmentRepository, final PrescriptionRepository prescriptionRepository, final UserDetailsServiceImpl userDetailsService) {
+    public AppointmentService(final AppointmentRepository appointmentRepository, final UserDetailsServiceImpl userDetailsService, final PrescriptionService prescriptionService) {
         this.appointmentRepository = appointmentRepository;
-        this.prescriptionRepository = prescriptionRepository;
         this.userDetailsService = userDetailsService;
+        this.prescriptionService = prescriptionService;
     }
 
     private Optional<Appointment> exist(final Appointment appointment) {
@@ -114,31 +113,25 @@ public class AppointmentService {
     }
 
 
-    public void deleteAppointment(final Integer id) {
-        LOGGER.info("Deleting appointment with id: {}", id);
-
-        // Check if the appointment exists
-        if (!appointmentRepository.existsById(id))
-            throw NotFoundException.forAppointment(id);
-
-        appointmentRepository.deleteById(id);
-        LOGGER.info("Deleted appointment with id: {}", id);
+    public void deleteAppointment(final Appointment appointment) {
+        LOGGER.info("Deleting appointment: {}", appointment);
+        appointmentRepository.delete(appointment);
     }
 
-    public Appointment createAppointment(final Appointment appointment) throws ConflictException {
-        LOGGER.info("Creating appointment: {}", appointment);
+    public Appointment createAppointment(final Appointment newAppointment) throws ConflictException {
+        LOGGER.info("Creating appointment: {}", newAppointment);
 
         // check if another appointment with the same data exists already
-        this.exist(appointment).ifPresent(a -> {
+        this.exist(newAppointment).ifPresent(a -> {
             throw ConflictException.forAppointment();
         });
 
-        Appointment savedAppointment = appointmentRepository.save(appointment);
+        final Appointment savedAppointment = appointmentRepository.save(newAppointment);
 
         // link all prescriptions to the appointment
-        for (Prescription p : appointment.getPrescriptions()) {
-            p.setAppointment(appointment);
-            prescriptionRepository.save(p);
+        for (Prescription p : newAppointment.getPrescriptions()) {
+            p.setAppointment(savedAppointment);
+            prescriptionService.save(p);
         }
 
         return savedAppointment;
@@ -151,38 +144,38 @@ public class AppointmentService {
     }
 
     @Transactional
-    public void updateAppointment(final Integer id, final Appointment data) throws ConflictException {
+    public void updateAppointment(final Integer id, final Appointment updatedAppointment) throws ConflictException {
         LOGGER.info("Updating appointment with id: {}", id);
 
-        final Appointment appointment = this.getAppointmentById(id);
+        final Appointment oldAppointment = this.getAppointmentById(id);
 
         // check if another appointment with the same data exists already
-        this.exist(data).ifPresent(a -> {
+        this.exist(updatedAppointment).ifPresent(a -> {
             if (!a.getId().equals(id)) {
                 throw ConflictException.forAppointment();
             }
         });
 
         // Handle prescriptions separately and properly
-        if (data.getPrescriptions() != null) {
+        if (updatedAppointment.getPrescriptions() != null) {
             // Clear existing prescriptions first
-            if (appointment.getPrescriptions() != null) {
-                appointment.getPrescriptions().forEach(p -> p.setAppointment(null));
-                appointment.getPrescriptions().clear();
+            if (oldAppointment.getPrescriptions() != null) {
+                oldAppointment.getPrescriptions().forEach(p -> p.setAppointment(null));
+                oldAppointment.getPrescriptions().clear();
             }
 
             // Add new prescriptions
-            appointment.setPrescriptions(new ArrayList<>(data.getPrescriptions()));
-            appointment.getPrescriptions().forEach(p -> p.setAppointment(appointment));
+            oldAppointment.setPrescriptions(new ArrayList<>(updatedAppointment.getPrescriptions()));
+            oldAppointment.getPrescriptions().forEach(p -> p.setAppointment(oldAppointment));
         }
 
         // compare the new appointment with the old appointment and update the fields that are different
-        updateIfChanged(appointment::getDoctor, appointment::setDoctor, data.getDoctor());
-        updateIfChanged(appointment::getPatient, appointment::setPatient, data.getPatient());
-        updateIfChanged(appointment::getDateAppointment, appointment::setDateAppointment, data.getDateAppointment());
-        updateIfChanged(appointment::getPrescriptions, appointment::setPrescriptions, data.getPrescriptions());
-        updateIfChanged(appointment::getLocation, appointment::setLocation, data.getLocation());
+        updateIfChanged(oldAppointment::getDoctor, oldAppointment::setDoctor, updatedAppointment.getDoctor());
+        updateIfChanged(oldAppointment::getPatient, oldAppointment::setPatient, updatedAppointment.getPatient());
+        updateIfChanged(oldAppointment::getDateAppointment, oldAppointment::setDateAppointment, updatedAppointment.getDateAppointment());
+        updateIfChanged(oldAppointment::getPrescriptions, oldAppointment::setPrescriptions, updatedAppointment.getPrescriptions());
+        updateIfChanged(oldAppointment::getLocation, oldAppointment::setLocation, updatedAppointment.getLocation());
 
-        appointmentRepository.save(appointment);
+        appointmentRepository.save(oldAppointment);
     }
 }

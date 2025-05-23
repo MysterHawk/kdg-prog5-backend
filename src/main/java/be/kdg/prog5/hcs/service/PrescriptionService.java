@@ -44,6 +44,11 @@ public class PrescriptionService {
         return prescriptionRepository.save(prescription);
     }
 
+    public void save(final Prescription prescription){
+        LOGGER.info("Saving prescription: {}", prescription);
+        prescriptionRepository.save(prescription);
+    }
+
     public Prescription getPrescriptionById(final Integer id) throws NotFoundException {
         LOGGER.info("Getting prescription by id: {}", id);
         return prescriptionRepository.findById(id)
