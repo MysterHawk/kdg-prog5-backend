@@ -19,49 +19,41 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Intege
     List<Appointment> findAllByPatient(Patient patient);
     @Query("select a from Appointment a join fetch a.prescriptions p where a = ?1")
     Appointment findById(Appointment appointment);
-    @Query("select a from Appointment a " +
-            "join fetch a.prescriptions " +
-            "join fetch a.doctor " +
-            "join fetch a.patient " +
-            "where ((a.patient.name like %?1% or a.patient.surname like %?1% or a.patient.email like %?1% ) " +
-            "or LOWER(CONCAT(a.patient.name, ' ', a.patient.surname)) LIKE %?1%" +
-            "or (a.doctor.name like %?1% or a.doctor.surname like %?1% or a.doctor.email like %?1%)" +
-            "or LOWER(CONCAT(a.doctor.name, ' ', a.doctor.surname)) LIKE %?1%" +
-            "or TO_CHAR(a.dateAppointment, 'dd-MM-yyyy') like %?1% " +
-            "or TO_CHAR(a.dateAppointment, 'yyyy') like %?1%  " +
-            "or TO_CHAR(a.dateAppointment, 'HH24:MI') like %?1%" +  // time format in 24h and minutes
-            "or a.location like %?1% )" +
-            "and a.patient.id = :patientId")
-    List<Appointment> searchAllAppointmentsForPatient(String searchTerm, @Param("patientId") Integer patientId);
 
     @Query("select a from Appointment a " +
-            "join fetch a.prescriptions " +
+            "left join fetch a.prescriptions " +
             "join fetch a.doctor " +
             "join fetch a.patient " +
-            "where ((a.patient.name like %?1% or a.patient.surname like %?1% or a.patient.email like %?1% ) " +
-            "or LOWER(CONCAT(a.patient.name, ' ', a.patient.surname)) LIKE %?1%" +
-            "or (a.doctor.name like %?1% or a.doctor.surname like %?1% or a.doctor.email like %?1%)" +
-            "or LOWER(CONCAT(a.doctor.name, ' ', a.doctor.surname)) LIKE %?1%" +
-            "or TO_CHAR(a.dateAppointment, 'dd-MM-yyyy') like %?1% " +
-            "or TO_CHAR(a.dateAppointment, 'yyyy') like %?1%  " +
-            "or TO_CHAR(a.dateAppointment, 'HH24:MI') like %?1%" +  // time format in 24h and minutes
-            "or a.location like %?1% )" +
-            "and a.doctor.id = :doctorId")
-    List<Appointment> searchAllAppointmentsForDoctor(String searchTerm, @Param("doctorId") Integer doctorId);
+            "where (:searchTerm is null or " +
+            "   a.patient.name ilike %:searchTerm% or " +
+            "   a.patient.surname ilike %:searchTerm% or " +
+            "   a.patient.email ilike %:searchTerm% or " +
+            "   a.doctor.name ilike %:searchTerm% or " +
+            "   a.doctor.surname ilike %:searchTerm% or " +
+            "   a.doctor.email ilike %:searchTerm% or " +
+            "   lower(concat(a.patient.name, ' ', a.patient.surname)) like lower(concat('%', :searchTerm, '%')) or " +
+            "   lower(concat(a.doctor.name, ' ', a.doctor.surname)) like lower(concat('%', :searchTerm, '%')) or " +
+            "   to_char(a.dateAppointment, 'DD-MM-YYYY') ilike %:searchTerm% or " +
+            "   to_char(a.dateAppointment, 'YYYY') ilike %:searchTerm% or " +
+            "   to_char(a.dateAppointment, 'HH24:MI') ilike %:searchTerm% or " +
+            "   a.location ilike %:searchTerm%) " +
+            "and (:patientId is null or a.patient.id = :patientId) " +
+            "and (:doctorId is null or a.doctor.id = :doctorId)")
+    List<Appointment> searchAppointments(@Param("searchTerm") String searchTerm,
+                                         @Param("patientId") Integer patientId,
+                                         @Param("doctorId") Integer doctorId);
 
-    @Query("select a from Appointment a " +
-            "join fetch a.prescriptions " +
-            "join fetch a.doctor " +
-            "join fetch a.patient " +
-            "where (a.patient.name like %?1% or a.patient.surname like %?1% or a.patient.email like %?1% ) " +
-            "or LOWER(CONCAT(a.patient.name, ' ', a.patient.surname)) LIKE %?1%" +
-            "or (a.doctor.name like %?1% or a.doctor.surname like %?1% or a.doctor.email like %?1%)" +
-            "or LOWER(CONCAT(a.doctor.name, ' ', a.doctor.surname)) LIKE %?1%" +
-            "or TO_CHAR(a.dateAppointment, 'dd-MM-yyyy') like %?1% " +
-            "or TO_CHAR(a.dateAppointment, 'yyyy') like %?1%  " +
-            "or TO_CHAR(a.dateAppointment, 'HH24:MI') like %?1%" +  // time format in 24h and minutes
-            "or a.location like %?1%")
-    List<Appointment> searchAllAppointments(String searchTerm);
+    default List<Appointment> searchAllAppointmentsForPatient(String searchTerm, Integer patientId) {
+        return searchAppointments(searchTerm, patientId, null);
+    }
+
+    default List<Appointment> searchAllAppointmentsForDoctor(String searchTerm, Integer doctorId) {
+        return searchAppointments(searchTerm, null, doctorId);
+    }
+
+    default List<Appointment> searchAllAppointments(String searchTerm) {
+        return searchAppointments(searchTerm, null, null);
+    }
 
     Optional<Appointment> findByDoctorAndPatientAndDateAppointmentAndLocation(
             Doctor doctor,

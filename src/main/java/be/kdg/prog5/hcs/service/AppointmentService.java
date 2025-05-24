@@ -99,19 +99,16 @@ public class AppointmentService {
         // If the search term is empty, we return all appointments
         final String searchParameter = searchTerm.isEmpty() ? "%" : searchTerm;
 
-        LOGGER.info("Searching appointments with term: {}, patient_id(): {}, doctor_id(): {}",
-                searchParameter, userDetails.getPatient_id(), userDetails.getDoctor_id());
-
-        // Perform the search with the user details so that the user can only see their own appointments
-        // for the doctors and patients works the same
-        // admins can see all appointments
         if(userDetails.isAdmin()){
+            LOGGER.info("User is admin - fetching all appointments");
             appointments = appointmentRepository.searchAllAppointments(searchParameter);
         }
         else if (userDetails.isDoctor()){
+            LOGGER.info("User is doctor - doctor id: {}", userDetails.getDoctor_id());
             appointments = appointmentRepository.searchAllAppointmentsForDoctor(searchParameter, userDetails.getDoctor_id());
         }
         else if (userDetails.isPatient()){
+            LOGGER.info("User is patient - patient id: {}", userDetails.getPatient_id());
             appointments = appointmentRepository.searchAllAppointmentsForPatient(searchParameter, userDetails.getPatient_id());
         }
         else {
