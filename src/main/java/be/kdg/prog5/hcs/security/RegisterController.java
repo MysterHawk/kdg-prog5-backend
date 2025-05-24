@@ -26,7 +26,9 @@ public class RegisterController {
         LOGGER.info("Registering new user: {}", userViewModel.getUsername());
         userService.createNewUser(
                 userViewModel.getUsername(),
-                userViewModel.getPassword());
+                userViewModel.getPassword(),
+                userViewModel.getEmail());
+
         request.login(
                 userViewModel.getUsername(),
                 userViewModel.getPassword());

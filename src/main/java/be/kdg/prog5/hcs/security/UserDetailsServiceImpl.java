@@ -3,7 +3,9 @@ package be.kdg.prog5.hcs.security;
 import be.kdg.prog5.hcs.domain.*;
 import be.kdg.prog5.hcs.domain.enums.UserRole;
 import be.kdg.prog5.hcs.domain.exception.ConflictException;
+import be.kdg.prog5.hcs.repository.PatientRepository;
 import be.kdg.prog5.hcs.repository.UserRepository;
+import be.kdg.prog5.hcs.service.PatientService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,8 +32,11 @@ public class UserDetailsServiceImpl implements UserDetailsService {
 
     private final Logger LOGGER = LoggerFactory.getLogger(UserDetailsServiceImpl.class);
 
-    public UserDetailsServiceImpl(final UserRepository userRepository) {
+    private final PatientRepository patientRepository;
+
+    public UserDetailsServiceImpl(final UserRepository userRepository, final PatientRepository patientRepository) {
         this.userRepository = userRepository;
+        this.patientRepository = patientRepository;
     }
 
     @Override
@@ -63,7 +68,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         );
     }
 
-    public void createNewUser(final String username, final String password) throws ConflictException {
+    public void createNewUser(final String username, final String password, final String email) throws ConflictException {
         LOGGER.info("Creating new user with username: {}", username);
 
         // Check if the username already exists in case throws an exception
@@ -72,7 +77,21 @@ public class UserDetailsServiceImpl implements UserDetailsService {
             throw ConflictException.forUser(username);
         }
 
-        userRepository.save(new User(null, username, passwordEncoder.encode(password), UserRole.PATIENT, null, null));
+        // by default, the role is PATIENT, so we need to create a new patient and link it to the user
+        LOGGER.info("Creating new patient for user: {}", username);
+
+        // Check if the email already exists in case throws an exception
+        if (patientRepository.findByEmail(email).isPresent()) {
+            LOGGER.error("Email already exists: {}", email);
+            throw ConflictException.forPatientEmail(email);
+        }
+
+        // create a new empty patient, later on the data will be filled by the user
+        Patient patient = patientRepository.save(
+                new Patient(null, null, null, email, null, null, null)
+        );
+
+        userRepository.save(new User(null, username, passwordEncoder.encode(password), UserRole.PATIENT, null, patient));
     }
 
     public CustomUser getLoggedInUser() throws AccessDeniedException {
