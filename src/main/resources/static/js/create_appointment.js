@@ -1,14 +1,43 @@
+import {formatDateForBackend} from "./tools.js";
+
 console.log("Welcome in the create appointment page");
 
 const form = document.getElementById('createAppointmentForm');
 const patientSelect = document.getElementById('patientId');
 const doctorSelect = document.getElementById('doctorId');
 
-let patients = [];
-let doctors = [];
+form.addEventListener('submit', function (event){
+    event.preventDefault();
+    console.log("Form submitted");
+    const formData = new FormData(form);
+    const data = Object.fromEntries(formData.entries());
+
+    // Fix date format
+    if (data.dateAppointment) {
+        const original = new Date(data.dateAppointment);
+        data.dateAppointment = formatDateForBackend(original);
+    }
+
+    fetch("/api/appointments",{
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+        },
+        body: JSON.stringify(data)
+    }).then(response =>{
+        if(response.ok){
+            alert("Appointment created successfully");
+            window.location.href = "/appointments";
+        }else{
+            alert("Failed to create appointment");
+            console.log(response);
+        }
+    })
+})
 
 // Fetch and fill function
-function fetchAndStore(url, selectElement, storageArray, itemKey = 'name', idKey = 'id') {
+function fetchAndStore(url, selectElement, itemKey = 'name', idKey = 'id') {
     fetch(url, {
         method: 'GET',
         headers: {
@@ -22,10 +51,6 @@ function fetchAndStore(url, selectElement, storageArray, itemKey = 'name', idKey
             return response.json();
         })
         .then(data => {
-            // Store the data for later use
-            storageArray.length = 0; // Clear current contents while preserving reference
-            storageArray.push(...data);
-
             // Clear and populate select element
             selectElement.innerHTML = '';
             data.forEach(item => {
@@ -38,11 +63,8 @@ function fetchAndStore(url, selectElement, storageArray, itemKey = 'name', idKey
         .catch(err => console.error(`Error fetching from ${url}:`, err));
 }
 
-fetchAndStore('http://localhost:8081/api/doctors', doctorSelect, doctors);
-fetchAndStore('http://localhost:8081/api/patients', patientSelect, patients);
-
-console.table(doctors);
-console.table(patients);
+fetchAndStore('/api/doctors', doctorSelect);
+fetchAndStore('/api/patients', patientSelect);
 
 document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('addPrescriptionBtn').addEventListener('click', addPrescription);

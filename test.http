@@ -4,8 +4,8 @@
 POST http://localhost:8081/login
 Content-Type: application/x-www-form-urlencoded
 
-username=sarah_connor&password=admin
-#username=david_lee&password=patient
+#username=sarah_connor&password=admin
+username=david_lee&password=patient
 #username=emily_johnson&password=doctor
 
 > {%
