@@ -89,7 +89,7 @@ public class AppointmentService {
     }
 
     @Transactional
-    public List<Appointment> searchAppointments(final String searchTerm) {
+    public List<Appointment> searchAppointments(final String searchTerm) throws IllegalArgumentException {
         LOGGER.info("searching all appointments");
 
         // fetch user details from the security context
@@ -105,7 +105,18 @@ public class AppointmentService {
         // Perform the search with the user details so that the user can only see their own appointments
         // for the doctors and patients works the same
         // admins can see all appointments
-        appointments = appointmentRepository.searchAllAppointments(searchParameter, userDetails.getPatient_id(), userDetails.getDoctor_id());
+        if(userDetails.isAdmin()){
+            appointments = appointmentRepository.searchAllAppointments(searchParameter);
+        }
+        else if (userDetails.isDoctor()){
+            appointments = appointmentRepository.searchAllAppointmentsForDoctor(searchParameter, userDetails.getDoctor_id());
+        }
+        else if (userDetails.isPatient()){
+            appointments = appointmentRepository.searchAllAppointmentsForPatient(searchParameter, userDetails.getPatient_id());
+        }
+        else {
+            throw new IllegalArgumentException("Other roles still not implemented in searchAppointments");
+        }
 
 
         LOGGER.info("Searching appointments with term: {}", searchParameter);
