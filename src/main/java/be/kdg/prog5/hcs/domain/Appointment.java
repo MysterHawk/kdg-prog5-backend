@@ -15,7 +15,14 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 @EqualsAndHashCode(of = {"id", "doctor", "patient", "dateAppointment", "prescriptions", "location"})
-@Table(name = "appointments")
+@Table(name = "appointments", indexes = {
+        @Index(name = "idx_appointment_date", columnList = "date_appointment"),
+        @Index(name = "idx_appointment_location", columnList = "location"),
+        @Index(name = "idx_appointment_doctor", columnList = "doctor_id"),
+        @Index(name = "idx_appointment_patient", columnList = "patient_id"),
+        @Index(name = "idx_appointment_date_doctor", columnList = "date_appointment, doctor_id"),
+        @Index(name = "idx_appointment_date_patient", columnList = "date_appointment, patient_id")
+})
 public class Appointment {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

@@ -14,7 +14,12 @@ import java.util.List;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name = "patients")
+@Table(name = "patients", indexes = {
+        @Index(name = "idx_patient_name", columnList = "name"),
+        @Index(name = "idx_patient_surname", columnList = "surname"),
+        @Index(name = "idx_patient_email", columnList = "email"),
+        @Index(name = "idx_patient_name_surname", columnList = "name, surname")
+})
 @EqualsAndHashCode(of = {"id", "name", "surname", "email", "gender", "birthDate"})
 public class Patient{
     @Id

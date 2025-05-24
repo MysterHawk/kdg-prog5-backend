@@ -14,8 +14,13 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "doctors")
 @EqualsAndHashCode(of = {"id", "name", "surname", "email", "gender", "birthDate"})
+@Table(name = "doctors", indexes = {
+        @Index(name = "idx_doctor_name", columnList = "name"),
+        @Index(name = "idx_doctor_surname", columnList = "surname"),
+        @Index(name = "idx_doctor_email", columnList = "email"),
+        @Index(name = "idx_doctor_name_surname", columnList = "name, surname")
+})
 public class Doctor{
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
