@@ -94,22 +94,6 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         userRepository.save(new User(null, username, passwordEncoder.encode(password), UserRole.PATIENT, null, patient));
     }
 
-    public CustomUser getLoggedInUser() throws AccessDeniedException {
-        LOGGER.info("Getting logged in user");
-
-        // stuff to get userDetails from the security context
-        final Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        final Object principal = authentication.getPrincipal();
-
-        // extract user details from the principal
-        if (principal instanceof final CustomUser userDetails) {
-            LOGGER.info("User details found: {}", userDetails);
-            return userDetails;
-        }
-        else{
-            throw new AccessDeniedException("User not authenticated");
-        }
-    }
 
     public void deleteDoctor(final Doctor doctor){
         LOGGER.info("Deleting doctor with ID from user repository: {}", doctor.getId());
