@@ -30,6 +30,16 @@
                             Logged in as <strong th:text="${#authentication.name}">username</strong>
                             (<span th:each="role : ${#authentication.authorities}" th:text="${role.authority}" th:remove="tag">ROLE</span>)
                         </span>
+                        <a class="btn btn-outline-primary me-2" href="/doctors/update"
+                           sec:authorize="hasRole('ROLE_DOCTOR')">
+                            Update profile
+                        </a>
+
+                        <!-- For Patients -->
+                        <a class="btn btn-outline-primary me-2" href="/patients/update"
+                           sec:authorize="hasRole('ROLE_PATIENT')">
+                            Update profile
+                        </a>
                         <form th:action="@{/logout}" method="post" class="d-inline">
                             <button type="submit" class="btn btn-outline-danger">Logout</button>
                         </form>
