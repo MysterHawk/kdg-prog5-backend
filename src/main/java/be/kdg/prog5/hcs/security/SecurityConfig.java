@@ -46,9 +46,14 @@ public class SecurityConfig {
                                 response.sendRedirect("/login");
                             }
                         }))
-                .formLogin(AbstractAuthenticationFilterConfigurer::permitAll).logout(LogoutConfigurer::permitAll)
-                .formLogin(login -> login.loginPage("/login").permitAll()).
-                csrf(AbstractHttpConfigurer::disable);
+                .formLogin(login -> login
+                        .loginPage("/login")
+                        .defaultSuccessUrl("/", true)  // Redirect to home page after successful login
+                        .permitAll())
+                .logout(logout -> logout
+                        .logoutSuccessUrl("/login?logout=true")
+                        .permitAll())
+                .csrf(AbstractHttpConfigurer::disable);
 
 
         return http.build();
