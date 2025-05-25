@@ -5,10 +5,13 @@ import be.kdg.prog5.hcs.domain.Patient;
 import be.kdg.prog5.hcs.domain.exception.ConflictException;
 import be.kdg.prog5.hcs.domain.exception.NotFoundException;
 import be.kdg.prog5.hcs.repository.PatientRepository;
+import be.kdg.prog5.hcs.security.SecurityUtils;
 import be.kdg.prog5.hcs.security.UserDetailsServiceImpl;
+import be.kdg.prog5.hcs.security.UserService;
 import org.mapstruct.Named;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
@@ -18,12 +21,12 @@ import java.util.function.Supplier;
 @Service
 public class PatientService {
     private final Logger LOGGER = LoggerFactory.getLogger(PatientService.class);
-    private final PatientRepository patientRepository;
-    private final UserDetailsServiceImpl userDetailsService;
+    private final PatientRepository patientRepository;;
+    private final UserService userService;
 
-    public PatientService(final PatientRepository patientRepository, final UserDetailsServiceImpl userDetailsService) {
+    public PatientService(final PatientRepository patientRepository, UserService userService) {
         this.patientRepository = patientRepository;
-        this.userDetailsService = userDetailsService;
+        this.userService = userService;
     }
 
     private Optional<Patient> getPatientByEmail(final String email) {
@@ -34,7 +37,9 @@ public class PatientService {
         LOGGER.info("Getting all patients");
 
         // fetch user details from the security context
-        final CustomUser userDetails = userDetailsService.getLoggedInUser();
+        final CustomUser userDetails = SecurityUtils.getCurrentUser().orElseThrow(
+                () -> new AccessDeniedException("You are not logged in, you can't access this resource. Please login first.")
+        );
         final List<Patient> allPatients;
 
         if(userDetails.isAdmin() || userDetails.isDoctor()){
@@ -106,7 +111,7 @@ public class PatientService {
         LOGGER.info("Deleting patient {}", patient);
 
         // Delete the associated user if it exists
-        userDetailsService.deletePatient(patient);
+        userService.deletePatient(patient);
 
         patientRepository.delete(patient);
     }

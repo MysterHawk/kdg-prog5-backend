@@ -4,10 +4,14 @@ import be.kdg.prog5.hcs.domain.Doctor;
 import be.kdg.prog5.hcs.domain.exception.ConflictException;
 import be.kdg.prog5.hcs.domain.exception.NotFoundException;
 import be.kdg.prog5.hcs.repository.DoctorRepository;
+import be.kdg.prog5.hcs.security.CustomUser;
+import be.kdg.prog5.hcs.security.SecurityUtils;
 import be.kdg.prog5.hcs.security.UserDetailsServiceImpl;
+import be.kdg.prog5.hcs.security.UserService;
 import org.mapstruct.Named;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -19,11 +23,11 @@ import java.util.function.Supplier;
 public class DoctorService {
     private final Logger LOGGER = LoggerFactory.getLogger(DoctorService.class);
     private final DoctorRepository doctorRepository;
-    private final UserDetailsServiceImpl userDetailsService;
+    private final UserService userService;
 
-    public DoctorService(final DoctorRepository doctorRepository, final UserDetailsServiceImpl userDetailsService) {
+    public DoctorService(final DoctorRepository doctorRepository, final UserService userService) {
         this.doctorRepository = doctorRepository;
-        this.userDetailsService = userDetailsService;
+        this.userService = userService;
     }
 
     private Optional<Doctor> getDoctorByEmail(final String email) {
@@ -87,7 +91,7 @@ public class DoctorService {
         LOGGER.info("Deleting doctor {}", doctor);
 
         // Delete the associated user if it exists
-        userDetailsService.deleteDoctor(doctor);
+        userService.deleteDoctor(doctor);
 
         doctorRepository.delete(doctor);
     }

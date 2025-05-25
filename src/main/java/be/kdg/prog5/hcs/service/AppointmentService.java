@@ -4,9 +4,12 @@ import be.kdg.prog5.hcs.domain.*;
 import be.kdg.prog5.hcs.domain.exception.ConflictException;
 import be.kdg.prog5.hcs.domain.exception.NotFoundException;
 import be.kdg.prog5.hcs.repository.AppointmentRepository;
+import be.kdg.prog5.hcs.repository.PrescriptionRepository;
 import be.kdg.prog5.hcs.security.CustomUser;
+import be.kdg.prog5.hcs.security.SecurityUtils;
 import be.kdg.prog5.hcs.security.UserDetailsServiceImpl;
 import jakarta.transaction.Transactional;
+import lombok.SneakyThrows;
 import org.mapstruct.Named;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,13 +26,11 @@ import java.util.function.Supplier;
 public class AppointmentService {
     private final Logger LOGGER = LoggerFactory.getLogger(AppointmentService.class);
     private final AppointmentRepository appointmentRepository;
-    private final UserDetailsServiceImpl userDetailsService;
-    private final PrescriptionService prescriptionService;
+    private final PrescriptionRepository prescriptionRepository;
 
-    public AppointmentService(final AppointmentRepository appointmentRepository, final UserDetailsServiceImpl userDetailsService, final PrescriptionService prescriptionService) {
+    public AppointmentService(final AppointmentRepository appointmentRepository, final PrescriptionRepository prescriptionRepository) {
         this.appointmentRepository = appointmentRepository;
-        this.userDetailsService = userDetailsService;
-        this.prescriptionService = prescriptionService;
+        this.prescriptionRepository = prescriptionRepository;
     }
 
     private Optional<Appointment> exist(final Appointment appointment) {
@@ -63,7 +64,10 @@ public class AppointmentService {
         LOGGER.info("Getting appointment with id: {}", appointmentId);
 
         // fetch user details from the security context
-        final CustomUser userDetails = userDetailsService.getLoggedInUser();
+        final CustomUser userDetails = SecurityUtils.getCurrentUser().orElseThrow(
+                () -> new AccessDeniedException("You are not logged in, you can't access this resource. Please login first.")
+        );
+
         final Appointment appointment;
 
         // check if the user is an admin or a doctor in that case he can see all appointments
@@ -93,7 +97,9 @@ public class AppointmentService {
         LOGGER.info("searching all appointments");
 
         // fetch user details from the security context
-        final CustomUser userDetails = userDetailsService.getLoggedInUser();
+        final CustomUser userDetails = SecurityUtils.getCurrentUser().orElseThrow(
+                () -> new AccessDeniedException("You are not logged in, you can't access this resource. Please login first.")
+        );
         final List<Appointment> appointments;
 
         // If the search term is empty, we return all appointments
@@ -141,7 +147,7 @@ public class AppointmentService {
         // link all prescriptions to the appointment
         for (Prescription p : newAppointment.getPrescriptions()) {
             p.setAppointment(savedAppointment);
-            prescriptionService.save(p);
+            prescriptionRepository.save(p);
         }
 
         return savedAppointment;
