@@ -67,7 +67,7 @@ public class DoctorApiController {
     }
 
     @PatchMapping("{id}")
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_DOCTOR')")
     public ResponseEntity<Void> updateDoctor(@PathVariable final Integer id, @RequestBody @Valid final PatchDoctorDto patchDoctorDto) {
         LOGGER.info("PATCH /api/doctor");
         doctorService.updateDoctor(id, doctorMapper.patchDtoToDoctor(patchDoctorDto));

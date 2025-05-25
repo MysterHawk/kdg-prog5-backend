@@ -70,21 +70,35 @@ public class DoctorService {
         LOGGER.info("Updating doctor with id {}", id);
         final Doctor doctor = getDoctorById(id);
 
-        // Check if the email is already in use in case throw an error
-        this.getDoctorByEmail(data.getEmail()).ifPresent(d -> {
-            if (d.getId() != id) {
-                throw ConflictException.forDoctorEmail(data.getEmail());
-            }
-        });
+        // fetch user details from the security context
+        final CustomUser userDetails = SecurityUtils.getCurrentUser().orElseThrow(
+                () -> new AccessDeniedException("You are not logged in, you can't access this resource. Please login first.")
+        );
 
-        // Update fields if they are different from the current ones
-        updateIfChanged(doctor::getName, doctor::setName, data.getName());
-        updateIfChanged(doctor::getSurname, doctor::setSurname, data.getSurname());
-        updateIfChanged(doctor::getEmail, doctor::setEmail, data.getEmail());
-        updateIfChanged(doctor::getBirthDate, doctor::setBirthDate, data.getBirthDate());
-        updateIfChanged(doctor::getGender, doctor::setGender, data.getGender());
+        // Check if the user is the owner of the doctor
+        if(userDetails.isDoctor() && !userDetails.getDoctor_id().equals(id)){
+            throw new AccessDeniedException("You can't access this resource.");
+        }
 
-        doctorRepository.save(doctor);
+        if(userDetails.isDoctor() || userDetails.isAdmin()) {
+            // Check if the email is already in use in case throw an error
+            this.getDoctorByEmail(data.getEmail()).ifPresent(d -> {
+                if (d.getId() != id) {
+                    throw ConflictException.forDoctorEmail(data.getEmail());
+                }
+            });
+
+            // Update fields if they are different from the current ones
+            updateIfChanged(doctor::getName, doctor::setName, data.getName());
+            updateIfChanged(doctor::getSurname, doctor::setSurname, data.getSurname());
+            updateIfChanged(doctor::getEmail, doctor::setEmail, data.getEmail());
+            updateIfChanged(doctor::getBirthDate, doctor::setBirthDate, data.getBirthDate());
+            updateIfChanged(doctor::getGender, doctor::setGender, data.getGender());
+
+            doctorRepository.save(doctor);
+        } else {
+            throw new IllegalArgumentException("Other roles still not implemented in updateDoctor method");
+        }
     }
 
     public void deleteDoctor(final Doctor doctor){
