@@ -2,12 +2,15 @@ package be.kdg.prog5.hcs.controller;
 
 import be.kdg.prog5.hcs.domain.Appointment;
 import be.kdg.prog5.hcs.domain.Patient;
+import be.kdg.prog5.hcs.security.CustomUser;
+import be.kdg.prog5.hcs.security.SecurityUtils;
 import be.kdg.prog5.hcs.webapi.dto.PatientDto;
 import be.kdg.prog5.hcs.webapi.dto.mapper.PatientMapper;
 import be.kdg.prog5.hcs.service.AppointmentService;
 import be.kdg.prog5.hcs.service.PatientService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
@@ -77,5 +80,19 @@ public class PatientController {
         LOGGER.info("Creating patient: {}", patient);
         patientService.createPatient(patientMapper.toPatient(patient));
         return "redirect:/patients"; // or wherever you want after saving
+    }
+
+    @RequestMapping("update")
+    @PreAuthorize("hasRole('PATIENT')")
+    public ModelAndView update_profile() {
+        final ModelAndView modelAndView = new ModelAndView("update_patient");
+
+        final CustomUser userDetails = SecurityUtils.getCurrentUser().orElseThrow(
+                () -> new AccessDeniedException("You are not logged in, you can't access this resource. Please login first.")
+        );
+
+        modelAndView.addObject("patient_id", userDetails.getPatient_id());
+
+        return modelAndView;
     }
 }

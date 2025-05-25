@@ -2,10 +2,13 @@ package be.kdg.prog5.hcs.controller;
 
 import be.kdg.prog5.hcs.domain.Doctor;
 import be.kdg.prog5.hcs.domain.Patient;
+import be.kdg.prog5.hcs.security.CustomUser;
+import be.kdg.prog5.hcs.security.SecurityUtils;
 import be.kdg.prog5.hcs.service.AppointmentService;
 import be.kdg.prog5.hcs.service.DoctorService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -63,5 +66,20 @@ public class DoctorController {
     public String getNewDoctorPage(){
         LOGGER.info("Getting new doctor page");
         return "create_doctor";
+    }
+
+
+    @RequestMapping("update")
+    @PreAuthorize("hasRole('DOCTOR')")
+    public ModelAndView update_profile() {
+        final ModelAndView modelAndView = new ModelAndView("update_doctor");
+
+        final CustomUser userDetails = SecurityUtils.getCurrentUser().orElseThrow(
+                () -> new AccessDeniedException("You are not logged in, you can't access this resource. Please login first.")
+        );
+
+        modelAndView.addObject("doctor_id", userDetails.getDoctor_id());
+
+        return modelAndView;
     }
 }
