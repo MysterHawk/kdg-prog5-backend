@@ -1,6 +1,7 @@
 package be.kdg.prog5.hcs.security;
 
-import be.kdg.prog5.hcs.webapi.dto.NewUserDto;
+import be.kdg.prog5.hcs.controller.viewmodel.NewUserViewModel;
+import be.kdg.prog5.hcs.domain.enums.Gender;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -10,24 +11,30 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 
+import java.time.LocalDate;
+
 @Controller
 public class RegisterController {
     private final Logger LOGGER = LoggerFactory.getLogger(RegisterController.class);
-    private final UserDetailsServiceImpl userService;
+    private final UserService userService;
 
-    public RegisterController(final UserDetailsServiceImpl userService) {
+    public RegisterController(final UserService userService) {
         this.userService = userService;
     }
 
     @PostMapping("/register")
     public String registerNewUser(
-            @Valid final NewUserDto userViewModel,
+            @Valid final NewUserViewModel userViewModel,
             final HttpServletRequest request) throws ServletException {
         LOGGER.info("Registering new user: {}", userViewModel.getUsername());
         userService.createNewUser(
                 userViewModel.getUsername(),
                 userViewModel.getPassword(),
-                userViewModel.getEmail());
+                userViewModel.getEmail(),
+                userViewModel.getName(),
+                userViewModel.getSurname(),
+                Gender.fromValue(userViewModel.getGender()),
+                LocalDate.parse(userViewModel.getBirthDate()));
 
         request.login(
                 userViewModel.getUsername(),
