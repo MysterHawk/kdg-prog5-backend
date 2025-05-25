@@ -32,11 +32,8 @@ public class UserDetailsServiceImpl implements UserDetailsService {
 
     private final Logger LOGGER = LoggerFactory.getLogger(UserDetailsServiceImpl.class);
 
-    private final PatientRepository patientRepository;
-
-    public UserDetailsServiceImpl(final UserRepository userRepository, final PatientRepository patientRepository) {
+    public UserDetailsServiceImpl(final UserRepository userRepository) {
         this.userRepository = userRepository;
-        this.patientRepository = patientRepository;
     }
 
     @Override
@@ -66,45 +63,6 @@ public class UserDetailsServiceImpl implements UserDetailsService {
                 doctorId,
                 user.getRole().toString()
         );
-    }
-
-    public void createNewUser(final String username, final String password, final String email) throws ConflictException {
-        LOGGER.info("Creating new user with username: {}", username);
-
-        // Check if the username already exists in case throws an exception
-        if (userRepository.findByUsername(username).isPresent()) {
-            LOGGER.error("Username already exists: {}", username);
-            throw ConflictException.forUser(username);
-        }
-
-        // by default, the role is PATIENT, so we need to create a new patient and link it to the user
-        LOGGER.info("Creating new patient for user: {}", username);
-
-        // Check if the email already exists in case throws an exception
-        if (patientRepository.findByEmail(email).isPresent()) {
-            LOGGER.error("Email already exists: {}", email);
-            throw ConflictException.forPatientEmail(email);
-        }
-
-        // create a new empty patient, later on the data will be filled by the user
-        Patient patient = patientRepository.save(
-                new Patient(null, null, null, email, null, null, null)
-        );
-
-        userRepository.save(new User(null, username, passwordEncoder.encode(password), UserRole.PATIENT, null, patient));
-    }
-
-
-    public void deleteDoctor(final Doctor doctor){
-        LOGGER.info("Deleting doctor with ID from user repository: {}", doctor.getId());
-        // I don't check for exceptions if not found because some doctors might not have an account
-        userRepository.findByDoctorId(doctor.getId()).ifPresent(userRepository::delete);
-    }
-
-    public void deletePatient(final Patient patient){
-        LOGGER.info("Deleting patient with ID from user repository: {}", patient.getId());
-        // I don't check for exceptions if not found because some patients might not have an account
-        userRepository.findByPatientId(patient.getId()).ifPresent(userRepository::delete);
     }
 }
 
