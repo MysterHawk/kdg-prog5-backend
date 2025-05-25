@@ -27,7 +27,7 @@ public class PatientApiController {
     }
 
     @PatchMapping("{id}")
-    @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_DOCTOR')")
+    // the security checks to see if the user is allowed to update the patient are done in the service layer
     public ResponseEntity<Void> updatePatient(@PathVariable final Integer id, @RequestBody @Valid final PatchPatientDto patientDto) {
         LOGGER.info("updatePatient api called");
         patientService.updatePatient(id, patientMapper.patchDtoToPatient(patientDto));
@@ -51,7 +51,7 @@ public class PatientApiController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_DOCTOR')")
+    // the security checks to see if the user is allowed to access the patient are done in the service layer
     public ResponseEntity<PatientDto> getPatientById(@PathVariable final Integer id) {
         LOGGER.info("getPatientById api called");
         return ResponseEntity.ok(

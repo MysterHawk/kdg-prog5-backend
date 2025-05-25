@@ -62,7 +62,25 @@ public class PatientService {
     @Named("patientIdToPatient")
     public Patient getPatientById(final Integer id) throws NotFoundException {
         LOGGER.info("Getting patient with id {}", id);
-        final Patient patient = patientRepository.findById(id).orElseThrow(() -> NotFoundException.forPatient(id));
+
+        // fetch user details from the security context
+        final CustomUser userDetails = SecurityUtils.getCurrentUser().orElseThrow(
+                () -> new AccessDeniedException("You are not logged in, you can't access this resource. Please login first.")
+        );
+        final Patient patient;
+
+        // if you are a patient, only return yourself as a result for privacy of others
+        if (userDetails.isPatient() && !userDetails.getPatient_id().equals(id)) {
+            throw new AccessDeniedException("You are not allowed to access this resource.");
+        }
+
+        // if you are a doctor or admin, return the patient
+        if(userDetails.isPatient() || userDetails.isDoctor() || userDetails.isAdmin()){
+            patient = patientRepository.findById(id).orElseThrow(() -> NotFoundException.forPatient(id));
+        }else{
+            throw new IllegalArgumentException("Other roles still not implemented in getPatientById");
+        }
+
         LOGGER.debug("Found patient {}", patient);
         return patient;
     }
@@ -86,25 +104,40 @@ public class PatientService {
     }
 
     // update a patient using a patch method
-    public void updatePatient(final int id, final Patient data) throws ConflictException {
+    public void updatePatient(final int id, final Patient data) throws ConflictException, AccessDeniedException, IllegalArgumentException {
         LOGGER.info("Updating patient with id {}", id);
-        final Patient patient = this.getPatientById(id);
+        // fetch user details from the security context
+        final CustomUser userDetails = SecurityUtils.getCurrentUser().orElseThrow(
+                () -> new AccessDeniedException("You are not logged in, you can't access this resource. Please login first.")
+        );
 
-        // Check if the email is already in use in case throw an error
-        this.getPatientByEmail(data.getEmail()).ifPresent(p -> {
-            if (p.getId() != id) {
-                throw ConflictException.forPatientEmail(data.getEmail());
-            }
-        });
+        // if you are patient but not the same patient you are trying to update, throw an error
+        if(userDetails.isPatient() && !userDetails.getPatient_id().equals(id)){
+            throw new AccessDeniedException("You are not allowed to access this resource.");
+        }
 
-        // compare the new patient with the old patient and update the fields that are different
-        updateIfChanged(patient::getName, patient::setName, data.getName());
-        updateIfChanged(patient::getSurname, patient::setSurname, data.getSurname());
-        updateIfChanged(patient::getGender, patient::setGender, data.getGender());
-        updateIfChanged(patient::getBirthDate, patient::setBirthDate, data.getBirthDate());
-        updateIfChanged(patient::getEmail, patient::setEmail, data.getEmail());
+        // if you are doctor or admin, you can update a patient
+        if(userDetails.isPatient() || userDetails.isDoctor() || userDetails.isAdmin()){
+            final Patient patient = this.getPatientById(id);
 
-        patientRepository.save(patient);
+            // Check if the email is already in use in case throw an error
+            this.getPatientByEmail(data.getEmail()).ifPresent(p -> {
+                if (p.getId() != id) {
+                    throw ConflictException.forPatientEmail(data.getEmail());
+                }
+            });
+
+            // compare the new patient with the old patient and update the fields that are different
+            updateIfChanged(patient::getName, patient::setName, data.getName());
+            updateIfChanged(patient::getSurname, patient::setSurname, data.getSurname());
+            updateIfChanged(patient::getGender, patient::setGender, data.getGender());
+            updateIfChanged(patient::getBirthDate, patient::setBirthDate, data.getBirthDate());
+            updateIfChanged(patient::getEmail, patient::setEmail, data.getEmail());
+
+            patientRepository.save(patient);
+        }else{
+            throw new IllegalArgumentException("Other roles still not implemented in updatePatient");
+        }
     }
 
     public void deletePatient(final Patient patient) {
