@@ -17,7 +17,7 @@
         <p>Here you will find information about a doctor and their patients</p>
 
         <div sec:authorize="hasRole('ROLE_PATIENT')">
-            <a href="/appointments/new" class="btn btn-primary mb-3">Ask for an appointment</a>
+            <a th:href="@{/appointments/new(doctorId=${doctor.id})}" class="btn btn-primary mb-3">Ask for an appointment</a>
         </div>
 
         <!-- Doctor info -->
