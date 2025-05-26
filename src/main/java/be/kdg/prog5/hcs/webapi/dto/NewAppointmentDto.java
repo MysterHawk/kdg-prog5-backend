@@ -22,6 +22,5 @@ public class NewAppointmentDto {
     @NotBlank(message = "Date is required")
     @Pattern(regexp = "^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}$", message = "Birth date must be in format yyyy-MM-dd HH:mm:ss")
     private String dateAppointment;
-    @NotBlank(message = "Location is required")
     private String location;
 }
