@@ -63,4 +63,6 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Intege
     );
 
     Optional<Appointment> findByIdAndPatientId(Integer appointmentId, Integer patientId);
+
+    Optional<Appointment> findByIdAndDoctorId(Integer appointmentId, Integer doctorId);
 }
