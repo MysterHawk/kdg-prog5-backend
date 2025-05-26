@@ -16,6 +16,8 @@
         <h1>📅 My appointments</h1>
         <p>Here you will find a list of all the appointments</p>
 
+        <a sec:authorize="hasRole('ADMIN') or hasRole('DOCTOR')" href="/appointments/new" class="btn btn-success mb-3">Add Appointment</a>
+
         <form id="search-form" class="mb-3">
             <label for="search-input" class="form-label">🔍 Search Appointments:</label>
             <input type="text" id="search-input" name="searchTerm" class="form-control" placeholder="Search by date, patient/doctor name or location">
