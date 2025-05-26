@@ -24,3 +24,17 @@ export function formatDateForBackend(date) {
 
     return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
 }
+
+export async function safeFetch(url, options = {}) {
+    const response = await fetch(url, options);
+    if (response.status === 403) {
+        window.location.href = '/access-denied';
+        return Promise.reject(new Error('Access denied'));
+    }
+    return response;
+}
+
+export function getUrlParameter(name) {
+    const urlParams = new URLSearchParams(window.location.search);
+    return parseInt(urlParams.get(name)) || null;
+}
