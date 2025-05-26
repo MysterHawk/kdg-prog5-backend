@@ -43,7 +43,7 @@ public class DoctorApiController {
     }
 
     @GetMapping("{id}")
-    // anyone can see the details of a doctor, but only admins can do changes
+    // anyone can see the details of a doctor, doctors can see their own details, but only admins can do changes
     public ResponseEntity<DoctorDto> getDoctor(@PathVariable final Integer id) {
         LOGGER.info("GET /api/doctor");
         return ResponseEntity.ok(
