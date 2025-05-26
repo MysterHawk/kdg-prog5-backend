@@ -33,7 +33,7 @@ public class PatientService {
         return patientRepository.findByEmail(email);
     }
 
-    public List<Patient> getAllPatients() throws IllegalArgumentException {
+    public List<Patient> getAllPatients() throws IllegalArgumentException, AccessDeniedException, NotFoundException {
         LOGGER.info("Getting all patients");
 
         // fetch user details from the security context
@@ -60,7 +60,7 @@ public class PatientService {
     }
 
     @Named("patientIdToPatient")
-    public Patient getPatientById(final Integer id) throws NotFoundException {
+    public Patient getPatientById(final Integer id) throws NotFoundException, AccessDeniedException, IllegalArgumentException {
         LOGGER.info("Getting patient with id {}", id);
 
         if (id == null){

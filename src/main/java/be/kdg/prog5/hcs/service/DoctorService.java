@@ -86,7 +86,7 @@ public class DoctorService {
             setter.accept(newValue);
         }
     }
-    public void updateDoctor(final int id, final Doctor data) throws ConflictException {
+    public void updateDoctor(final int id, final Doctor data) throws ConflictException, AccessDeniedException {
         LOGGER.info("Updating doctor with id {}", id);
         final Doctor doctor = getDoctorById(id);
 

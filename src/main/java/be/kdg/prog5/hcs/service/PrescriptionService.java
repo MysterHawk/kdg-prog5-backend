@@ -62,7 +62,7 @@ public class PrescriptionService {
 
 
     @Named("prescriptionsIdsToPrescriptions")
-    public List<Prescription> mapPrescriptionIds(final List<Integer> ids) {
+    public List<Prescription> mapPrescriptionIds(final List<Integer> ids) throws NotFoundException {
         if (ids == null || ids.isEmpty()) {
             LOGGER.info("Prescription IDs list is null or empty");
             return new ArrayList<>();
@@ -82,7 +82,7 @@ public class PrescriptionService {
                 .collect(Collectors.toList());
     }
 
-    public void deletePrescription(final Integer id) {
+    public void deletePrescription(final Integer id) throws AccessDeniedException {
         LOGGER.info("Deleting prescription with id: {}", id);
 
         final Prescription prescription = getPrescriptionById(id);

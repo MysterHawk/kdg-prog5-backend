@@ -102,7 +102,7 @@ public class AppointmentService {
     }
 
     @Transactional
-    public List<Appointment> searchAppointments(final String searchTerm) throws IllegalArgumentException {
+    public List<Appointment> searchAppointments(final String searchTerm) throws IllegalArgumentException, AccessDeniedException {
         LOGGER.info("searching all appointments");
 
         // fetch user details from the security context
