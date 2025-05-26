@@ -39,7 +39,7 @@
             </div>
 
             <!-- Location -->
-            <div class="mb-3">
+            <div class="mb-3" sec:authorize="hasRole('DOCTOR') or hasRole('ADMIN')">
                 <label for="location" class="form-label">Location</label>
                 <input type="text" id="location" name="location" class="form-control" required />
             </div>

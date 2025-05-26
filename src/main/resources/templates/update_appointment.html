@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
+<head>
+    <meta th:replace="~{fragments/head :: head}" />
+    <title>Update Appointment</title>
+    <script type="module" src="/js/update_appointment.js" defer></script>
+</head>
+<body>
+
+<!-- Insert Navbar -->
+<div th:replace="~{fragments/navbar :: navbar}">&nbsp;</div>
+
+<!-- Insert Main -->
+<div th:replace="~{fragments/main :: main}">
+    <section>
+        <h1 class="mb-4">📅 Update Appointment</h1>
+
+        <form id="updateAppointmentForm">
+            <!-- Appointment ID -->
+            <input type="hidden" id="appointmentId" name="appointmentId" th:value="${appointment_id}">
+            <!-- Patient -->
+            <div class="mb-3">
+                <label for="patientId" class="form-label">Patient</label>
+                <select id="patientId" name="patientId" class="form-select" required>
+                    <option value="" selected disabled>-- Select Patient --</option>
+                    <!-- Options will be populated dynamically -->
+                </select>
+            </div>
+
+            <!-- Doctor -->
+            <div class="mb-3">
+                <label for="doctorId" class="form-label">Doctor</label>
+                <select id="doctorId" name="doctorId" class="form-select" required>
+                    <option value="" selected disabled>-- Select Doctor --</option>
+                </select>
+            </div>
+
+            <!-- Date -->
+            <div class="mb-3">
+                <label for="dateAppointment" class="form-label">Appointment Date and Time</label>
+                <input type="datetime-local" id="dateAppointment" name="dateAppointment" class="form-control" required />
+            </div>
+
+            <!-- Location -->
+            <div class="mb-3">
+                <label for="location" class="form-label">Location</label>
+                <input type="text" id="location" name="location" class="form-control" required />
+            </div>
+
+            <!-- Prescriptions -->
+            <div class="mb-3">
+                <label class="form-label">Prescriptions</label>
+                <div id="prescriptionsContainer"></div>
+                <button type="button" id="addPrescriptionBtn" class="btn btn-secondary mt-2">➕ Add Prescription</button>
+            </div>
+
+            <!-- Submit -->
+            <div class="mb-3">
+                <button type="submit" class="btn btn-success">Update appointment</button>
+            </div>
+        </form>
+    </section>
+</div>
+
+<!-- Insert Footer -->
+<div th:replace="~{fragments/footer :: footer}">&nbsp;</div>
+
+</body>
+</html>
