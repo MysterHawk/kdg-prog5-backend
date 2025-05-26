@@ -37,10 +37,23 @@ public class DoctorService {
 
     public List<Doctor> getAllDoctors() {
         LOGGER.info("Getting all doctors");
-        final List<Doctor> allDoctors = doctorRepository.findAll();
-        LOGGER.info("Found {} doctors", allDoctors.size());
-        LOGGER.debug("Found {} doctors", allDoctors);
-        return allDoctors;
+
+        Optional<CustomUser> currentUser = SecurityUtils.getCurrentUser();
+        List<Doctor> doctors;
+
+        if (currentUser.isPresent() && currentUser.get().isDoctor()) {
+            // If current user is a doctor, return only their own record
+            Doctor doctor = getDoctorById(currentUser.get().getDoctor_id());
+            doctors = Collections.singletonList(doctor);
+        } else {
+            // Otherwise, return all doctors
+            doctors = doctorRepository.findAll();
+        }
+
+        LOGGER.info("Found {} doctors", doctors.size());
+        LOGGER.debug("Found doctors: {}", doctors);
+
+        return doctors;
     }
 
     @Named("doctorIdToDoctor")

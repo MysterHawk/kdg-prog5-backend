@@ -63,7 +63,7 @@ public class AppointmentApiController {
     @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_DOCTOR')")
     public ResponseEntity<Void> deleteAppointment(@PathVariable("id") final Integer id) {
         LOGGER.info("Called restApi to delete appointment with id {}", id);
-        appointmentService.deleteAppointment(appointmentService.getAppointmentById(id));
+        appointmentService.deleteAppointment(id);
         return ResponseEntity.noContent().build(); // 204 No Content
     }
 

@@ -55,7 +55,7 @@ public class PrescriptionApiController {
     @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_DOCTOR')")
     public ResponseEntity<Void> deletePrescription(@PathVariable final Integer id) {
         LOGGER.info("Deleting prescription with id: {}", id);
-        prescriptionService.deletePrescription(prescriptionService.getPrescriptionById(id));
+        prescriptionService.deletePrescription(id);
         return ResponseEntity.noContent().build(); // 204 No Content
     }
 }

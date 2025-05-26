@@ -75,11 +75,15 @@ public class AppointmentService {
 
         final Appointment appointment;
 
-        // check if the user is an admin or a doctor in that case he can see all appointments
-        if(userDetails.isAdmin() || userDetails.isDoctor()){
+        if(userDetails.isAdmin()){
+            LOGGER.info("User is an admin, he can see all appointments");
             appointment = appointmentRepository
                     .findById(appointmentId)
                     .orElseThrow(() -> NotFoundException.forAppointment(appointmentId));
+        } else if (userDetails.isDoctor()){
+            appointment = appointmentRepository
+                    .findByIdAndDoctorId(appointmentId, userDetails.getDoctor_id())
+                    .orElseThrow(() -> new AccessDeniedException("You are not allowed to access this appointment"));
         }
         else if(userDetails.isPatient()){
             appointment = appointmentRepository
@@ -134,8 +138,26 @@ public class AppointmentService {
     }
 
 
-    public void deleteAppointment(final Appointment appointment) {
-        LOGGER.info("Deleting appointment: {}", appointment);
+    @Transactional
+    public void deleteAppointment(final Integer id) throws AccessDeniedException {
+        LOGGER.info("Deleting appointment: {}", id);
+
+        // tbh the security checks are redundant here, but it's good to have them
+        // the doctor will be already checked if it is authorized to delete the appointment
+        // if he is being able to fetch this appointment (checkout getAppointmentById method)
+        Appointment appointment = this.getAppointmentById(id);
+
+        // fetch user details from the security context
+        final CustomUser userDetails = SecurityUtils.getCurrentUser().orElseThrow(
+                () -> new AccessDeniedException("You are not logged in, you can't access this resource. Please login first.")
+        );
+
+        // if the user is a doctor, check if he is the doctor of the appointment
+        // in that case, he can only delete the appointment if he is the doctor of the appointment
+        if(userDetails.isDoctor() && !appointment.getDoctor().getId().equals(userDetails.getDoctor_id())){
+            throw new AccessDeniedException("You are not allowed to delete this appointment.");
+        }
+
         appointmentRepository.delete(appointment);
     }
 
@@ -165,10 +187,21 @@ public class AppointmentService {
     }
 
     @Transactional
-    public void updateAppointment(final Integer id, final Appointment updatedAppointment) throws ConflictException {
+    public void updateAppointment(final Integer id, final Appointment updatedAppointment) throws ConflictException, AccessDeniedException {
         LOGGER.info("Updating appointment with id: {}", id);
 
         final Appointment oldAppointment = this.getAppointmentById(id);
+
+        // fetch user details from the security context
+        final CustomUser userDetails = SecurityUtils.getCurrentUser().orElseThrow(
+                () -> new AccessDeniedException("You are not logged in, you can't access this resource. Please login first.")
+        );
+
+        // if the user is a doctor, check if he is the doctor of the appointment
+        // in that case, he can only update the appointment if he is the doctor of the appointment
+        if(userDetails.isDoctor() && !oldAppointment.getDoctor().getId().equals(userDetails.getDoctor_id())){
+            throw new AccessDeniedException("You are not allowed to update this appointment.");
+        }
 
         // check if another appointment with the same data exists already
         this.exist(updatedAppointment).ifPresent(a -> {
