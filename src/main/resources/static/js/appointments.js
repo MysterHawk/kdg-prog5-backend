@@ -67,7 +67,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     doctorCell.appendChild(doctorLink);
 
                     const locationCell = document.createElement("td");
-                    locationCell.textContent = appointment.location;
+                    locationCell.textContent = (appointment.location ? appointment.location : "To be determined");
 
                     // action cell (edit/delete functions)
                     const actionsCell = document.createElement("td");
