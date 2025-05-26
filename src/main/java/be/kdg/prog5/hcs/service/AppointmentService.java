@@ -63,6 +63,11 @@ public class AppointmentService {
     public Appointment getAppointmentById(final Integer appointmentId) throws NotFoundException, AccessDeniedException, IllegalArgumentException {
         LOGGER.info("Getting appointment with id: {}", appointmentId);
 
+        if (appointmentId == null) {
+            LOGGER.warn("Appointment id is null, returning...");
+            return null;
+        }
+
         // fetch user details from the security context
         final CustomUser userDetails = SecurityUtils.getCurrentUser().orElseThrow(
                 () -> new AccessDeniedException("You are not logged in, you can't access this resource. Please login first.")

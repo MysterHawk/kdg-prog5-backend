@@ -14,6 +14,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -43,8 +44,14 @@ public class DoctorService {
     }
 
     @Named("doctorIdToDoctor")
-    public Doctor getDoctorById(final int id) throws NotFoundException {
+    public Doctor getDoctorById(final Integer id) throws NotFoundException {
         LOGGER.info("Getting doctor with id {}", id);
+
+        if (id == null){
+            LOGGER.debug("doctorId is null, returning..");
+            return null; // This is needed for mapstruct to work
+        }
+
         final Doctor doctor = doctorRepository.findById(id).orElseThrow(() -> NotFoundException.forDoctor(id));
         LOGGER.debug("Found doctor {}", doctor);
         return doctor;
@@ -101,6 +108,7 @@ public class DoctorService {
         }
     }
 
+    // admin only other users can't touch this
     public void deleteDoctor(final Doctor doctor){
         LOGGER.info("Deleting doctor {}", doctor);
 

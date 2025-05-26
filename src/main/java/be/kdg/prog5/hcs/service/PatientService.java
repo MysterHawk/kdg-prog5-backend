@@ -63,6 +63,11 @@ public class PatientService {
     public Patient getPatientById(final Integer id) throws NotFoundException {
         LOGGER.info("Getting patient with id {}", id);
 
+        if (id == null){
+            LOGGER.warn("Patient id is null, returning null");
+            return null; // this is needed for the mapper to work
+        }
+
         // fetch user details from the security context
         final CustomUser userDetails = SecurityUtils.getCurrentUser().orElseThrow(
                 () -> new AccessDeniedException("You are not logged in, you can't access this resource. Please login first.")
@@ -139,6 +144,7 @@ public class PatientService {
             throw new IllegalArgumentException("Other roles still not implemented in updatePatient");
         }
     }
+
 
     public void deletePatient(final Patient patient) {
         LOGGER.info("Deleting patient {}", patient);
