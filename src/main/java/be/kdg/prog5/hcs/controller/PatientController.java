@@ -84,7 +84,7 @@ public class PatientController {
 
     @RequestMapping("update")
     @PreAuthorize("hasRole('PATIENT')")
-    public ModelAndView update_profile() {
+    public ModelAndView updateProfile() {
         final ModelAndView modelAndView = new ModelAndView("update_patient");
 
         final CustomUser userDetails = SecurityUtils.getCurrentUser().orElseThrow(
@@ -92,6 +92,17 @@ public class PatientController {
         );
 
         modelAndView.addObject("patient_id", userDetails.getPatient_id());
+
+        return modelAndView;
+    }
+
+
+    @RequestMapping("edit/{id}")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('DOCTOR')")
+    public ModelAndView editProfile(@PathVariable("id") Integer id) {
+        final ModelAndView modelAndView = new ModelAndView("update_patient");
+
+        modelAndView.addObject("patient_id", id);
 
         return modelAndView;
     }
