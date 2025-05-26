@@ -11,11 +11,11 @@
 
 <!-- Main content -->
 <div th:replace="~{fragments/main :: main}">
-    <section>
+    <section class="mt-4">
         <h1>🚫 Access Denied</h1>
         <p>You do not have permission to view this page.</p>
 
-        <div style="background-color: #fee; padding: 10px; margin-top: 20px;">
+        <div class="alert alert-danger mt-4" th:if="${errorCause}">
             <h3>Details:</h3>
             <p><strong>Reason:</strong> <span th:text="${errorCause}">Unknown</span></p>
         </div>
