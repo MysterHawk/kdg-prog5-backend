@@ -1,8 +1,10 @@
 package be.kdg.prog5.hcs.service;
 
+import be.kdg.prog5.hcs.domain.Appointment;
 import be.kdg.prog5.hcs.domain.Prescription;
 import be.kdg.prog5.hcs.domain.exception.ConflictException;
 import be.kdg.prog5.hcs.domain.exception.NotFoundException;
+import be.kdg.prog5.hcs.repository.AppointmentRepository;
 import be.kdg.prog5.hcs.repository.PrescriptionRepository;
 import org.mapstruct.Named;
 import org.slf4j.Logger;
@@ -18,9 +20,11 @@ import java.util.stream.Collectors;
 public class PrescriptionService {
     private final Logger LOGGER = LoggerFactory.getLogger(PrescriptionService.class);
     private final PrescriptionRepository prescriptionRepository;
+    private final AppointmentRepository appointmentRepository;
 
-    public PrescriptionService(final PrescriptionRepository prescriptionRepository) {
+    public PrescriptionService(final PrescriptionRepository prescriptionRepository, final AppointmentRepository appointmentRepository) {
         this.prescriptionRepository = prescriptionRepository;
+        this.appointmentRepository = appointmentRepository;
     }
 
     private Optional<Prescription> exists(final Prescription prescription) {
@@ -97,7 +101,13 @@ public class PrescriptionService {
         prescription.setQuantity(data.getQuantity());
         prescription.setDescription(data.getDescription());
         prescription.setPrescriptionType(data.getPrescriptionType());
-        prescription.setAppointment(data.getAppointment());
+
+        if (data.getAppointment() != null) {
+            int appointmentId = data.getAppointment().getId();
+            Appointment realAppointment = appointmentRepository.findById(appointmentId)
+                    .orElseThrow(() -> NotFoundException.forAppointment(appointmentId));
+            prescription.setAppointment(realAppointment);
+        }
 
         prescriptionRepository.save(prescription);
     }
