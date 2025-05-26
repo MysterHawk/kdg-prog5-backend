@@ -73,6 +73,12 @@ document.addEventListener("DOMContentLoaded", function () {
                     const actionsCell = document.createElement("td");
 
                     if (actionHeaderExists) {
+                        const editButton = document.createElement("button");
+                        editButton.classList.add("btn", "btn-primary", "me-2");
+                        editButton.textContent = "Edit";
+                        editButton.addEventListener("click", () => editAppointment(appointment.id));
+                        actionsCell.appendChild(editButton);
+
                         // delete button
                         const deleteButton = document.createElement("button");
                         deleteButton.classList.add("btn", "btn-danger");
@@ -127,6 +133,11 @@ document.addEventListener("DOMContentLoaded", function () {
                 fetchAppointments();
             })
             .catch(error => console.error("Error deleting appointment:", error));
+    }
+
+    function editAppointment(appointmentId) {
+        // Redirect to the edit page with the appointment ID
+        window.location.href = `/appointments/edit/${appointmentId}`;
     }
 
     // Initial load
