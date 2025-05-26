@@ -4,6 +4,7 @@
 <head>
   <meta th:replace="~{fragments/head :: head}" />
   <title>Doctors</title>
+  <script type="module" src="/js/doctors.js" defer></script>
 </head>
 <body>
 
@@ -29,6 +30,7 @@
         <th sec:authorize="isAuthenticated()">Email</th>
         <th>Gender</th>
         <th sec:authorize="hasRole('ADMIN')">Birth Date</th>
+        <th sec:authorize="hasRole('ADMIN')">Actions</th>
       </tr>
       </thead>
       <tbody>
@@ -39,6 +41,10 @@
         <td sec:authorize="isAuthenticated()" th:text="${doctor.email}">Email</td>
         <td th:text="${doctor.gender}">Gender</td>
         <td sec:authorize="hasRole('ADMIN')" th:text="${#temporals.format(doctor.birthDate, 'dd-MM-yyyy')}">Birth Date</td>
+        <td sec:authorize="hasRole('ADMIN')">
+          <a href="#" th:href="@{/doctors/edit/{id}(id=${doctor.id})}" class="btn btn-primary me-2">Edit</a>
+          <a href="#" th:attr="data-id=${doctor.id}" class="btn btn-danger deleteDoctor">Delete</a>
+        </td>
       </tr>
       </tbody>
     </table>
