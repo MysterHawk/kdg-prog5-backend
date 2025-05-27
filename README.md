@@ -444,6 +444,16 @@ Content-Type: application/json
     - [Appointments page](http://localhost:8081/appointments)
     - [Appointment page](http://localhost:8081/appointments/1)
     - [New appointment page](http://localhost:8081/appointments/new)
+    - [Update profile page for doctor](http://localhost:8081/doctors/update)
+       - this page is for the logged-in user that is a doctor 
+    - [Update profile page for patient](http://localhost:8081/patients/update)
+       - this page is for the logged-in user that is a patient
+    - [Edit page for patient](http://localhost:8081/patients/edit/1)
+       - this page for admin/doctor usage to edit patient
+    - [Edit page for doctor](http://localhost:8081/doctors/edit/1)
+       - this page for admin usage to edit doctor
+    - [Edit page for appointment](http://localhost:8081/appointments/edit/1)
+       - this page is for admin/doctor usage to edit appointment
 
 I have also created the rest end points missing for Appointments/Doctors/Patients/Prescriptions:
 
