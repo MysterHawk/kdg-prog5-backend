@@ -46,6 +46,10 @@
                     <a sec:authorize="hasRole('ADMIN')" href="#" th:attr="data-id=${patient.id}" class="btn btn-danger deletePatient">Delete</a>
                 </td>
             </tr>
+
+            <tr th:if="${#lists.isEmpty(patients)}">
+                <td colspan="7" >No results found</td>
+            </tr>
             </tbody>
         </table>
 

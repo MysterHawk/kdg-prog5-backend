@@ -46,6 +46,10 @@
           <a href="#" th:attr="data-id=${doctor.id}" class="btn btn-danger deleteDoctor">Delete</a>
         </td>
       </tr>
+
+      <tr th:if="${#lists.isEmpty(doctors)}">
+        <td colspan="7" >No results found</td>
+      </tr>
       </tbody>
     </table>
 
