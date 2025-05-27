@@ -215,15 +215,18 @@ public class AppointmentService {
 
         // Handle prescriptions separately and properly
         if (updatedAppointment.getPrescriptions() != null) {
-            // Clear existing prescriptions first
-            if (oldAppointment.getPrescriptions() != null) {
-                oldAppointment.getPrescriptions().forEach(p -> p.setAppointment(null));
-                oldAppointment.getPrescriptions().clear();
-            }
+            List<Prescription> newPrescriptions = updatedAppointment.getPrescriptions();
 
-            // Add new prescriptions
-            oldAppointment.setPrescriptions(new ArrayList<>(updatedAppointment.getPrescriptions()));
-            oldAppointment.getPrescriptions().forEach(p -> p.setAppointment(oldAppointment));
+            // remove prescriptions no longer in the updated list
+            oldAppointment.getPrescriptions().removeIf(p -> !newPrescriptions.contains(p));
+
+            // add prescriptions that are new
+            for (Prescription p : newPrescriptions) {
+                if (!oldAppointment.getPrescriptions().contains(p)) {
+                    p.setAppointment(oldAppointment);
+                    oldAppointment.getPrescriptions().add(p);
+                }
+            }
         }
 
         // compare the new appointment with the old appointment and update the fields that are different
