@@ -11,7 +11,7 @@
             <div class="collapse navbar-collapse" id="navbarNav">
                 <!-- LEFT menu -->
                 <ul class="navbar-nav">
-                    <li class="nav-item" sec:authorize="hasRole('PATIENT') or hasRole('ADMIN')">
+                    <li class="nav-item" sec:authorize="!isAuthenticated() or hasRole('PATIENT') or hasRole('ADMIN')">
                         <a class="nav-link" href="/doctors">Doctors</a>
                     </li>
                     <li class="nav-item" sec:authorize="hasRole('DOCTOR') or hasRole('ADMIN')">
