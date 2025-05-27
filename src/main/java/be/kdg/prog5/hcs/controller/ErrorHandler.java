@@ -60,8 +60,15 @@ public class ErrorHandler {
         while (cause.getCause() != null) {
             cause = cause.getCause();
         }
+
+        // Check for NotFoundException
         if (cause instanceof final NotFoundException notFound) {
             return handleNotFound(notFound, request);
+        }
+
+        // Check for AccessDeniedException
+        if (cause instanceof AccessDeniedException) {
+            return handleAccessDeniedException((AccessDeniedException) cause, request);
         }
 
         if (isApi) {
