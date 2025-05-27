@@ -45,8 +45,8 @@ Searches for appointments by patient name, surname, email, doctor name/surname/e
 (in this case the name of the patient is david)
 
 The outcome of this request depends on your role:
-- If you're logged in as a patient, you will only receive your own appointments.
-- If you're logged in as a doctor or administrator, you will see all appointments.
+- If you're logged in as a doctor/patient, you will only receive your own appointments.
+- If you're logged in as an administrator, you will see all appointments.
 
 ```bash
 GET http://localhost:8081/api/appointments?searchTerm=david
@@ -153,6 +153,28 @@ HTTP/1.1 404
 ```json
 {
   "message": "Doctor with ID 45 was not found"
+}
+```
+
+- **Delete an appointment (403 not allowed):**
+
+if you are a doctor, and you try to delete an appointment that you don't own, you will get a 403 error.
+
+```bash
+DELETE http://localhost:8081/api/appointments/2
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 403 
+Content-Type: application/json
+```
+
+```json
+{
+  "message": "You are not allowed to access this appointment"
 }
 ```
 
@@ -293,6 +315,36 @@ Content-Type: application/json
     "birthDate": "Birth date must be in format yyyy-MM-dd",
     "email": "Email should be valid"
   }
+}
+```
+
+- **Update a patient (403 you are not allowed to update this patient):**
+
+if you are a patient and not the owner of the patient you are trying to update you will get a 403 error.
+
+```bash
+PATCH http://localhost:8081/api/patients/1
+Content-Type: application/json
+Accept: application/json
+```
+
+```json
+{
+  "name": "Matilda",
+  "gender": "OTHER"
+}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 403
+Content-Type: application/json
+```
+
+```json
+{
+  "message": "You are not allowed to access this resource."
 }
 ```
 

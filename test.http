@@ -47,11 +47,16 @@ GET http://localhost:8081/api/doctors/45
 Accept: application/json
 Cookie: JSESSIONID={{spring_cookie}}
 
-### Delete appointment by id (OK)
+### Delete an appointment by id (403 forbidden, because you are not the owner of the appointment as doctor)
+// i was logged as emily_johnson (doctor)
+DELETE http://localhost:8081/api/appointments/2
+Cookie: JSESSIONID={{spring_cookie}}
+
+### Delete an appointment by id (OK)
 DELETE http://localhost:8081/api/appointments/1
 Cookie: JSESSIONID={{spring_cookie}}
 
-### Delete appointment by id (with id that doesn't exist, so you get 404 not found)
+### Delete an appointment by id (with id that doesn't exist, so you get 404 not found)
 DELETE http://localhost:8081/api/appointments/45
 Cookie: JSESSIONID={{spring_cookie}}
 
@@ -96,6 +101,18 @@ Cookie: JSESSIONID={{spring_cookie}}
   "email": "@",
   "birthDate": "20",
   "gender": "asd"
+}
+
+### Update a patient (403 you are not allowed to update this patient)
+// i was logged in as david_lee (patient)
+PATCH http://localhost:8081/api/patients/1
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+
+{
+  "name": "Matilda",
+  "gender": "OTHER"
 }
 
 ### Update a patient (OK)
@@ -344,6 +361,13 @@ Cookie: JSESSIONID={{spring_cookie}}
   "appointmentId": 0
 }
 
+### Delete a prescription (403 you are not allowed)
+// i was logged in as a emily_johnson (doctor)
+DELETE http://localhost:8081/api/prescriptions/2
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+
 ### Delete a prescription (OK)
 DELETE http://localhost:8081/api/prescriptions/1
 Content-Type: application/json
@@ -434,6 +458,21 @@ Cookie: JSESSIONID={{spring_cookie}}
   "patientId": 2,
   "dateAppointment": "2024-01-01 10:00:00",
   "prescriptionsIds": [],
+  "location": "test"
+}
+
+### Update an appointment (403 not allowed)
+// i was logged as emily_johnson (doctor)
+PATCH http://localhost:8081/api/appointments/2
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+
+{
+  "doctorId": 2,
+  "patientId": 2,
+  "prescriptionsIds": [1, 2, 3],
+  "dateAppointment": "2024-01-01 10:00:00",
   "location": "test"
 }
 
@@ -535,6 +574,21 @@ Cookie: JSESSIONID={{spring_cookie}}
   "birthDate": "21"
 }
 
+### Update a doctor (403 you are not allowed to update this doctor)
+// i was logged as emily_johnson (doctor)
+PATCH http://localhost:8081/api/doctors/2
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+
+{
+  "name": "test",
+  "surname": "test",
+  "email": "test@test.com",
+  "gender": "MALE",
+  "birthDate": "2000-01-01"
+}
+
 ### Update a doctor (OK)
 PATCH http://localhost:8081/api/doctors/1
 Content-Type: application/json
@@ -604,6 +658,7 @@ Accept: application/json
 Cookie: JSESSIONID={{spring_cookie}}
 
 ### Get appointment by id (403 - patient cannot access other patient's appointments)
+// i was logged as david_lee (patient)
 GET http://localhost:8081/api/appointments/1
 Content-Type: application/json
 Accept: application/json
@@ -621,19 +676,20 @@ Content-Type: application/json
 Accept: application/json
 Cookie: JSESSIONID={{spring_cookie}}
 
-### Get Patient by id (403 - patients cannot access this API)
+### Get a patient by id (403)
+// i was logged as david_lee (patient)
 GET http://localhost:8081/api/patients/1
 Content-Type: application/json
 Accept: application/json
 Cookie: JSESSIONID={{spring_cookie}}
 
-### Get Patient by id (OK)
+### Get a patient by id (OK)
 GET http://localhost:8081/api/patients/1
 Content-Type: application/json
 Accept: application/json
 Cookie: JSESSIONID={{spring_cookie}}
 
-### Get Patient by id (404)
+### Get a patient by id (404)
 GET http://localhost:8081/api/patients/45
 Content-Type: application/json
 Accept: application/json
@@ -651,6 +707,21 @@ Cookie: JSESSIONID={{spring_cookie}}
   "description": "test",
   "prescriptionType": "MEDICATION",
   "appointmentId": 45
+}
+
+### Update a prescription (403 you are not allowed to update this prescription)
+// i was logged as emily_johnson (doctor)
+PUT http://localhost:8081/api/prescriptions/2
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+
+{
+  "name": "test",
+  "quantity": 1,
+  "description": "test",
+  "prescriptionType": "MEDICATION",
+  "appointmentId": 2
 }
 
 ### Update a prescription (OK)

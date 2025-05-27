@@ -2,6 +2,9 @@
 
 - **Get all doctors (OK):**
 
+Note: This endpoint is publicly accessible but, if you are logged in as Doctor, only the details of logged in doctor will be returned,
+because for the domain logic, a doctor can only see his own details, and should not be able to see other doctors' details.
+
 ```bash
 GET http://localhost:8081/api/doctors
 Content-Type: application/json
@@ -617,6 +620,30 @@ Content-Type: application/json
 }
 ```
 
+- **Delete a prescription (403 you are not allowed):**
+
+if you are not a doctor connected to the appointment that owns the prescription, you will get a 403 error.
+
+```bash
+DELETE http://localhost:8081/api/prescriptions/2
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 403
+Content-Type: application/json
+```
+
+```bash
+{
+  "message": "You are not allowed to delete this prescription."
+}
+```
+
 - **Delete a prescription (OK):**
 
 ```bash
@@ -697,6 +724,46 @@ Content-Type: application/json
 {
   "message": "Patient with ID 45 was not found"
 }
+```
+
+- **Update an appointment (403 not allowed):**
+
+if you are another doctor not connected to the appointment you can't update it
+
+```bash
+PATCH http://localhost:8081/api/appointments/2
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+
+```
+
+```json
+{
+  "doctorId": 2,
+  "patientId": 2,
+  "prescriptionsIds": [1, 2, 3],
+  "dateAppointment": "2024-01-01 10:00:00",
+  "location": "test"
+}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 403
+Content-Type: application/json
+```
+
+```json
+{
+  "message": "You are not allowed to access this appointment"
+}
+```
+```
+// you should get `You are not allowed to update this appointment.` but
+// once you update an appointment you fetch it and the security checks
+// already lock you up there if you are not the owner of the appointment.
 ```
 
 - **Update an appointment (404 user error, doctor does not exist):**
@@ -1094,6 +1161,40 @@ Content-Type: application/json
     "email": "Email is mandatory"
   }
 }
+
+```
+- **Update a doctor (403 you are not allowed to update this doctor):**
+
+if you are another doctor not connected to this doctor you can't update it
+
+```bash
+PATCH http://localhost:8081/api/doctors/2
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+```json
+{
+  "name": "test",
+  "surname": "test",
+  "email": "test@test.com",
+  "gender": "MALE",
+  "birthDate": "2000-01-01"
+}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 403
+Content-Type: application/json
+```
+
+```bash
+{
+  "message": "You can't access this resource."
+}
 ```
 
 - **Update a doctor (OK):**
@@ -1291,6 +1392,9 @@ Content-Type: application/json
 }
 ```
 
+The same thing happens if a doctor who doesn't own the appointment tries to access someone else's appointment — a 403 error with the same message is returned.
+
+
 - **Get appointment by id (OK):**
 
 ```bash
@@ -1380,7 +1484,7 @@ Content-Type: application/json
 }
 ```
 
-- **Get Patient by id (403 - patients cannot access this API) :**
+- **Get a patient by id (403 - patients cannot access other patients but themselves) :**
 
 (I was logged in as David Lee)
 
@@ -1404,7 +1508,12 @@ Content-Type: application/json
 }
 ```
 
-- **Get Patient by id (OK):**
+- **Get a patient by id (OK):**
+
+The result of this request will depends on:
+
+- if you are a patient, and patiendId is the same your account you will be able to fetch the details, otherwise you get a 403
+- if you are a doctor/admin you can fetch them all
 
 ```bash
 GET http://localhost:8081/api/patients/1
@@ -1431,7 +1540,7 @@ Content-Type: application/json
 }
 ```
 
-- **Get Patient by id (404):**
+- **Get a patient by id (404):**
 
 ```bash
 GET http://localhost:8081/api/patients/45
@@ -1483,6 +1592,47 @@ Content-Type: application/json
 {
   "message": "Appointment with ID 45 was not found"
 }
+```
+
+- **Update a prescription (403 you are not allowed to update this prescription):**
+
+As a doctor not connected to the appointment that owns the prescription, you can't update this prescription
+
+```bash
+PUT http://localhost:8081/api/prescriptions/2
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{spring_cookie}}
+```
+
+```json
+{
+  "name": "test",
+  "quantity": 1,
+  "description": "test",
+  "prescriptionType": "MEDICATION",
+  "appointmentId": 2
+}
+```
+
+- _Response:_
+
+```bash
+HTTP/1.1 403
+Content-Type: application/json
+```
+
+```bash
+{
+  "message": "You are not allowed to access this appointment"
+}
+```
+
+```
+// it should be `you are not allowed to update this prescription but, given the fact
+// that the user is fetching the appointment to see if the doctor is connected
+// the user is locked before even beginning updating the prescription because it doesnt
+// have the right to access it.
 ```
 
 - **Update a prescription (OK):**

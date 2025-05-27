@@ -190,6 +190,9 @@ public class AppointmentService {
     public void updateAppointment(final Integer id, final Appointment updatedAppointment) throws ConflictException, AccessDeniedException {
         LOGGER.info("Updating appointment with id: {}", id);
 
+        // tbh, the security checks below are redundant, because the appointment is fetched from the database
+        // and the user is checked if he is allowed to access the appointment
+        // but I'll keep them here for the sake of completeness
         final Appointment oldAppointment = this.getAppointmentById(id);
 
         // fetch user details from the security context
