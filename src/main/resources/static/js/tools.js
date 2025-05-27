@@ -1,3 +1,5 @@
+import {csrfHeaderName, csrfToken} from "./csrf.js";
+
 export function formatDate(date, withTime = true) {
     const day = String(date.getDate()).padStart(2, '0');
     const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -25,12 +27,53 @@ export function formatDateForBackend(date) {
     return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
 }
 
-export async function safeFetch(url, options = {}) {
-    const response = await fetch(url, options);
+export async function safeFetch(url, method = 'GET', body = null, additionalOptions = {}) {
+    // Build the fetch options
+    const enhancedOptions = {
+        method,
+        ...additionalOptions,
+        headers: {
+            ...additionalOptions.headers,
+            [csrfHeaderName]: csrfToken
+        }
+    };
+
+    // Add body if provided and stringify if it's an object
+    if (body !== null && !(body instanceof FormData) && !(body instanceof Blob)) {
+        if (typeof body === 'object') {
+            enhancedOptions.body = JSON.stringify(body);
+            // Add Content-Type header for JSON
+            enhancedOptions.headers['Content-Type'] = 'application/json';
+        } else {
+            enhancedOptions.body = body;
+        }
+    }
+
+    // Add Accept header for JSON responses (safer to always include)
+    enhancedOptions.headers['Accept'] = 'application/json';
+
+    // redirect to access denied page if 403 status code is returned
+    const response = await fetch(url, enhancedOptions);
     if (response.status === 403) {
         window.location.href = '/access-denied';
-        return Promise.reject(new Error('Access denied'));
+        return Promise.reject(new Error(`Access denied for ${url}`));
     }
+
+    // For GET requests, handle 204 and non-ok + parse JSON automatically
+    if (method.toUpperCase() === 'GET') {
+        if (response.status === 204) {
+            // No content, return null or empty array, whichever fits your API best
+            return null;
+        }
+        if (!response.ok) {
+            // Try to get error text for better error messages
+            const errorText = await response.text();
+            throw new Error(`Fetch error: ${response.status} ${errorText}`);
+        }
+        // Return parsed JSON
+        return response.json();
+    }
+
     return response;
 }
 
