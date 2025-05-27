@@ -29,14 +29,7 @@ export function setupUpdateForm(entityType) {
     let initialData = {};
 
     // Fetch initial data
-    fetch(`/api/${entityType}s/${entityId}`, {
-        method: "GET",
-        headers: {
-            "Content-Type": "application/json",
-            "Accept": "application/json"
-        }
-    })
-        .then(response => response.json())
+    safeFetch(`/api/${entityType}s/${entityId}`, "GET")
         .then(data => {
             for (const key in fields) {
                 if (fields[key]) {
@@ -44,7 +37,10 @@ export function setupUpdateForm(entityType) {
                     initialData[key] = data[key];
                 }
             }
-        });
+        }).catch(error => {
+            console.error("Error fetching initial data:", error);
+            alert(`Failed to fetch data for ${entityType}, ${error}}`);
+    });
 
     // Submit updated data
     updateForm.addEventListener("submit", function (event) {
@@ -63,25 +59,20 @@ export function setupUpdateForm(entityType) {
             return;
         }
 
-        fetch(`/api/${entityType}s/${entityId}`, {
-            method: "PATCH",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(updatedData)
-        })
-            .then(response => {
-                if (response.ok) {
-                    alert(`${entityType} updated successfully!`);
-                    window.location.href = "/";
-                } else {
-                    alert(`Failed to update ${entityType}.`);
-                }
-            })
-            .catch(error => {
-                console.error("Error during update:", error);
-                alert(`An error occurred while updating the ${entityType}.`);
-            });
+        safeFetch(`/api/${entityType}s/${entityId}`,
+            "PATCH",
+            updatedData
+        ).then(response => {
+            if (response.ok) {
+                alert(`${entityType} updated successfully!`);
+                window.location.href = "/";
+            } else {
+                alert(`Failed to update ${entityType}.`);
+            }
+        }).catch(error => {
+            console.error("Error during update:", error);
+            alert(`An error occurred while updating the ${entityType}.`);
+        });
     });
 }
 
@@ -124,7 +115,7 @@ export async function formAppointment(typeRequest = REQUEST_TYPES.CREATE, appoin
 
     console.log(`Appointment form initialized for ${typeRequest} mode`);
 
-    function populateDateTime(inputDatetimeLocal){
+    function populateDateTime(inputDatetimeLocal) {
         const now = new Date();
         now.setSeconds(0, 0); // Strip seconds/milliseconds
         const offset = now.getTimezoneOffset();
@@ -143,29 +134,36 @@ export async function formAppointment(typeRequest = REQUEST_TYPES.CREATE, appoin
         try {
             // Always fetch patients and doctors
             const [patients, doctors] = await Promise.all([
-                safeFetch("/api/patients").then(res => res.json()),
-                safeFetch("/api/doctors").then(res => res.json())
+                safeFetch("/api/patients"),
+                safeFetch("/api/doctors")
             ]);
 
-            // Populate dropdowns
-            populateSelect(patientSelect, patients);
-            populateSelect(doctorSelect, doctors, getUrlParameter("doctorId"));
+            // Check if data is full
+            if(patients && doctors) {
+                // Populate dropdowns
+                populateSelect(patientSelect, patients);
+                populateSelect(doctorSelect, doctors, getUrlParameter("doctorId"));
 
-            // For update mode, also fetch and populate appointment data
-            if (isUpdate) {
-                const appointment = await safeFetch(`/api/appointments/${appointmentId}`).then(res => res.json());
-                populateFormWithAppointmentData(appointment);
-                setupPrescriptions(appointment.prescriptions);
+                // For update mode, also fetch and populate appointment data
+                if (isUpdate) {
+                    const appointment = await safeFetch(`/api/appointments/${appointmentId}`);
+                    populateFormWithAppointmentData(appointment);
+                    setupPrescriptions(appointment.prescriptions);
 
-                // Store original data for comparison
-                originalAppointmentData = {
-                    patientId: appointment.patient.id,
-                    doctorId: appointment.doctor.id,
-                    dateAppointment: appointment.dateAppointment,
-                    location: appointment.location
-                };
-            }else{
-                populateDateTime(dateAppointment);
+                    // Store original data for comparison
+                    originalAppointmentData = {
+                        patientId: appointment.patient.id,
+                        doctorId: appointment.doctor.id,
+                        dateAppointment: appointment.dateAppointment,
+                        location: appointment.location
+                    };
+                } else {
+                    populateDateTime(dateAppointment);
+                }
+            }
+            else {
+                alert("User-error, please add first some patients and doctors to the application");
+                window.location.href = "/";
             }
         } catch (error) {
             console.error("Error initializing form:", error);
@@ -321,14 +319,7 @@ export async function formAppointment(typeRequest = REQUEST_TYPES.CREATE, appoin
         }
 
         // Create the appointment first
-        const response = await safeFetch("/api/appointments", {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json'
-            },
-            body: JSON.stringify(data)
-        });
+        const response = await safeFetch("/api/appointments", 'POST', data);
 
         if (!response.ok) {
             throw new Error("Failed to create appointment");
@@ -356,14 +347,11 @@ export async function formAppointment(typeRequest = REQUEST_TYPES.CREATE, appoin
 
         // Update appointment if there are changes
         if (Object.keys(appointmentChanges).length > 0) {
-            const patchResponse = await safeFetch(`/api/appointments/${appointmentId}`, {
-                method: 'PATCH',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json'
-                },
-                body: JSON.stringify(appointmentChanges)
-            });
+            const patchResponse = await safeFetch(
+                `/api/appointments/${appointmentId}`,
+                'PATCH',
+                appointmentChanges
+            );
 
             if (!patchResponse.ok) {
                 throw new Error("Failed to update appointment");
@@ -451,14 +439,7 @@ export async function formAppointment(typeRequest = REQUEST_TYPES.CREATE, appoin
                 appointmentId: appointmentId
             };
 
-            const response = await safeFetch('/api/prescriptions', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json'
-                },
-                body: JSON.stringify(body)
-            });
+            const response = await safeFetch('/api/prescriptions', 'POST', body);
 
             if (!response.ok) {
                 throw new Error(`Failed to create prescription: ${prescriptionData.name}`);
@@ -472,7 +453,7 @@ export async function formAppointment(typeRequest = REQUEST_TYPES.CREATE, appoin
     async function handlePrescriptionUpdates() {
         // Delete removed prescriptions
         for (const id of deletedPrescriptionIds) {
-            const res = await safeFetch(`/api/prescriptions/${id}`, { method: 'DELETE' });
+            const res = await safeFetch(`/api/prescriptions/${id}`, 'DELETE');
             if (!res.ok) {
                 throw new Error(`Failed to delete prescription with ID ${id}`);
             }
@@ -492,14 +473,7 @@ export async function formAppointment(typeRequest = REQUEST_TYPES.CREATE, appoin
             const method = id ? 'PUT' : 'POST';
             const endpoint = id ? `/api/prescriptions/${id}` : '/api/prescriptions';
 
-            const response = await safeFetch(endpoint, {
-                method: method,
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json'
-                },
-                body: JSON.stringify(body)
-            });
+            const response = await safeFetch(endpoint, method, body);
 
             if (!response.ok) {
                 throw new Error(`Failed to save prescription: ${prescriptionData.name}`);
@@ -509,4 +483,4 @@ export async function formAppointment(typeRequest = REQUEST_TYPES.CREATE, appoin
 }
 
 // Export constants for use in other files
-export { REQUEST_TYPES };
+export {REQUEST_TYPES};

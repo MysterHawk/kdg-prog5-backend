@@ -52,8 +52,7 @@ public class SecurityConfig {
                         .permitAll())
                 .logout(logout -> logout
                         .logoutSuccessUrl("/login?logout=true")
-                        .permitAll())
-                .csrf(AbstractHttpConfigurer::disable);
+                        .permitAll());
 
 
         return http.build();

@@ -1,4 +1,4 @@
-import {formatDate} from "./tools.js";
+import {formatDate, safeFetch} from "./tools.js";
 
 console.log("Welcome to the doctor page");
 
@@ -8,19 +8,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const doctorId = pathParts[pathParts.length - 1];
 
     // Fetch doctor data from the API
-    fetch(`/api/doctors/${doctorId}`,
-        {
-            method: "GET",
-            headers: {
-                "Content-Type": "application/json"
-            }
-        })
-        .then(response => {
-            if (!response.ok) {
-                throw new Error(`HTTP error! Status: ${response.status}`);
-            }
-            return response.json();
-        })
+    safeFetch(`/api/doctors/${doctorId}`)
         .then(doctor => {
             document.getElementById("doctorName").textContent = doctor.name || "N/A";
             document.getElementById("doctorSurname").textContent = doctor.surname || "N/A";
@@ -33,5 +21,6 @@ document.addEventListener("DOMContentLoaded", function () {
         })
         .catch(error => {
             console.error("Failed to load doctor data:", error);
+            alert("Failed to load doctor data. Please try again later.");
         });
 });

@@ -1,3 +1,5 @@
+import {safeFetch} from "./tools.js";
+
 console.log("Welcome to the doctors page");
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -14,20 +16,16 @@ function handleDelete(e) {
 
     const id = e.target.dataset.id;
 
-    fetch(`/api/doctors/${id}`, {
-        method: "DELETE"
-    })
-        .then(async response => {
-            if (!response.ok) {
-                // Try to parse error message from response body
-                const errorText = await response.text();
-                throw new Error(`Server error: ${response.status} ${response.statusText}\n${errorText}`);
+    safeFetch(`/api/doctors/${id}`, "DELETE")
+        .then((response) => {
+            if (response.ok) {
+                alert(`Doctor with ID ${id} deleted successfully`);
+                const row = e.target.closest("tr"); // grabs the entire <tr>
+                row?.remove(); // safe removal
+                window.location.reload();
+            } else {
+                alert("Failed to delete doctor. Please try again.");
             }
-        })
-        .then(() => {
-            alert(`Doctor with ID ${id} deleted successfully`);
-            const row = e.target.closest("tr"); // grabs the entire <tr>
-            row?.remove(); // safe removal
         })
         .catch(err => {
             console.error("Failed to delete doctor:", err);

@@ -1,3 +1,5 @@
+import {safeFetch} from "./tools";
+
 console.log("Welcome to the doctor page");
 
 
@@ -11,14 +13,7 @@ document.getElementById('createDoctorForm').addEventListener('submit', async fun
     const data = Object.fromEntries(formData.entries());
 
     try {
-        const response = await fetch('/api/doctors', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json'
-            },
-            body: JSON.stringify(data)
-        });
+        const response = await safeFetch('/api/doctors', 'POST', data);
 
         if (!response.ok) {
             const errorData = await response.json();

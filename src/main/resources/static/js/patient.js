@@ -1,3 +1,5 @@
+import {safeFetch} from "./tools.js";
+
 console.log("Welcome to the patient page")
 
 const cells = {
@@ -24,9 +26,9 @@ const originalData = {
 function updateTableCell(id, value, originalValue) {
     const cell = cells[id];
     if (value !== originalValue) {
-        cell.classList='bg-info';
+        cell.classList = 'bg-info';
     } else {
-        cell.classList='bg-light';
+        cell.classList = 'bg-light';
     }
 
     // Check if any change is detected to enable the save button
@@ -65,47 +67,41 @@ saveChangesButton.addEventListener('click', function () {
     });
 
     if (Object.keys(updatedData).length > 0) {
-        fetch(`/api/patients/${originalData.id}`, {
-            method: 'PATCH',
-            headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json'
-            },
-            body: JSON.stringify(updatedData)
-        })
-            .then(async response => {
-                if (!response.ok) {
-                    // Try to parse JSON error body
-                    let errorData;
-                    try {
-                        errorData = await response.json();
-                    } catch {
-                        throw { message: "Unexpected error and no valid JSON response." };
-                    }
-                    throw errorData;
+        safeFetch(
+            `/api/patients/${originalData.id}`,
+            'PATCH',
+            updatedData
+        ).then(async response => {
+            if (!response.ok) {
+                // Try to parse JSON error body
+                let errorData;
+                try {
+                    errorData = await response.json();
+                } catch {
+                    throw {message: "Unexpected error and no valid JSON response."};
                 }
+                throw errorData;
+            }
 
-                // If 204 No Content, no need to parse
-                return response.status === 204 ? null : response.json();
-            })
-            .then(() => {
-                console.log('Successfully updated');
-                Object.assign(originalData, updatedData);
-                saveChangesButton.disabled = true;
-                document.querySelectorAll('.bg-info').forEach(cell => cell.classList="bg-light");
-            })
-            .catch(errorData => {
-                if (errorData.errors && typeof errorData.errors === 'object') {
-                    const messages = Object.entries(errorData.errors)
-                        .map(([field, message]) => `${capitalize(field)}: ${message}`)
-                        .join('\n');
-                    alert("There were errors in your submission:\n\n" + messages);
-                } else if (errorData.message) {
-                    alert("Error: " + errorData.message);
-                } else {
-                    alert("An unexpected error occurred. Please try again.");
-                }
-                console.error("Validation or server error:", errorData);
-            });
+            // If 204 No Content, no need to parse
+            return response.status === 204 ? null : response.json();
+        }).then(() => {
+            console.log('Successfully updated');
+            Object.assign(originalData, updatedData);
+            saveChangesButton.disabled = true;
+            document.querySelectorAll('.bg-info').forEach(cell => cell.classList = "bg-light");
+        }).catch(errorData => {
+            if (errorData.errors && typeof errorData.errors === 'object') {
+                const messages = Object.entries(errorData.errors)
+                    .map(([field, message]) => `${capitalize(field)}: ${message}`)
+                    .join('\n');
+                alert("There were errors in your submission:\n\n" + messages);
+            } else if (errorData.message) {
+                alert("Error: " + errorData.message);
+            } else {
+                alert("An unexpected error occurred. Please try again.");
+            }
+            console.error("Validation or server error:", errorData);
+        });
     }
 });
