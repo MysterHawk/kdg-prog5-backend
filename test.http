@@ -1,12 +1,40 @@
-### Step 1: Log In and Get Session Cookie
+### Step 1: Get the inital csrf and session cookie as not authenticated user
+# @no-cookie-jar
+GET http://localhost:8081/login
+Accept: text/html
+
+> {%
+    const htmlBody = response.body;
+
+    // Extract CSRF Token from <meta name="_csrf"> tag
+    const csrfTokenMatch = htmlBody.match(/<meta name="_csrf"\s+content="([^"]+)"\s*\/>/);
+    if (csrfTokenMatch && csrfTokenMatch[1]) {
+        client.global.set("csrf_token", csrfTokenMatch[1]);
+    } else {
+        client.log("CSRF token meta tag not found or content not extracted.");
+    }
+
+    // Extract JSESSIONID from Set-Cookie
+    const sessionCookie = response.headers.valuesOf("Set-Cookie")
+        .find(cookie => cookie.includes("JSESSIONID"))
+        ?.split(';')[0];
+    if (sessionCookie) {
+        client.global.set("spring_cookie", sessionCookie);
+    } else {
+        client.log("JSESSIONID cookie not found.");
+    }
+%}
+
+### Step 2: Get Session Cookie and csrf token after login
 # @no-redirect
 # @no-cookie-jar
 POST http://localhost:8081/login
 Content-Type: application/x-www-form-urlencoded
+Cookie: {{spring_cookie}}
 
-#username=sarah_connor&password=admin
-#username=david_lee&password=patient
-username=emily_johnson&password=doctor
+#username=david_lee&password=patient&_csrf={{csrf_token}}
+#username=emily_johnson&password=doctor&_csrf={{csrf_token}}
+username=sarah_connor&password=admin&_csrf={{csrf_token}}
 
 > {%
     client.global.set(
@@ -14,8 +42,26 @@ username=emily_johnson&password=doctor
         response.headers.valuesOf("Set-Cookie")
             .find(cookie => cookie.includes("JSESSIONID"))
             .split(';')[0]
-            .split('=')[1]
     );
+%}
+
+### Step 3: Get the NEW CSRF token after successful login
+# @no-cookie-jar
+GET http://localhost:8081/
+Cookie: {{spring_cookie}}
+Accept: text/html
+
+> {%
+    const htmlBody = response.body;
+
+    // Extract the NEW CSRF Token from <meta name="_csrf"> tag on the redirected page
+    const csrfTokenMatch = htmlBody.match(/<meta name="_csrf"\s+content="([^"]+)"\s*\/>/);
+    if (csrfTokenMatch && csrfTokenMatch[1]) {
+        client.global.set("csrf_token", csrfTokenMatch[1]); // This is your active CSRF token
+        client.log("Successfully obtained new CSRF token: " + csrfTokenMatch[1]);
+    } else {
+        client.log("New CSRF token meta tag not found on the home page after login. Make sure your '/' page includes it.");
+    }
 %}
 
 ### Get new doctor page (OK)
