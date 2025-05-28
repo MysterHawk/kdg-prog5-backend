@@ -36,4 +36,3 @@ out/
 ### VS Code ###
 .vscode/
 workspace/.metadata
-http-client.private.env.json
