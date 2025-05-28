@@ -51,6 +51,7 @@ The outcome of this request depends on your role:
 ```bash
 GET http://localhost:8081/api/appointments?searchTerm=david
 Accept: application/json
+Cookie: {{spring_cookie}}
 ```
 
 - _Response:_
@@ -100,6 +101,7 @@ Content-Type: application/json
 ```bash
 GET http://localhost:8081/api/appointments?searchTerm=asd
 Accept: application/json
+Cookie: {{spring_cookie}}
 ```
 
 - _Response:_
@@ -117,6 +119,7 @@ HTTP/1.1 204
 ```bash
 GET http://localhost:8081/api/doctors/1
 Accept: application/json
+Cookie: {{spring_cookie}}
 ```
 
 - _Response:_
@@ -142,6 +145,7 @@ Content-Type: application/json
 ```bash
 GET http://localhost:8081/api/doctors/45
 Accept: application/json
+Cookie: {{spring_cookie}}
 ```
 
 - _Response:_
@@ -162,7 +166,8 @@ if you are a doctor, and you try to delete an appointment that you don't own, yo
 
 ```bash
 DELETE http://localhost:8081/api/appointments/2
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 ```
 
 - _Response:_
@@ -182,6 +187,8 @@ Content-Type: application/json
 
 ```bash
 DELETE http://localhost:8081/api/appointments/1
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 ```
 
 - _Response:_
@@ -198,6 +205,8 @@ HTTP/1.1 204
 
 ```bash
 DELETE http://localhost:8081/api/appointments/45
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 ```
 
 - _Response:_
@@ -220,6 +229,8 @@ HTTP/1.1 404
 POST http://localhost:8081/api/doctors
 Content-Type: application/json
 Accept: application/json
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 ```
 
 ```json
@@ -255,7 +266,8 @@ Content-Type: application/json
 POST http://localhost:8081/api/doctors
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 ```
 
 ```json
@@ -287,6 +299,8 @@ Content-Type: application/json
 POST http://localhost:8081/api/doctors
 Content-Type: application/json
 Accept: application/json
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 ```
 
 ```json
@@ -326,6 +340,8 @@ if you are a patient and not the owner of the patient you are trying to update y
 PATCH http://localhost:8081/api/patients/1
 Content-Type: application/json
 Accept: application/json
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 ```
 
 ```json
@@ -354,6 +370,8 @@ Content-Type: application/json
 PATCH http://localhost:8081/api/patients/1
 Content-Type: application/json
 Accept: application/json
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 ```
 
 ```json
@@ -379,7 +397,8 @@ HTTP/1.1 204
 PATCH http://localhost:8081/api/patients/1
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 ```
 
 ```json
@@ -409,7 +428,8 @@ Content-Type: application/json
 PATCH http://localhost:8081/api/patients/45
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 ```
 
 ```json
@@ -441,6 +461,8 @@ Content-Type: application/json
 PATCH http://localhost:8081/api/patients/1
 Content-Type: application/json
 Accept: application/json
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 ```
 
 ```json

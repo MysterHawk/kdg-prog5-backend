@@ -67,50 +67,54 @@ Accept: text/html
 ### Get new doctor page (OK)
 GET http://localhost:8081/doctors/new
 Accept: text/html
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
 
 ### GET all appointments (searchTerm is empty will get all)
 GET http://localhost:8081/api/appointments
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
 
 ### Get all appointments (searchTerm is not empty will get all appointments that match the searchTerm) (OK)
 GET http://localhost:8081/api/appointments?searchTerm=david
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
 
 ### Get all appointments (with searchTerm that doesn't match any appointment, so you get 204 no content) (OK)
 GET http://localhost:8081/api/appointments?searchTerm=asd
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
 
 ### Get a doctor by id (OK)
 GET http://localhost:8081/api/doctors/1
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
 
 ### Get a doctor by id (with id that doesn't exist, so you get 404 not found)
 GET http://localhost:8081/api/doctors/45
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
 
 ### Delete an appointment by id (403 forbidden, because you are not the owner of the appointment as doctor)
 // i was logged as emily_johnson (doctor)
 DELETE http://localhost:8081/api/appointments/2
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 ### Delete an appointment by id (OK)
 DELETE http://localhost:8081/api/appointments/1
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 ### Delete an appointment by id (with id that doesn't exist, so you get 404 not found)
 DELETE http://localhost:8081/api/appointments/45
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 ### Create a doctor (OK)
 POST http://localhost:8081/api/doctors
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 {
     "name": "John",
@@ -125,7 +129,8 @@ Cookie: JSESSIONID={{spring_cookie}}
 POST http://localhost:8081/api/doctors
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 {
   "name": "John",
@@ -139,7 +144,8 @@ Cookie: JSESSIONID={{spring_cookie}}
 POST http://localhost:8081/api/doctors
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 {
   "name": "",
@@ -154,7 +160,8 @@ Cookie: JSESSIONID={{spring_cookie}}
 PATCH http://localhost:8081/api/patients/1
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 {
   "name": "Matilda",
@@ -165,7 +172,8 @@ Cookie: JSESSIONID={{spring_cookie}}
 PATCH http://localhost:8081/api/patients/1
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 {
   "name": "Matilda",
@@ -176,7 +184,8 @@ Cookie: JSESSIONID={{spring_cookie}}
 PATCH http://localhost:8081/api/patients/1
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 {
   "name": "Matilda",
@@ -188,7 +197,8 @@ Cookie: JSESSIONID={{spring_cookie}}
 PATCH http://localhost:8081/api/patients/1
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 {
   "name": "",
@@ -202,7 +212,8 @@ Cookie: JSESSIONID={{spring_cookie}}
 PATCH http://localhost:8081/api/patients/45
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 {
   "name": "test",
@@ -216,33 +227,33 @@ Cookie: JSESSIONID={{spring_cookie}}
 GET http://localhost:8081/api/doctors
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
 
 ### Get all doctors (204 no content)
 // in case there are no doctors in the database
 GET http://localhost:8081/api/doctors
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
 
 ### Get all patients (OK)
 GET http://localhost:8081/api/patients
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
 
 ### Get all patients (204 no content)
 // in case there are no patients in the database
 GET http://localhost:8081/api/patients
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
 
 ### Create an appointment (404 doctor does not exist)
 POST http://localhost:8081/api/appointments
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
 
 {
   "doctorId": 45,
@@ -256,7 +267,8 @@ Cookie: JSESSIONID={{spring_cookie}}
 POST http://localhost:8081/api/appointments
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 {
   "doctorId": 1,
@@ -270,7 +282,8 @@ Cookie: JSESSIONID={{spring_cookie}}
 POST http://localhost:8081/api/appointments
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 {
   "doctorId": 1,
@@ -284,7 +297,8 @@ Cookie: JSESSIONID={{spring_cookie}}
 POST http://localhost:8081/api/appointments
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 {
   "doctorId": 1,
@@ -299,7 +313,8 @@ Cookie: JSESSIONID={{spring_cookie}}
 POST http://localhost:8081/api/appointments
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 {
   "doctorId": 1,
@@ -311,7 +326,8 @@ Cookie: JSESSIONID={{spring_cookie}}
 POST http://localhost:8081/api/appointments
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 {
   "doctorId": 1,
@@ -325,7 +341,8 @@ Cookie: JSESSIONID={{spring_cookie}}
 POST http://localhost:8081/api/appointments
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 {
   "doctorId": 1,
@@ -339,7 +356,8 @@ Cookie: JSESSIONID={{spring_cookie}}
 POST http://localhost:8081/api/appointments
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 {
   "doctorId": 0,
@@ -353,7 +371,8 @@ Cookie: JSESSIONID={{spring_cookie}}
 POST http://localhost:8081/api/prescriptions
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 {
   "name": "test",
@@ -367,7 +386,8 @@ Cookie: JSESSIONID={{spring_cookie}}
 POST http://localhost:8081/api/prescriptions
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 {
 
@@ -382,7 +402,8 @@ Cookie: JSESSIONID={{spring_cookie}}
 POST http://localhost:8081/api/prescriptions
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 {
 
@@ -397,7 +418,8 @@ Cookie: JSESSIONID={{spring_cookie}}
 POST http://localhost:8081/api/prescriptions
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 {
   "name": "",
@@ -412,37 +434,43 @@ Cookie: JSESSIONID={{spring_cookie}}
 DELETE http://localhost:8081/api/prescriptions/2
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 ### Delete a prescription (OK)
 DELETE http://localhost:8081/api/prescriptions/1
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 ### Delete a prescription (404)
 DELETE http://localhost:8081/api/prescriptions/45
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 ### Delete a patient (OK)
 DELETE http://localhost:8081/api/patients/1
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 ### Delete a patient (404)
 DELETE http://localhost:8081/api/patients/45
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 ### Update an appointment (404 doctor does not exist)
 PATCH http://localhost:8081/api/appointments/1
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 {
   "doctorId": 45,
@@ -456,7 +484,8 @@ Cookie: JSESSIONID={{spring_cookie}}
 PATCH http://localhost:8081/api/appointments/1
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 {
   "doctorId": 2,
@@ -470,7 +499,8 @@ Cookie: JSESSIONID={{spring_cookie}}
 PATCH http://localhost:8081/api/appointments/1
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 {
   "doctorId": 2,
@@ -484,7 +514,8 @@ Cookie: JSESSIONID={{spring_cookie}}
 PATCH http://localhost:8081/api/appointments/1
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 {
   "doctorId": 2,
@@ -497,7 +528,8 @@ Cookie: JSESSIONID={{spring_cookie}}
 PATCH http://localhost:8081/api/appointments/1
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 {
   "doctorId": 2,
@@ -512,7 +544,8 @@ Cookie: JSESSIONID={{spring_cookie}}
 PATCH http://localhost:8081/api/appointments/2
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 {
   "doctorId": 2,
@@ -526,7 +559,8 @@ Cookie: JSESSIONID={{spring_cookie}}
 PATCH http://localhost:8081/api/appointments/1
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 {
   "doctorId": 2,
@@ -540,7 +574,8 @@ Cookie: JSESSIONID={{spring_cookie}}
 PATCH http://localhost:8081/api/appointments/2
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 {
   "doctorId": 2,
@@ -554,7 +589,8 @@ Cookie: JSESSIONID={{spring_cookie}}
 PATCH http://localhost:8081/api/appointments/45
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 {
   "doctorId": 2,
@@ -568,7 +604,8 @@ Cookie: JSESSIONID={{spring_cookie}}
 PATCH http://localhost:8081/api/appointments/1
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 {
   "doctorId": 0,
@@ -582,7 +619,8 @@ Cookie: JSESSIONID={{spring_cookie}}
 POST http://localhost:8081/api/patients
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 {
   "name": "test",
@@ -596,7 +634,8 @@ Cookie: JSESSIONID={{spring_cookie}}
 POST http://localhost:8081/api/patients
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 {
   "name": "test",
@@ -610,7 +649,8 @@ Cookie: JSESSIONID={{spring_cookie}}
 POST http://localhost:8081/api/patients
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 {
   "name": "",
@@ -625,7 +665,8 @@ Cookie: JSESSIONID={{spring_cookie}}
 PATCH http://localhost:8081/api/doctors/2
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 {
   "name": "test",
@@ -639,7 +680,8 @@ Cookie: JSESSIONID={{spring_cookie}}
 PATCH http://localhost:8081/api/doctors/1
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 {
   "name": "test",
@@ -653,7 +695,8 @@ Cookie: JSESSIONID={{spring_cookie}}
 PATCH http://localhost:8081/api/doctors/2
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 {
   "name": "test",
@@ -667,7 +710,8 @@ Cookie: JSESSIONID={{spring_cookie}}
 PATCH http://localhost:8081/api/doctors/45
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 {
   "name": "test",
@@ -681,7 +725,8 @@ Cookie: JSESSIONID={{spring_cookie}}
 PATCH http://localhost:8081/api/doctors/1
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 {
   "name": "",
@@ -695,57 +740,60 @@ Cookie: JSESSIONID={{spring_cookie}}
 DELETE http://localhost:8081/api/doctors/1
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 ### Delete a doctor (404)
 DELETE http://localhost:8081/api/doctors/45
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 ### Get appointment by id (403 - patient cannot access other patient's appointments)
 // i was logged as david_lee (patient)
 GET http://localhost:8081/api/appointments/1
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
 
 ### Get appointment by id (OK)
 GET http://localhost:8081/api/appointments/1
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
 
 ### Get appointment by id (404)
 GET http://localhost:8081/api/appointments/45
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
 
 ### Get a patient by id (403)
 // i was logged as david_lee (patient)
 GET http://localhost:8081/api/patients/1
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
 
 ### Get a patient by id (OK)
 GET http://localhost:8081/api/patients/1
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
 
 ### Get a patient by id (404)
 GET http://localhost:8081/api/patients/45
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
 
 ### Update a prescription (404 appointment doesnt exist)
 PUT http://localhost:8081/api/prescriptions/1
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 {
   "name": "test",
@@ -760,7 +808,8 @@ Cookie: JSESSIONID={{spring_cookie}}
 PUT http://localhost:8081/api/prescriptions/2
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 {
   "name": "test",
@@ -774,7 +823,8 @@ Cookie: JSESSIONID={{spring_cookie}}
 PUT http://localhost:8081/api/prescriptions/1
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 {
   "name": "test",
@@ -788,7 +838,8 @@ Cookie: JSESSIONID={{spring_cookie}}
 PUT http://localhost:8081/api/prescriptions/2
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 {
   "name": "test",
@@ -802,7 +853,8 @@ Cookie: JSESSIONID={{spring_cookie}}
 PUT http://localhost:8081/api/prescriptions/45
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 {
   "name": "test",
@@ -816,7 +868,8 @@ Cookie: JSESSIONID={{spring_cookie}}
 PUT http://localhost:8081/api/prescriptions/1
 Content-Type: application/json
 Accept: application/json
-Cookie: JSESSIONID={{spring_cookie}}
+Cookie: {{spring_cookie}}
+X-CSRF-TOKEN: {{csrf_token}}
 
 {
   "name": "",
