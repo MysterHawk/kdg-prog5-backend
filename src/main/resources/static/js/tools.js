@@ -34,9 +34,13 @@ export async function safeFetch(url, method = 'GET', body = null, additionalOpti
         ...additionalOptions,
         headers: {
             ...additionalOptions.headers,
-            [csrfHeaderName]: csrfToken
         }
     };
+
+    // Add CSRF header only if the method is not GET
+    if (method.toUpperCase() !== 'GET') {
+        enhancedOptions.headers[csrfHeaderName] = csrfToken;
+    }
 
     // Add body if provided and stringify if it's an object
     if (body !== null && !(body instanceof FormData) && !(body instanceof Blob)) {
