@@ -535,6 +535,108 @@ To keep the readme short, I will link to an external file with the descriptions 
 
 - [Rest endpoints](rest-endpoints.md)
 
+## Week 5
+
+### List of users:
+
+- **[ROLE_ADMIN]** → **username**: sarah_connor **password**: admin 
+- **[ROLE_DOCTOR]** → **username**: emily_johnson **password**: doctor
+- **[ROLE_PATIENT]** → **username**: david_lee **password**: patient
+
+### Description of roles:
+
+### 🔐 Role Legend
+- [Admin] = Admin can do this
+- [Doctor] = Doctor can do this
+- [Patient] = Patient can do this
+- [Anonymous] = Anonymous user can do this
+
+### Actions and Role Access
+
+| Action                                 | Admin | Doctor | Patient | Anonymous |
+|----------------------------------------|:-----:|:------:|:-------:|:---------:|
+| View homepage                          |   ✅   |   ✅    |    ✅    |     ✅     |
+| Register                               |       |        |         |     ✅     |
+| Login                                  |       |        |         |     ✅     |
+| View all doctors                       |   ✅   |        |    ✅    |           |
+| View all patients                      |   ✅   |   ✅    |         |           |
+| View all appointments                  |   ✅   |   ✅*   |   ✅*    |           |
+| View details of a doctor               |   ✅   |        |    ✅    |           |
+| View details of a patient              |   ✅   |   ✅    |         |           |
+| View details of an appointment         |   ✅   |   ✅*   |   ✅*    |           |
+| Edit own profile                       |       |   ✅    |    ✅    |           |
+| Update patient profile                 |   ✅   |   ✅    |         |           |
+| Update doctor profile                  |   ✅   |        |         |           |
+| Update appointment                     |   ✅   |   ✅*   |         |           |
+| Update prescription                    |   ✅   |   ✅*   |         |           |
+| Create doctors                         |   ✅   |        |         |           |
+| Create patients                        |   ✅   |   ✅    |         |           |
+| Create appointments                    |   ✅   |   ✅    |    ✅    |           |
+| Create appointments with prescriptions |   ✅   |   ✅    |         |           |
+| Delete doctors                         |   ✅   |        |         |           |
+| Delete patients                        |   ✅   |        |         |           |
+| Delete appointments                    |   ✅   |   ✅*   |         |           |
+| Delete prescriptions                   |   ✅   |   ✅*   |         |           |
+
+\* Only for appointments/prescriptions created/connected to the doctor/patient.
+
+### Information hidden for anonymous users:
+
+These pages are hidden from anonymous users:
+
+| Page                                                                     | Admin | Doctor | Patient | Anonymous |
+|--------------------------------------------------------------------------|:-----:|:------:|:-------:|:---------:|
+| [New doctor page](http://localhost:8081/doctors/new)                     |   ✅   |        |         |           |
+| [Doctor page](http://localhost:8081/doctors/1)                           |   ✅   |        |    ✅    |           |
+| [Patients page](http://localhost:8081/patients)                          |   ✅   |   ✅    |         |           |
+| [Patient page](http://localhost:8081/patients/1)                         |   ✅   |   ✅    |         |           |
+| [New patient page](http://localhost:8081/patients/new)                   |   ✅   |   ✅    |         |           |
+| [Appointments page](http://localhost:8081/appointments)                  |   ✅   |   ✅*   |   ✅*    |           |
+| [Appointment page](http://localhost:8081/appointments/1)                 |   ✅   |   ✅    |    ✅    |           |
+| [New appointment page](http://localhost:8081/appointments/new)           |   ✅   |   ✅    |    ✅    |           |
+| [Update profile page for doctor](http://localhost:8081/doctors/update)   |       |   ✅    |         |           |
+| [Update profile page for patient](http://localhost:8081/patients/update) |       |        |    ✅    |           |
+| [Edit page for patient](http://localhost:8081/patients/edit/1)           |   ✅   |   ✅    |         |           |
+| [Edit page for doctor](http://localhost:8081/doctors/edit/1)             |   ✅   |        |         |           |
+| [Edit page for appointment](http://localhost:8081/appointments/edit/1)   |   ✅   |   ✅*   |         |           |
+
+\* Only for appointments created/connected to the logged-in doctor or patient.
+
+In the pages that manages appointments/doctors/patients I have hidden the edit/delete buttons if the user does not have the right permissions.
+
+in the doctors page ive hidden the button to create a new doctor if the user is not an admin.
+
+in the patients page ive hidden the button to create a new patient if the user is not a doctor/admin (this check is not needed because the patient can only be created by a doctor, but I've done it anyway for consistency)
+
+In the navbar for:
+- anonymous users: only the doctors, login and register buttons are visible
+- doctors: only the appointments, patients, logout and update profile buttons are visible
+- patients: only the doctors, appointments, logout and update profile buttons are visible
+- admins: all the buttons are visible (apart for update profile)
+
+#### Other pages accessible by anonymous users:
+
+| Page                                            | Admin | Doctor | Patient | Anonymous |
+|-------------------------------------------------|:-----:|:------:|:-------:|:---------:|
+| [Home page](http://localhost:8081/)             |   ✅   |   ✅    |    ✅    |     ✅     |
+| [Doctors page](http://localhost:8081/doctors)   |   ✅   |        |    ✅    |     ✅     |
+| [Register page](http://localhost:8081/register) |       |        |         |     ✅     |
+| [Login page](http://localhost:8081/login)       |       |        |         |     ✅     |
+
+### How user are releated to other entities:
+
+![](./img/schema_with_app_user.png)
+
+- `PATIENT` can only read their own data (`appointments`, `patients`), update their profile `patient`
+- `DOCTOR` can read/update/delete only his own `appointments` and `prescriptions` connected to his `appointments`, and can read/update the `patients` and its own profile `doctor`
+- `ADMIN` can do read/update/delete on `appointments`, `prescriptions`, `patients` and `doctors`
+
+For appointments:
+- `PATIENT` can create `appointments` but limited without `prescriptions`.
+- `ADMIN`/`DOCTOR` can create `appointments` with `prescriptions`
+
+When you sign up in the platform, you will be automatically assigned to the `PATIENT` role.
+
 ## Requirements:
 
 - Java 21
