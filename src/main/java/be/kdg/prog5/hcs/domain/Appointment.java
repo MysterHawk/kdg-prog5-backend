@@ -1,10 +1,7 @@
 package be.kdg.prog5.hcs.domain;
 
 import jakarta.persistence.*;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 import javax.print.Doc;
 import java.time.LocalDateTime;
@@ -14,6 +11,7 @@ import java.util.List;
 @Getter
 @Setter
 @NoArgsConstructor
+@AllArgsConstructor
 @EqualsAndHashCode(of = {"id", "doctor", "patient", "dateAppointment", "prescriptions", "location"})
 @Table(name = "appointments", indexes = {
         @Index(name = "idx_appointment_date", columnList = "date_appointment"),
@@ -29,14 +27,14 @@ public class Appointment {
     private Integer id;
 
     @ManyToOne
-    @JoinColumn(name = "doctor_id")
+    @JoinColumn(name = "doctor_id", nullable = false)
     private Doctor doctor;
 
     @ManyToOne
-    @JoinColumn(name = "patient_id")
+    @JoinColumn(name = "patient_id", nullable = false)
     private Patient patient;
 
-    @Column(name = "date_appointment")
+    @Column(name = "date_appointment", nullable = false)
     private LocalDateTime dateAppointment;
 
     @OneToMany(mappedBy = "appointment", fetch = FetchType.LAZY, cascade = {CascadeType.MERGE, CascadeType.REFRESH, CascadeType.REMOVE})

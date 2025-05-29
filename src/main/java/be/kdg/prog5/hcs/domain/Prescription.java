@@ -3,14 +3,14 @@ package be.kdg.prog5.hcs.domain;
 import be.kdg.prog5.hcs.domain.enums.PrescriptionType;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
 @Entity
 @Getter
 @Setter
 @Table(name = "prescription")
+@AllArgsConstructor
+@NoArgsConstructor
 @EqualsAndHashCode(of = {"id", "name", "quantity", "description", "prescriptionType"})
 public class Prescription {
     @Id
