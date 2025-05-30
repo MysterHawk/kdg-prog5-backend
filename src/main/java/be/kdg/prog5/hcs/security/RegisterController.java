@@ -2,6 +2,7 @@ package be.kdg.prog5.hcs.security;
 
 import be.kdg.prog5.hcs.controller.viewmodel.NewUserViewModel;
 import be.kdg.prog5.hcs.domain.enums.Gender;
+import be.kdg.prog5.hcs.domain.enums.UserRole;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -34,7 +35,8 @@ public class RegisterController {
                 userViewModel.getName(),
                 userViewModel.getSurname(),
                 Gender.fromValue(userViewModel.getGender()),
-                LocalDate.parse(userViewModel.getBirthDate()));
+                LocalDate.parse(userViewModel.getBirthDate()),
+                UserRole.PATIENT);
 
         request.login(
                 userViewModel.getUsername(),
