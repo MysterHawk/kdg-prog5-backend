@@ -120,19 +120,19 @@ class AppointmentRepositoryTest {
     @Test
     void shouldRetrieveAppointmentWithAssociatedEntities() {
         // Arrange
-        this.appointment = appointmentRepository.searchAllAppointments("John").getFirst();
+        final Appointment fetchedAppointment  = appointmentRepository.searchAllAppointments("John").getFirst();
 
         // Assert
-        assertEquals(this.doctor, appointment.getDoctor());
-        assertEquals(this.patient, appointment.getPatient());
-        // I had to use hashset because order metters in equals of list
-        assertEquals(new HashSet<>(this.prescriptions), new HashSet<>(appointment.getPrescriptions()));
+        assertEquals(this.doctor, fetchedAppointment.getDoctor());
+        assertEquals(this.patient, fetchedAppointment.getPatient());
+        // I had to use hashset because order matters in equals of list
+        assertEquals(new HashSet<>(this.prescriptions), new HashSet<>(fetchedAppointment.getPrescriptions()));
     }
 
     @Test
     void shouldNotAllowCreationAppointmentWithoutDoctorPatientDateAppointment() {
         // Arrange
-        Appointment invalidAppointment = new Appointment(
+        final Appointment invalidAppointment = new Appointment(
                 null,
                 null,
                 null,
@@ -142,7 +142,7 @@ class AppointmentRepositoryTest {
         );
 
         // Act
-        Executable action = () -> appointmentRepository.save(invalidAppointment);
+        final Executable action = () -> appointmentRepository.save(invalidAppointment);
 
         // Assert
         assertThrows(DataIntegrityViolationException.class, action);
@@ -151,14 +151,14 @@ class AppointmentRepositoryTest {
     @Test
     void shouldDeleteAppointment() {
         // Arrange
-        appointment = appointmentRepository.findById(appointment.getId()).orElseThrow();
+        final Appointment toBeDeleted = appointmentRepository.findById(this.appointment.getId()).orElseThrow();
 
         // Act
-        appointmentRepository.delete(appointment);
+        appointmentRepository.delete(toBeDeleted);
 
         // Assert
-        assertTrue(appointmentRepository.findById(appointment.getId()).isEmpty());
-        assertTrue(prescriptionRepository.findByAppointment(appointment).isEmpty());
+        assertTrue(appointmentRepository.findById(toBeDeleted.getId()).isEmpty());
+        assertTrue(prescriptionRepository.findByAppointment(toBeDeleted).isEmpty());
         assertEquals(1, doctorRepository.findAll().size());
         assertEquals(1, patientRepository.findAll().size());
     }
