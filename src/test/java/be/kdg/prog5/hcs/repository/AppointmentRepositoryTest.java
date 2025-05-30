@@ -118,9 +118,9 @@ class AppointmentRepositoryTest {
     }
 
     @Test
-    void shouldIBeAbleToAccessDoctorPatientPrescriptions() {
+    void shouldRetrieveAppointmentWithAssociatedEntities() {
         // Arrange
-        this.appointment = appointmentRepository.searchAllAppointments("Doe").getFirst();
+        this.appointment = appointmentRepository.searchAllAppointments("John").getFirst();
 
         // Assert
         assertEquals(this.doctor, appointment.getDoctor());
