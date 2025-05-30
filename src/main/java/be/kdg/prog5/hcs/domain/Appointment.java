@@ -12,7 +12,7 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@EqualsAndHashCode(of = {"id", "doctor", "patient", "dateAppointment", "prescriptions", "location"})
+@EqualsAndHashCode(of = {"id", "doctor", "patient", "dateAppointment", "location"})
 @Table(name = "appointments", indexes = {
         @Index(name = "idx_appointment_date", columnList = "date_appointment"),
         @Index(name = "idx_appointment_location", columnList = "location"),
