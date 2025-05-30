@@ -105,6 +105,9 @@ public class AppointmentService {
     public List<Appointment> searchAppointments(final String searchTerm) throws IllegalArgumentException, AccessDeniedException {
         LOGGER.info("searching all appointments");
 
+        if(searchTerm == null)
+            throw new IllegalArgumentException("Search term cannot be null");
+
         // fetch user details from the security context
         final CustomUser userDetails = SecurityUtils.getCurrentUser().orElseThrow(
                 () -> new AccessDeniedException("You are not logged in, you can't access this resource. Please login first.")
