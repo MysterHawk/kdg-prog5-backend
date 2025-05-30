@@ -16,4 +16,16 @@ public enum UserRole {
             case PATIENT -> List.of(new SimpleGrantedAuthority("ROLE_PATIENT"));
         };
     }
+
+    public boolean isAdmin() {
+        return this == ADMIN;
+    }
+
+    public boolean isDoctor() {
+        return this == DOCTOR;
+    }
+
+    public boolean isPatient() {
+        return this == PATIENT;
+    }
 }
