@@ -637,11 +637,26 @@ For appointments:
 
 When you sign up in the platform, you will be automatically assigned to the `PATIENT` role.
 
+## Week 6:
+
+### New Spring Profile
+
+- `test`: Postgres database from the docker compose file that is used for testing.
+
+
 ## Requirements:
 
 - Java 21
 - Docker
 - Docker compose
+
+## Testing instructions
+
+Run:
+
+```bash
+./gradlew test
+```
 
 ## Build instructions:
 
@@ -664,7 +679,15 @@ cd prog5-project
 ./gradlew build
 ```
 
-3. Run the project
+3. Run the docker compose file to start the database:
+
+**Windows\Linux/MacOS/*BSD:**
+
+```bash
+docker-compose up -d
+```
+
+4. Run the project
 
 **Windows:**
 
@@ -675,82 +698,6 @@ cd prog5-project
 **Linux/MacOS/*BSD:**
 ```bash
 ./gradlew bootRun
-```
-
-
-I have added a docker compose plugin so that the database can be started automatically once you run the application.
-
-### Folder structure
-```bash
-.
-├── build/ # compiled classes and build artifacts
-├── build.gradle # project build configuration (dependencies, plugins, tasks)
-├── db-data/ # Postgresql data folder from the docker-compose
-├── docker-compose.yml # docker compose file to initialize db
-├── gradle/ # gradle wrapper files
-├── gradlew # gradle wrapper script for Linux/Mac
-├── gradlew.bat # gradle wrapper script for Windows
-├── HELP.md # documentation/help about the project setup or usage
-├── img/ # contains the images used in the README.md
-├── README.md # You are here
-├── settings.gradle # gradle settings file (defines project name and modules)
-├── src
-│   ├── main
-│   │   ├── java
-│   │   │   └── be
-│   │   │       └── kdg
-│   │   │           └── prog5
-│   │   │               └── hcs
-│   │   │                   ├── controller # Controller to manage web pages
-│   │   │                   │   ├── AppointmentController.java # controls /appointments* pages
-│   │   │                   │   ├── DoctorController.java # controls /doctors* pages
-│   │   │                   │   ├── ErrorHandler.java # @controllerAdvice for managing exceptions
-│   │   │                   │   ├── HomeController.java # controls homepage
-│   │   │                   │   └── PatientController.java # control /patients* pages
-│   │   │                   ├── domain
-│   │   │                   │   ├── Appointment.java # Appointment entity
-│   │   │                   │   ├── Doctor.java # Doctor entity
-│   │   │                   │   ├── enums
-│   │   │                   │   │   ├── Gender.java # enum Gender
-│   │   │                   │   │   └── PrescriptionType.java # enum PrescriptionType
-│   │   │                   │   ├── exception
-│   │   │                   │   │   └── NotFoundException.java # Custom exception used in the project
-│   │   │                   │   ├── Patient.java # Patient entity
-│   │   │                   │   ├── Prescription.java # Prescription entity
-│   │   │                   ├── dto
-│   │   │                   │   └── PatientDto.java # Dto for patient (used in the form to Create a patient)
-
-│   │   │                   ├── HealthcareSystemApplication.java # Class to startup the application
-│   │   │                   ├── repository
-│   │   │                   │   ├── AppointmentRepository.java # Jpa repository for appointments
-│   │   │                   │   ├── DoctorRepository.java # Jpa repository for doctors
-│   │   │                   │   └── PatientRepository.java # Jpa repository for patients
-│   │   │                   ├── service
-│   │   │                   │   ├── AppointmentService.java # Service layer for appointments
-│   │   │                   │   ├── DoctorService.java # Service layer for doctors
-│   │   │                   │   └── PatientService.java # Service layer for patients
-│   │   │                   └── webapi # WIP API REST end point controllers
-│   │   └── resources
-│   │       ├── application.properties # Spring Boot application configuration
-│   │       ├── sql
-│   │       │   └── data.sql # sql to fill the database in development
-│   │       ├── static
-│   │       └── templates
-│   │           ├── all_doctors.html # general page for all doctors
-│   │           ├── all_patients.html # general page for all patients
-│   │           ├── appointment.html # details page for appointment
-│   │           ├── create_patient.html # page to Create a patient
-│   │           ├── doctor.html # details page for doctor
-│   │           ├── error.html # general error page for error
-│   │           ├── fragments
-│   │           │   ├── footer.html # fragment for the footer
-│   │           │   ├── head.html # fragment for the head
-│   │           │   ├── main.html # fragment for the main
-│   │           │   └── navbar.html # fragment for the navbar
-│   │           ├── index.html # homepage
-│   │           ├── not-found.html # 404 error page
-│   │           └── patient.html # details page for the patient
-│   └── test/ # To be completed with the test for the web application
 ```
 
 ### License:
