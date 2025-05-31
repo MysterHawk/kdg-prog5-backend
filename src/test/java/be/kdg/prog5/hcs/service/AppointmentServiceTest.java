@@ -4,6 +4,7 @@ import be.kdg.prog5.hcs.domain.*;
 import be.kdg.prog5.hcs.domain.enums.Gender;
 import be.kdg.prog5.hcs.domain.enums.PrescriptionType;
 import be.kdg.prog5.hcs.domain.enums.UserRole;
+import be.kdg.prog5.hcs.domain.exception.NotFoundException;
 import be.kdg.prog5.hcs.repository.*;
 import be.kdg.prog5.hcs.security.CustomUser;
 import be.kdg.prog5.hcs.security.UserService;
@@ -25,6 +26,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -1456,7 +1458,153 @@ class AppointmentServiceTest {
         assertThrows(AccessDeniedException.class, action);
     }
 
-//    @Test
-//    void getAppointmentById() {
-//    }
+    @Test
+    void shouldThrowAccessDeniedIfUserNotLoggedInWhenGettingAppointmentById(){
+        // Arrange
+        SecurityContextHolder.clearContext();
+
+        // Act
+        final Executable action = () -> appointmentService.getAppointmentById(1);
+
+        // Assert
+        assertThrows(AccessDeniedException.class, action);
+    }
+
+    @Test
+    void shouldReturnNullWhenAppointmentIdIsNull(){
+        // Arrange
+        // Simulate logged-in as admin
+        this.loggedInAsAdmin();
+
+        // Act
+        final Appointment appointment = appointmentService.getAppointmentById(null);
+
+        // Assert
+        assertNull(appointment);
+    }
+
+    @Test
+    void shouldThrowNotFoundExceptionWhenAppointmentIdIsZero(){
+        // Arrange
+        // Simulate logged-in as admin
+        this.loggedInAsAdmin();
+
+        // Act
+        final Executable action = () -> appointmentService.getAppointmentById(0);
+
+        // Assert
+        assertThrows(NotFoundException.class, action);
+    }
+
+    @Test
+    void shouldBeAbleToFetchAllAppointmentsAsAdmin() {
+        // Arrange
+        // Simulate logged-in as admin
+        this.loggedInAsAdmin();
+
+        // Act & Assert
+        assertAll(
+                this.appointments.stream()
+                        .map(app -> () -> {
+                            assertDoesNotThrow(() -> {
+                                Appointment appointment = appointmentService.getAppointmentById(app.getId());
+                                assertNotNull(appointment);
+                                assertEquals(app.getId(), appointment.getId());
+                            });
+                        })
+        );
+    }
+
+
+    @Test
+    void shouldAllowDoctorToFetchOwnAppointments() {
+        // Arrange
+        Doctor doctor = this.userDoctors.getFirst().getDoctor();
+        // Simulate logged-in as doctor
+        this.loggedInAsDoctor();
+
+        List<Appointment> doctorAppointments = this.appointments.stream()
+                .filter(app -> app.getDoctor().getId().equals(doctor.getId()))
+                .toList();
+
+        // Act & Assert
+        assertAll(
+                doctorAppointments.stream()
+                        .map(app -> () -> {
+                            assertDoesNotThrow(() -> {
+                                Appointment appointment = appointmentService.getAppointmentById(app.getId());
+                                assertNotNull(appointment);
+                                assertEquals(app.getId(), appointment.getId());
+                            });
+                        })
+        );
+    }
+
+    @Test
+    void shouldDenyDoctorAccessToOthersAppointments() {
+        // Arrange
+        Doctor doctor = this.userDoctors.getFirst().getDoctor();
+        // Simulate logged-in as doctor
+        this.loggedInAsDoctor();
+
+        List<Appointment> otherAppointments = this.appointments.stream()
+                .filter(app -> !app.getDoctor().getId().equals(doctor.getId()))
+                .toList();
+
+        // Act & Assert
+        assertAll(
+                otherAppointments.stream()
+                        .map(app -> () -> {
+                            assertThrows(AccessDeniedException.class, () -> {
+                                appointmentService.getAppointmentById(app.getId());
+                            });
+                        })
+        );
+    }
+
+    @Test
+    void shouldAllowPatientToFetchOwnAppointments() {
+        // Arrange
+        Patient patient = this.userPatients.getFirst().getPatient();
+        // Simulate logged-in as patient
+        this.loggedInAsPatient();
+
+        List<Appointment> patientAppointments = this.appointments.stream()
+                .filter(app -> app.getPatient().getId().equals(patient.getId()))
+                .toList();
+
+        // Act & Assert
+        assertAll(
+                patientAppointments.stream()
+                        .map(app -> () -> {
+                            assertDoesNotThrow(() -> {
+                                Appointment appointment = appointmentService.getAppointmentById(app.getId());
+                                assertNotNull(appointment);
+                                assertEquals(app.getId(), appointment.getId());
+                            });
+                        })
+        );
+    }
+
+    @Test
+    void shouldDenyPatientAccessToOthersAppointments() {
+        // Arrange
+        Patient patient = this.userPatients.getFirst().getPatient();
+        // Simulate logged-in as patient
+        this.loggedInAsPatient();
+
+        List<Appointment> otherAppointments = this.appointments.stream()
+                .filter(app -> !app.getPatient().getId().equals(patient.getId()))
+                .toList();
+
+        // Act & Assert
+        assertAll(
+                otherAppointments.stream()
+                        .map(app -> () -> {
+                            assertThrows(AccessDeniedException.class, () -> {
+                                appointmentService.getAppointmentById(app.getId());
+                            });
+                        })
+        );
+    }
 }
