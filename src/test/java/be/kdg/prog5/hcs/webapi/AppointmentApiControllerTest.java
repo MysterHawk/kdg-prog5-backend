@@ -40,6 +40,8 @@ import java.util.HashSet;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -430,4 +432,129 @@ class AppointmentApiControllerTest {
     }
 
 
+    @Test
+    void deleteAppointmentAsAdminShouldSucceed() throws Exception {
+        // Arrange
+        final Appointment appointmentToDelete = this.appointments.getFirst();
+        final Integer appointmentId = appointmentToDelete.getId();
+
+        // Simulate that the user is logged in as admin
+        loggedInAsAdmin();
+
+        // Verify appointment exists before deletion
+        assertTrue(appointmentRepository.existsById(appointmentId));
+
+        // Act & Assert
+        mockMvc.perform(delete("/api/appointments/{id}", appointmentId).with(csrf()))
+                .andExpect(status().isNoContent());
+
+        // Verify appointment is deleted
+        assertFalse(appointmentRepository.existsById(appointmentId));
+    }
+
+    @Test
+    void deleteAppointmentAsDoctorForOwnAppointmentShouldSucceed() throws Exception {
+        // Arrange
+        final Doctor doctor = this.userDoctors.getFirst().getDoctor();
+
+        // Simulate that the user is logged in as doctor
+        loggedInAsDoctor();
+
+        // Find an appointment that belongs to this doctor
+        final Appointment appointmentToDelete = this.appointments.stream()
+                .filter(appointment -> appointment.getDoctor().getId().equals(doctor.getId()))
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("No appointment found for doctor"));
+
+        final Integer appointmentId = appointmentToDelete.getId();
+
+        // Verify appointment exists before deletion
+        assertTrue(appointmentRepository.existsById(appointmentId));
+
+        // Act & Assert
+        mockMvc.perform(delete("/api/appointments/{id}", appointmentId).with(csrf()))
+                .andExpect(status().isNoContent());
+
+        // Verify appointment is deleted
+        assertFalse(appointmentRepository.existsById(appointmentId));
+    }
+
+    @Test
+    void deleteAppointmentAsDoctorForOtherDoctorAppointmentShouldReturnForbidden() throws Exception {
+        // Arrange
+        final Doctor currentDoctor = this.userDoctors.getFirst().getDoctor();
+
+        // Simulate that the user is logged in as doctor
+        loggedInAsDoctor();
+
+        // Find an appointment that belongs to a different doctor
+        final Appointment appointmentOfOtherDoctor = this.appointments.stream()
+                .filter(appointment -> !appointment.getDoctor().getId().equals(currentDoctor.getId()))
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("No appointment found for other doctor"));
+
+        final Integer appointmentId = appointmentOfOtherDoctor.getId();
+
+        // Verify appointment exists before attempted deletion
+        assertTrue(appointmentRepository.existsById(appointmentId));
+
+        // Act & Assert
+        mockMvc.perform(delete("/api/appointments/{id}", appointmentId).with(csrf()))
+                .andExpect(status().isForbidden());
+
+        // Verify appointment still exists (was not deleted)
+        assertTrue(appointmentRepository.existsById(appointmentId));
+    }
+
+    @Test
+    void deleteAppointmentAsPatientShouldReturnForbidden() throws Exception {
+        // Arrange
+        final Appointment appointmentToDelete = this.appointments.getFirst();
+        final Integer appointmentId = appointmentToDelete.getId();
+
+        // Simulate that the user is logged in as patient
+        loggedInAsPatient();
+
+        // Verify appointment exists before attempted deletion
+        assertTrue(appointmentRepository.existsById(appointmentId));
+
+        // Act & Assert
+        mockMvc.perform(delete("/api/appointments/{id}", appointmentId).with(csrf()))
+                .andExpect(status().isForbidden());
+
+        // Verify appointment still exists (was not deleted)
+        assertTrue(appointmentRepository.existsById(appointmentId));
+    }
+
+    @Test
+    void deleteNonExistentAppointmentAsAdminShouldReturnNotFound() throws Exception {
+        // Arrange
+        final Integer nonExistentId = 99999;
+
+        // Simulate that the user is logged in as admin
+        loggedInAsAdmin();
+
+        // Verify appointment does not exist
+        assertFalse(appointmentRepository.existsById(nonExistentId));
+
+        // Act & Assert
+        mockMvc.perform(delete("/api/appointments/{id}", nonExistentId).with(csrf()))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void deleteNonExistentAppointmentAsDoctorShouldReturnNotFound() throws Exception {
+        // Arrange
+        final Integer nonExistentId = 99999;
+
+        // Simulate that the user is logged in as doctor
+        loggedInAsDoctor();
+
+        // Verify appointment does not exist
+        assertFalse(appointmentRepository.existsById(nonExistentId));
+
+        // Act & Assert
+        mockMvc.perform(delete("/api/appointments/{id}", nonExistentId).with(csrf()))
+                .andExpect(status().isNotFound());
+    }
 }
