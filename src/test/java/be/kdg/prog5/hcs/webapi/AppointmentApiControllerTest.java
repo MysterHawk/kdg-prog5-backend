@@ -431,6 +431,50 @@ class AppointmentApiControllerTest {
         compareAppointments(expectedAppointments, 1, doctor.getName());
     }
 
+    @Test
+    @Transactional
+    void searchAppointmentsForAdminShouldReturnNoAppointments() throws Exception {
+        // Arrange
+        final String nonExistentSearchTerm = "nonexistent_doctor";
+
+        // Simulate that the user is logged in as admin
+        loggedInAsAdmin();
+
+        // Act & Assert
+        this.mockMvc.perform(
+                get("/api/appointments?searchTerm={searchTerm}", nonExistentSearchTerm)
+        ).andExpect(status().isNoContent());
+    }
+
+    @Test
+    @Transactional
+    void searchAppointmentsForDoctorShouldReturnNoAppointments() throws Exception {
+        // Arrange
+        final String nonExistentPatientEmail = "nonexistent.patient@example.com";
+
+        // Simulate that the user is logged in as doctor
+        loggedInAsDoctor();
+
+        // Act & Assert
+        this.mockMvc.perform(
+                get("/api/appointments?searchTerm={searchTerm}", nonExistentPatientEmail)
+        ).andExpect(status().isNoContent());
+    }
+
+    @Test
+    @Transactional
+    void searchAppointmentsForPatientShouldReturnNoAppointments() throws Exception {
+        // Arrange
+        final String nonExistentDoctorName = "Dr. Nonexistent";
+
+        // Simulate that the user is logged in as patient
+        loggedInAsPatient();
+
+        // Act & Assert
+        this.mockMvc.perform(
+                get("/api/appointments?searchTerm={searchTerm}", nonExistentDoctorName)
+        ).andExpect(status().isNoContent());
+    }
 
     @Test
     void deleteAppointmentAsAdminShouldSucceed() throws Exception {
