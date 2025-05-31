@@ -29,6 +29,44 @@ public class TestHelper {
     public static final String DOCTOR_USER = "greg_house";
     public static final String PATIENT_USER = "john_doe";
 
+    private static final String[] PRESCRIPTION_NAMES = {
+            "Amoxicillin", "Ibuprofen", "Lisinopril", "Metformin", "Atorvastatin",
+            "Omeprazole", "Levothyroxine", "Azithromycin", "Hydrochlorothiazide", "Gabapentin",
+            "Sertraline", "Prednisone", "Losartan", "Albuterol", "Tramadol",
+            "Aspirin", "Ciprofloxacin", "Clonazepam", "Fluoxetine", "Warfarin",
+            "Metoprolol", "Acetaminophen", "Cephalexin", "Doxycycline", "Pantoprazole"
+    };
+
+    private static final String[] PRESCRIPTION_DESCRIPTIONS = {
+            "Take twice daily with food",
+            "Take as needed for pain relief",
+            "Take once daily in the morning",
+            "Take with meals to reduce nausea",
+            "Take at bedtime",
+            "Take on empty stomach 30 minutes before meals",
+            "Take every 8 hours until finished",
+            "Apply topically to affected area",
+            "Take with plenty of water",
+            "Dissolve under tongue as needed",
+            "Take with full glass of water",
+            "Use as directed by physician",
+            "Take consistently at same time each day",
+            "May cause drowsiness, avoid driving",
+            "Complete full course even if feeling better",
+            "Take with or without food",
+            "Store in refrigerator",
+            "Shake well before use",
+            "Do not crush or chew tablets",
+            "Monitor blood pressure regularly while taking",
+            "Avoid alcohol while taking this medication",
+            "Take 1 hour before or 2 hours after meals",
+            "Use inhaler as needed for breathing difficulty",
+            "Take with calcium supplement if prescribed",
+            "Limit sun exposure while taking this medication"
+    };
+
+    private Random random = new Random();
+
     @Autowired
     private PrescriptionRepository prescriptionRepository;
     @Autowired
@@ -149,12 +187,15 @@ public class TestHelper {
         return LocalTime.now().format(formatter);
     }
 
-    private Prescription createPrescription(Appointment appointment, String name, String description, PrescriptionType type) {
+    private Prescription createPrescription(Appointment appointment, PrescriptionType type) {
+        String randomName = PRESCRIPTION_NAMES[random.nextInt(PRESCRIPTION_NAMES.length)];
+        String randomDescription = PRESCRIPTION_DESCRIPTIONS[random.nextInt(PRESCRIPTION_DESCRIPTIONS.length)];
+
         return prescriptionRepository.save(new Prescription(
                 null,
-                name,
-                (new Random()).nextInt(1, 10),
-                description,
+                randomName,
+                random.nextInt(1, 10),
+                randomDescription,
                 type,
                 appointment)
         );
@@ -165,13 +206,16 @@ public class TestHelper {
 
         for (Appointment appointment : appointments) {
             List<Prescription> prescriptionList = new ArrayList<>();
-            prescriptionList.add(createPrescription(appointment, "Prescription 1", "Description 1", PrescriptionType.getRandom()));
-            prescriptionList.add(createPrescription(appointment, "Prescription 2", "Description 2", PrescriptionType.getRandom()));
-            prescriptionList.add(createPrescription(appointment, "Prescription 3", "Description 3", PrescriptionType.getRandom()));
+
+            // Generate 1-5 prescriptions per appointment randomly
+            int numPrescriptions = random.nextInt(1, 6);
+
+            for (int i = 0; i < numPrescriptions; i++) {
+                prescriptionList.add(createPrescription(appointment, PrescriptionType.getRandom()));
+            }
+
             prescriptions.add(prescriptionList);
         }
-
-
 
         return prescriptions;
     }
