@@ -60,7 +60,7 @@ public class AppointmentService {
 
     @Transactional
     @Named("appointmentIdToAppointment")
-    public Appointment getAppointmentById(final Integer appointmentId) throws NotFoundException, AccessDeniedException, IllegalArgumentException {
+    public Appointment getAppointmentById(final Integer appointmentId) throws NotFoundException, AccessDeniedException, IllegalArgumentException, IllegalStateException {
         LOGGER.info("Getting appointment with id: {}", appointmentId);
 
         if (appointmentId == null) {
@@ -75,11 +75,16 @@ public class AppointmentService {
 
         final Appointment appointment;
 
+        // check if the appointment exists
+        // 403 checks happens later on, if the appointment exists
+        if(!appointmentRepository.existsById(appointmentId))
+            throw NotFoundException.forAppointment(appointmentId);
+
         if(userDetails.isAdmin()){
             LOGGER.info("User is an admin, he can see all appointments");
             appointment = appointmentRepository
                     .findById(appointmentId)
-                    .orElseThrow(() -> NotFoundException.forAppointment(appointmentId));
+                    .orElseThrow(() -> new IllegalStateException("Unexpected state: this should never happen"));
         } else if (userDetails.isDoctor()){
             appointment = appointmentRepository
                     .findByIdAndDoctorId(appointmentId, userDetails.getDoctor_id())
