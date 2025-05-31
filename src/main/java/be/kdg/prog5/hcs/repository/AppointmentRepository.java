@@ -159,4 +159,10 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Intege
     List<Appointment> findByTimeAndPatient(String time, Patient patient);
 
     List<Appointment> findByLocationAndPatient(String location, Patient patient);
+
+    // -- for api rest controller testing
+
+    List<Appointment> findAllAppointmentsByDoctor(Doctor doctor);
+
+    List<Appointment> findAllAppointmentsByPatient(Patient patient);
 }

@@ -34,6 +34,9 @@ public interface AppointmentMapper {
     @Mapping(target = "id", ignore = true)
     Appointment patchDtoToAppointment(PatchAppointmentDto patchAppointmentDto);
 
+    @Mapping(target = "dateAppointment", source = "dateAppointment", dateFormat = "yyyy-MM-dd HH:mm:ss")
+    Appointment dtoToAppointment(AppointmentDto appointmentDto);
+
     @AfterMapping
     default void linkPrescriptions(@MappingTarget Appointment appointment) {
         if (appointment.getPrescriptions() != null) {
