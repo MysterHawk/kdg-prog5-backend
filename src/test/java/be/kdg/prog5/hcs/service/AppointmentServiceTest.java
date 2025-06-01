@@ -22,6 +22,7 @@ import java.util.HashSet;
 import java.util.List;
 
 import static be.kdg.prog5.hcs.TestHelper.*;
+import static be.kdg.prog5.hcs.constants.AppointmentTestConstants.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
@@ -72,7 +73,7 @@ class AppointmentServiceTest {
         final List<Appointment> appointments = appointmentService.searchAppointments("");
 
         // Assert
-        assertEquals(6, appointments.size());
+        assertEquals(TOTAL_APPOINTMENTS, appointments.size());
         assertEquals(new HashSet<>(toBeFound), new HashSet<>(appointments));
     }
 
@@ -88,7 +89,7 @@ class AppointmentServiceTest {
         final List<Appointment> actual = appointmentService.searchAppointments(patient.getName());
 
         // Assert
-        assertEquals(3, actual.size());
+        assertEquals(TOTAL_PATIENTS, actual.size());
         assertEquals(new HashSet<>(expected), new HashSet<>(actual));
     }
 
@@ -104,7 +105,7 @@ class AppointmentServiceTest {
         final List<Appointment> actual = appointmentService.searchAppointments(patient.getSurname());
 
         // Assert
-        assertEquals(2, actual.size());
+        assertEquals(APPOINTMENTS_SECOND_PATIENT, actual.size());
         assertEquals(new HashSet<>(expected), new HashSet<>(actual));
     }
 
@@ -120,7 +121,7 @@ class AppointmentServiceTest {
         final List<Appointment> actual = appointmentService.searchAppointments(patient.getEmail());
 
         // Assert
-        assertEquals(1, actual.size());
+        assertEquals(APPOINTMENTS_THIRD_PATIENT, actual.size());
         assertEquals(new HashSet<>(expected), new HashSet<>(actual));
     }
 
@@ -136,7 +137,7 @@ class AppointmentServiceTest {
         final List<Appointment> actual = appointmentService.searchAppointments(doctor.getName());
 
         // Assert
-        assertEquals(2, actual.size());
+        assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size());
         assertEquals(new HashSet<>(expected), new HashSet<>(actual));
     }
 
@@ -152,7 +153,7 @@ class AppointmentServiceTest {
         final List<Appointment> actual = appointmentService.searchAppointments(doctor.getSurname());
 
         // Assert
-        assertEquals(2, actual.size());
+        assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size());
         assertEquals(new HashSet<>(expected), new HashSet<>(actual));
     }
 
@@ -168,7 +169,7 @@ class AppointmentServiceTest {
         final List<Appointment> actual = appointmentService.searchAppointments(doctor.getEmail());
 
         // Assert
-        assertEquals(2, actual.size());
+        assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size());
         assertEquals(new HashSet<>(expected), new HashSet<>(actual));
     }
 
@@ -186,7 +187,7 @@ class AppointmentServiceTest {
                 .searchAppointments(patient.getName() + " " + patient.getSurname());
 
         // Assert
-        assertEquals(3, actual.size());
+        assertEquals(APPOINTMENTS_FIRST_PATIENT, actual.size());
         assertEquals(new HashSet<>(expected), new HashSet<>(actual));
     }
 
@@ -204,7 +205,7 @@ class AppointmentServiceTest {
                 .searchAppointments(doctor.getName() + " " + doctor.getSurname());
 
         // Assert
-        assertEquals(2, actual.size());
+        assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size());
         assertEquals(new HashSet<>(expected), new HashSet<>(actual));
     }
 
@@ -220,7 +221,7 @@ class AppointmentServiceTest {
         final List<Appointment> actual = appointmentService.searchAppointments(date);
 
         // Assert
-        assertEquals(6, actual.size());
+        assertEquals(TOTAL_APPOINTMENTS, actual.size());
         assertEquals(new HashSet<>(expected), new HashSet<>(actual));
     }
 
@@ -236,7 +237,7 @@ class AppointmentServiceTest {
         final List<Appointment> actual = appointmentService.searchAppointments(year);
 
         // Assert
-        assertEquals(6, actual.size());
+        assertEquals(TOTAL_APPOINTMENTS, actual.size());
         assertEquals(new HashSet<>(expected), new HashSet<>(actual));
     }
 
@@ -252,7 +253,7 @@ class AppointmentServiceTest {
         final List<Appointment> actual = appointmentService.searchAppointments(time);
 
         // Assert
-        assertEquals(6, actual.size());
+        assertEquals(TOTAL_APPOINTMENTS, actual.size());
         assertEquals(new HashSet<>(expected), new HashSet<>(actual));
     }
 
@@ -268,7 +269,7 @@ class AppointmentServiceTest {
         final List<Appointment> actual = appointmentService.searchAppointments(location);
 
         // Assert
-        assertEquals(1, actual.size());
+        assertEquals(APPOINTMENT_PER_LOCATION, actual.size());
         assertEquals(new HashSet<>(expected), new HashSet<>(actual));
     }
 
@@ -296,8 +297,8 @@ class AppointmentServiceTest {
         final List<Appointment> appointments = appointmentService.searchAppointments("");
 
         // Assert
+        assertEquals(APPOINTMENTS_PER_DOCTOR, appointments.size());
         assertEquals(new HashSet<>(toBeFound), new HashSet<>(appointments));
-        assertEquals(2, appointments.size());
     }
 
     @Test
@@ -314,7 +315,7 @@ class AppointmentServiceTest {
         final List<Appointment> actual = appointmentService.searchAppointments(patient.getName());
 
         // Assert
-        assertEquals(1, actual.size());
+        assertEquals(SINGLE_APPOINTMENT, actual.size());
         assertEquals(new HashSet<>(expected), new HashSet<>(actual));
     }
 
@@ -350,7 +351,7 @@ class AppointmentServiceTest {
         final List<Appointment> actual = appointmentService.searchAppointments(patient.getSurname());
 
         // Assert
-        assertEquals(1, actual.size());
+        assertEquals(SINGLE_APPOINTMENT, actual.size());
         assertEquals(new HashSet<>(expected), new HashSet<>(actual));
     }
 
@@ -385,7 +386,7 @@ class AppointmentServiceTest {
         final List<Appointment> actual = appointmentService.searchAppointments(patient.getEmail());
 
         // Assert
-        assertEquals(1, actual.size());
+        assertEquals(SINGLE_APPOINTMENT, actual.size());
         assertEquals(new HashSet<>(expected), new HashSet<>(actual));
     }
 
@@ -417,7 +418,7 @@ class AppointmentServiceTest {
         final List<Appointment> actual = appointmentService.searchAppointments(doctor.getName());
 
         // Assert
-        assertEquals(2, actual.size());
+        assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size());
         assertEquals(new HashSet<>(expected), new HashSet<>(actual));
     }
 
@@ -449,7 +450,7 @@ class AppointmentServiceTest {
         final List<Appointment> actual = appointmentService.searchAppointments(doctor.getSurname());
 
         // Assert
-        assertEquals(2, actual.size());
+        assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size());
         assertEquals(new HashSet<>(expected), new HashSet<>(actual));
     }
 
@@ -481,7 +482,7 @@ class AppointmentServiceTest {
         final List<Appointment> actual = appointmentService.searchAppointments(doctor.getEmail());
 
         // Assert
-        assertEquals(2, actual.size());
+        assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size());
         assertEquals(new HashSet<>(expected), new HashSet<>(actual));
     }
 
@@ -517,7 +518,7 @@ class AppointmentServiceTest {
                 .searchAppointments(patient.getName() + " " + patient.getSurname());
 
         // Assert
-        assertEquals(1, actual.size());
+        assertEquals(SINGLE_APPOINTMENT, actual.size());
         assertEquals(new HashSet<>(expected), new HashSet<>(actual));
     }
 
@@ -553,7 +554,7 @@ class AppointmentServiceTest {
         final List<Appointment> actual = appointmentService.searchAppointments(doctor.getName() + " " + doctor.getSurname());
 
         // Assert
-        assertEquals(2, actual.size());
+        assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size());
         assertEquals(new HashSet<>(expected), new HashSet<>(actual));
     }
 
@@ -589,7 +590,7 @@ class AppointmentServiceTest {
         final List<Appointment> actual = appointmentService.searchAppointments(date);
 
         // Assert
-        assertEquals(2, actual.size());
+        assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size());
         assertEquals(new HashSet<>(expected), new HashSet<>(actual));
     }
 
@@ -606,7 +607,7 @@ class AppointmentServiceTest {
         final List<Appointment> actual = appointmentService.searchAppointments(year);
 
         // Assert
-        assertEquals(2, actual.size());
+        assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size());
         assertEquals(new HashSet<>(expected), new HashSet<>(actual));
     }
 
@@ -623,7 +624,7 @@ class AppointmentServiceTest {
         final List<Appointment> actual = appointmentService.searchAppointments(time);
 
         // Assert
-        assertEquals(2, actual.size());
+        assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size());
         assertEquals(new HashSet<>(expected), new HashSet<>(actual));
     }
 
@@ -640,7 +641,7 @@ class AppointmentServiceTest {
         final List<Appointment> actual = appointmentService.searchAppointments(location);
 
         // Assert
-        assertEquals(1, actual.size());
+        assertEquals(APPOINTMENT_PER_LOCATION, actual.size());
         assertEquals(new HashSet<>(expected), new HashSet<>(actual));
     }
 
@@ -686,8 +687,8 @@ class AppointmentServiceTest {
         final List<Appointment> appointments = appointmentService.searchAppointments("");
 
         // Assert
+        assertEquals(APPOINTMENTS_FIRST_PATIENT, appointments.size());
         assertEquals(new HashSet<>(toBeFound), new HashSet<>(appointments));
-        assertEquals(3, appointments.size());
     }
 
     @Test
@@ -702,7 +703,7 @@ class AppointmentServiceTest {
         final List<Appointment> actual = appointmentService.searchAppointments(patient.getName());
 
         // Assert
-        assertEquals(3, actual.size());
+        assertEquals(APPOINTMENTS_FIRST_PATIENT, actual.size());
         assertEquals(new HashSet<>(expected), new HashSet<>(actual));
     }
 
@@ -737,7 +738,7 @@ class AppointmentServiceTest {
         final List<Appointment> actual = appointmentService.searchAppointments(patient.getSurname());
 
         // Assert
-        assertEquals(3, actual.size());
+        assertEquals(APPOINTMENTS_FIRST_PATIENT, actual.size());
         assertEquals(new HashSet<>(expected), new HashSet<>(actual));
     }
 
@@ -772,7 +773,7 @@ class AppointmentServiceTest {
         final List<Appointment> actual = appointmentService.searchAppointments(patient.getEmail());
 
         // Assert
-        assertEquals(3, actual.size());
+        assertEquals(APPOINTMENTS_FIRST_PATIENT, actual.size());
         assertEquals(new HashSet<>(expected), new HashSet<>(actual));
     }
 
@@ -807,7 +808,7 @@ class AppointmentServiceTest {
         final List<Appointment> actual = appointmentService.searchAppointments(doctor.getName());
 
         // Assert
-        assertEquals(1, actual.size());
+        assertEquals(SINGLE_APPOINTMENT, actual.size());
         assertEquals(new HashSet<>(expected), new HashSet<>(actual));
     }
 
@@ -842,7 +843,7 @@ class AppointmentServiceTest {
         final List<Appointment> actual = appointmentService.searchAppointments(doctor.getSurname());
 
         // Assert
-        assertEquals(1, actual.size());
+        assertEquals(SINGLE_APPOINTMENT, actual.size());
         assertEquals(new HashSet<>(expected), new HashSet<>(actual));
     }
 
@@ -877,7 +878,7 @@ class AppointmentServiceTest {
         final List<Appointment> actual = appointmentService.searchAppointments(doctor.getEmail());
 
         // Assert
-        assertEquals(1, actual.size());
+        assertEquals(SINGLE_APPOINTMENT, actual.size());
         assertEquals(new HashSet<>(expected), new HashSet<>(actual));
     }
 
@@ -912,7 +913,7 @@ class AppointmentServiceTest {
                 .searchAppointments(patient.getName() + " " + patient.getSurname());
 
         // Assert
-        assertEquals(3, actual.size());
+        assertEquals(APPOINTMENTS_FIRST_PATIENT, actual.size());
         assertEquals(new HashSet<>(expected), new HashSet<>(actual));
     }
 
@@ -950,7 +951,7 @@ class AppointmentServiceTest {
                 .searchAppointments(doctor.getName() + " " + doctor.getSurname());
 
         // Assert
-        assertEquals(1, actual.size());
+        assertEquals(SINGLE_APPOINTMENT, actual.size());
         assertEquals(new HashSet<>(expected), new HashSet<>(actual));
     }
 
@@ -986,7 +987,7 @@ class AppointmentServiceTest {
         final List<Appointment> actual = appointmentService.searchAppointments(date);
 
         // Assert
-        assertEquals(3, actual.size());
+        assertEquals(APPOINTMENTS_FIRST_PATIENT, actual.size());
         assertEquals(new HashSet<>(expected), new HashSet<>(actual));
     }
 
@@ -1003,7 +1004,7 @@ class AppointmentServiceTest {
         final List<Appointment> actual = appointmentService.searchAppointments(year);
 
         // Assert
-        assertEquals(3, actual.size());
+        assertEquals(APPOINTMENTS_FIRST_PATIENT, actual.size());
         assertEquals(new HashSet<>(expected), new HashSet<>(actual));
     }
 
@@ -1020,7 +1021,7 @@ class AppointmentServiceTest {
         final List<Appointment> actual = appointmentService.searchAppointments(time);
 
         // Assert
-        assertEquals(3, actual.size());
+        assertEquals(APPOINTMENTS_FIRST_PATIENT, actual.size());
         assertEquals(new HashSet<>(expected), new HashSet<>(actual));
     }
 
@@ -1037,7 +1038,7 @@ class AppointmentServiceTest {
         final List<Appointment> actual = appointmentService.searchAppointments(location);
 
         // Assert
-        assertEquals(1, actual.size());
+        assertEquals(SINGLE_APPOINTMENT, actual.size());
         assertEquals(new HashSet<>(expected), new HashSet<>(actual));
     }
 

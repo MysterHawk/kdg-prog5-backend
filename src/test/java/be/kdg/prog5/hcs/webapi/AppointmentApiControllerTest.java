@@ -26,6 +26,7 @@ import java.util.HashSet;
 import java.util.List;
 
 import static be.kdg.prog5.hcs.TestHelper.*;
+import static be.kdg.prog5.hcs.constants.AppointmentTestConstants.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -95,7 +96,7 @@ class AppointmentApiControllerTest {
         final List<Appointment> expectedAppointments = this.appointmentRepository.findAll();
 
         // Act & Assert
-        compareAppointments(expectedAppointments, 6, "");
+        compareAppointments(expectedAppointments, TOTAL_APPOINTMENTS, "");
     }
 
     @Test
@@ -107,7 +108,7 @@ class AppointmentApiControllerTest {
         final List<Appointment> expectedAppointments = this.appointmentRepository.findAllAppointmentsByDoctor(doctor);
 
         // Act & Assert
-        compareAppointments(expectedAppointments, 2, "");
+        compareAppointments(expectedAppointments, APPOINTMENTS_PER_DOCTOR, "");
     }
 
     @Test
@@ -119,7 +120,7 @@ class AppointmentApiControllerTest {
         final List<Appointment> expectedAppointments = this.appointmentRepository.findAllAppointmentsByPatient(patient);
 
         // Act & Assert
-        compareAppointments(expectedAppointments, 3, "");
+        compareAppointments(expectedAppointments, APPOINTMENTS_FIRST_PATIENT, "");
     }
 
     @Test
@@ -131,7 +132,7 @@ class AppointmentApiControllerTest {
         final List<Appointment> expectedAppointments = this.appointmentRepository.findAllByDoctorName(doctor.getName());
 
         // Act & Assert
-        compareAppointments(expectedAppointments, 2, doctor.getName());
+        compareAppointments(expectedAppointments, APPOINTMENTS_SECOND_PATIENT, doctor.getName());
     }
 
     @Test
@@ -147,7 +148,7 @@ class AppointmentApiControllerTest {
                 .findAllByPatientEmailAndDoctor(patient.getEmail(), doctor);
 
         // Act & Assert
-        compareAppointments(expectedAppointments, 1, patient.getEmail());
+        compareAppointments(expectedAppointments, SINGLE_APPOINTMENT, patient.getEmail());
     }
 
     @Test
@@ -163,7 +164,7 @@ class AppointmentApiControllerTest {
                 .findAllByDoctorNameAndPatient(doctor.getName(), patient);
 
         // Act & Assert
-        compareAppointments(expectedAppointments, 1, doctor.getName());
+        compareAppointments(expectedAppointments, SINGLE_APPOINTMENT, doctor.getName());
     }
 
     @Test

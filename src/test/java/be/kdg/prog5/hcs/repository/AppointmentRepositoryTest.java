@@ -4,7 +4,6 @@ import be.kdg.prog5.hcs.TestHelper;
 import be.kdg.prog5.hcs.domain.*;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,6 +15,8 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 
+import static be.kdg.prog5.hcs.constants.AppointmentTestConstants.TOTAL_DOCTORS;
+import static be.kdg.prog5.hcs.constants.AppointmentTestConstants.TOTAL_PATIENTS;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
@@ -99,7 +100,7 @@ class AppointmentRepositoryTest {
         assertTrue(appointmentRepository.findById(toBeDeleted.getId()).isEmpty());
         assertTrue(prescriptionRepository.findByAppointment(toBeDeleted).isEmpty());
         // Ensure that the associated entities are not deleted
-        assertEquals(4, doctorRepository.findAll().size());
-        assertEquals(3, patientRepository.findAll().size());
+        assertEquals(TOTAL_DOCTORS, doctorRepository.findAll().size());
+        assertEquals(TOTAL_PATIENTS, patientRepository.findAll().size());
     }
 }
