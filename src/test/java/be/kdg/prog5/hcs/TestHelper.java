@@ -65,7 +65,8 @@ public class TestHelper {
             "Limit sun exposure while taking this medication"
     };
 
-    private Random random = new Random();
+    // used in the generation of prescriptions
+    private final Random random = new Random();
 
     @Autowired
     private PrescriptionRepository prescriptionRepository;
@@ -187,9 +188,10 @@ public class TestHelper {
         return LocalTime.now().format(formatter);
     }
 
-    private Prescription createPrescription(Appointment appointment, PrescriptionType type) {
+    private Prescription createPrescription(Appointment appointment) {
         String randomName = PRESCRIPTION_NAMES[random.nextInt(PRESCRIPTION_NAMES.length)];
         String randomDescription = PRESCRIPTION_DESCRIPTIONS[random.nextInt(PRESCRIPTION_DESCRIPTIONS.length)];
+        PrescriptionType type = PrescriptionType.values()[random.nextInt(PrescriptionType.values().length)];
 
         return prescriptionRepository.save(new Prescription(
                 null,
@@ -211,7 +213,7 @@ public class TestHelper {
             int numPrescriptions = random.nextInt(1, 6);
 
             for (int i = 0; i < numPrescriptions; i++) {
-                prescriptionList.add(createPrescription(appointment, PrescriptionType.getRandom()));
+                prescriptionList.add(createPrescription(appointment));
             }
 
             prescriptions.add(prescriptionList);
