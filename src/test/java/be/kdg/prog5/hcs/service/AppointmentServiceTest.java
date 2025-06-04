@@ -4,6 +4,8 @@ import be.kdg.prog5.hcs.TestHelper;
 import be.kdg.prog5.hcs.domain.*;
 import be.kdg.prog5.hcs.domain.exception.NotFoundException;
 import be.kdg.prog5.hcs.repository.*;
+import be.kdg.prog5.hcs.security.CustomUser;
+import jakarta.validation.ConstraintViolationException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -52,15 +54,39 @@ class AppointmentServiceTest {
         testHelper.cleanUp();
     }
 
+    // helper functions
+    private List<Appointment> searchAppointments(String searchTerm) {
+        // arrange
+        CustomUser userDetails = testHelper.getLoggedInUser();
+        // Act
+        return appointmentService.searchAppointments(
+                searchTerm,
+                userDetails.getRole(),
+                userDetails.getDoctor_id(),
+                userDetails.getPatient_id()
+        );
+    }
+
+    private Appointment getAppointmentById(final Integer appointmentId){
+        final CustomUser userDetails = testHelper.getLoggedInUser();
+
+        return appointmentService.getAppointmentById(
+                appointmentId,
+                userDetails.getRole(),
+                userDetails.getDoctor_id(),
+                userDetails.getPatient_id()
+        );
+    }
+
     // - Admin tests on search Appointments
 
     @Test
     @WithUserDetails(value = ADMIN_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldNotSearchAppointmentsWithNullParameters() {
-        // Act
-        final Executable action = () -> appointmentService.searchAppointments(null);
+        // arrange & act
+        final Executable action = () -> searchAppointments(null);
         // Assert
-        assertThrows(IllegalArgumentException.class, action);
+        assertThrows(ConstraintViolationException.class, action);
     }
 
     @Test
@@ -68,10 +94,8 @@ class AppointmentServiceTest {
     void shouldFindAllAppointmentsAsAdmin() {
         // Arrange
         final List<Appointment> toBeFound = this.appointmentRepository.findAll();
-
         // Act
-        final List<Appointment> appointments = appointmentService.searchAppointments("");
-
+        final List<Appointment> appointments = searchAppointments("");
         // Assert
         assertEquals(TOTAL_APPOINTMENTS, appointments.size());
         assertEquals(new HashSet<>(toBeFound), new HashSet<>(appointments));
@@ -86,7 +110,7 @@ class AppointmentServiceTest {
         final List<Appointment> expected = appointmentRepository.findAllByPatientName(patient.getName());
 
         // Act
-        final List<Appointment> actual = appointmentService.searchAppointments(patient.getName());
+        final List<Appointment> actual = searchAppointments(patient.getName());
 
         // Assert
         assertEquals(TOTAL_PATIENTS, actual.size());
@@ -102,7 +126,7 @@ class AppointmentServiceTest {
         final List<Appointment> expected = appointmentRepository.findAllByPatientSurname(patient.getSurname());
 
         // Act
-        final List<Appointment> actual = appointmentService.searchAppointments(patient.getSurname());
+        final List<Appointment> actual = searchAppointments(patient.getSurname());
 
         // Assert
         assertEquals(APPOINTMENTS_SECOND_PATIENT, actual.size());
@@ -118,7 +142,7 @@ class AppointmentServiceTest {
         final List<Appointment> expected = appointmentRepository.findAllByPatientEmail(patient.getEmail());
 
         // Act
-        final List<Appointment> actual = appointmentService.searchAppointments(patient.getEmail());
+        final List<Appointment> actual = searchAppointments(patient.getEmail());
 
         // Assert
         assertEquals(APPOINTMENTS_THIRD_PATIENT, actual.size());
@@ -134,7 +158,7 @@ class AppointmentServiceTest {
         final List<Appointment> expected = appointmentRepository.findAllByDoctorName(doctor.getName());
 
         // Act
-        final List<Appointment> actual = appointmentService.searchAppointments(doctor.getName());
+        final List<Appointment> actual = searchAppointments(doctor.getName());
 
         // Assert
         assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size());
@@ -150,7 +174,7 @@ class AppointmentServiceTest {
         final List<Appointment> expected = appointmentRepository.findAllByDoctorSurname(doctor.getSurname());
 
         // Act
-        final List<Appointment> actual = appointmentService.searchAppointments(doctor.getSurname());
+        final List<Appointment> actual = searchAppointments(doctor.getSurname());
 
         // Assert
         assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size());
@@ -166,7 +190,7 @@ class AppointmentServiceTest {
         final List<Appointment> expected = appointmentRepository.findAllByDoctorEmail(doctor.getEmail());
 
         // Act
-        final List<Appointment> actual = appointmentService.searchAppointments(doctor.getEmail());
+        final List<Appointment> actual = searchAppointments(doctor.getEmail());
 
         // Assert
         assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size());
@@ -183,8 +207,7 @@ class AppointmentServiceTest {
                 .findAllByPatientNameAndPatientSurname(patient.getName(), patient.getSurname());
 
         // Act
-        final List<Appointment> actual = appointmentService
-                .searchAppointments(patient.getName() + " " + patient.getSurname());
+        final List<Appointment> actual = searchAppointments(patient.getName() + " " + patient.getSurname());
 
         // Assert
         assertEquals(APPOINTMENTS_FIRST_PATIENT, actual.size());
@@ -201,8 +224,7 @@ class AppointmentServiceTest {
                 .findAllByDoctorNameAndDoctorSurname(doctor.getName(), doctor.getSurname());
 
         // Act
-        final List<Appointment> actual = appointmentService
-                .searchAppointments(doctor.getName() + " " + doctor.getSurname());
+        final List<Appointment> actual = searchAppointments(doctor.getName() + " " + doctor.getSurname());
 
         // Assert
         assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size());
@@ -218,7 +240,7 @@ class AppointmentServiceTest {
         final List<Appointment> expected = appointmentRepository.findByDateAppointment(date);
 
         // Act
-        final List<Appointment> actual = appointmentService.searchAppointments(date);
+        final List<Appointment> actual = searchAppointments(date);
 
         // Assert
         assertEquals(TOTAL_APPOINTMENTS, actual.size());
@@ -234,7 +256,7 @@ class AppointmentServiceTest {
         final List<Appointment> expected = appointmentRepository.findByYear(year);
 
         // Act
-        final List<Appointment> actual = appointmentService.searchAppointments(year);
+        final List<Appointment> actual = searchAppointments(year);
 
         // Assert
         assertEquals(TOTAL_APPOINTMENTS, actual.size());
@@ -250,7 +272,7 @@ class AppointmentServiceTest {
         final List<Appointment> expected = appointmentRepository.findByTime(time);
 
         // Act
-        final List<Appointment> actual = appointmentService.searchAppointments(time);
+        final List<Appointment> actual = searchAppointments(time);
 
         // Assert
         assertEquals(TOTAL_APPOINTMENTS, actual.size());
@@ -266,7 +288,7 @@ class AppointmentServiceTest {
         final List<Appointment> expected = appointmentRepository.findByLocation(location);
 
         // Act
-        final List<Appointment> actual = appointmentService.searchAppointments(location);
+        final List<Appointment> actual = searchAppointments(location);
 
         // Assert
         assertEquals(APPOINTMENT_PER_LOCATION, actual.size());
@@ -277,7 +299,7 @@ class AppointmentServiceTest {
     @WithUserDetails(value = ADMIN_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldNotFindAnAppointmentAsAdmin() {
         // Act
-        final List<Appointment> appointments = appointmentService.searchAppointments("asd");
+        final List<Appointment> appointments = searchAppointments("asd");
 
         // Assert
         assertTrue(appointments.isEmpty());
@@ -294,7 +316,7 @@ class AppointmentServiceTest {
         final List<Appointment> toBeFound = appointmentRepository.getAppointmentByDoctor(doctor);
 
         // Act
-        final List<Appointment> appointments = appointmentService.searchAppointments("");
+        final List<Appointment> appointments = searchAppointments("");
 
         // Assert
         assertEquals(APPOINTMENTS_PER_DOCTOR, appointments.size());
@@ -312,7 +334,7 @@ class AppointmentServiceTest {
         final List<Appointment> expected = appointmentRepository.findAllByPatientNameAndDoctor(patient.getName(), doctor);
 
         // Act
-        final List<Appointment> actual = appointmentService.searchAppointments(patient.getName());
+        final List<Appointment> actual = searchAppointments(patient.getName());
 
         // Assert
         assertEquals(SINGLE_APPOINTMENT, actual.size());
@@ -330,7 +352,7 @@ class AppointmentServiceTest {
         final List<Appointment> expected = appointmentRepository.findAllByPatientNameAndDoctor(patient.getName(), doctor);
 
         // Act
-        final List<Appointment> actual = appointmentService.searchAppointments(patient.getName());
+        final List<Appointment> actual = searchAppointments(patient.getName());
 
         // Assert
         assertTrue(actual.isEmpty());
@@ -348,7 +370,7 @@ class AppointmentServiceTest {
                 .findAllByPatientSurnameAndDoctor(patient.getSurname(), doctor);
 
         // Act
-        final List<Appointment> actual = appointmentService.searchAppointments(patient.getSurname());
+        final List<Appointment> actual = searchAppointments(patient.getSurname());
 
         // Assert
         assertEquals(SINGLE_APPOINTMENT, actual.size());
@@ -366,7 +388,7 @@ class AppointmentServiceTest {
                 .findAllByPatientSurnameAndDoctor(patient.getSurname(), doctor);
 
         // Act
-        final List<Appointment> actual = appointmentService.searchAppointments(patient.getSurname());
+        final List<Appointment> actual = searchAppointments(patient.getSurname());
 
         // Assert
         assertTrue(actual.isEmpty());
@@ -383,7 +405,7 @@ class AppointmentServiceTest {
         final List<Appointment> expected = appointmentRepository.findAllByPatientEmailAndDoctor(patient.getEmail(), doctor);
 
         // Act
-        final List<Appointment> actual = appointmentService.searchAppointments(patient.getEmail());
+        final List<Appointment> actual = searchAppointments(patient.getEmail());
 
         // Assert
         assertEquals(SINGLE_APPOINTMENT, actual.size());
@@ -400,7 +422,7 @@ class AppointmentServiceTest {
         final List<Appointment> expected = appointmentRepository.findAllByPatientEmailAndDoctor(patient.getEmail(), doctor);
 
         // Act
-        final List<Appointment> actual = appointmentService.searchAppointments(patient.getEmail());
+        final List<Appointment> actual = searchAppointments(patient.getEmail());
 
         // Assert
         assertTrue(actual.isEmpty());
@@ -415,7 +437,7 @@ class AppointmentServiceTest {
         final List<Appointment> expected = appointmentRepository.findAllByDoctorNameAndDoctor(doctor.getName(), doctor);
 
         // Act
-        final List<Appointment> actual = appointmentService.searchAppointments(doctor.getName());
+        final List<Appointment> actual = searchAppointments(doctor.getName());
 
         // Assert
         assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size());
@@ -432,7 +454,7 @@ class AppointmentServiceTest {
         final List<Appointment> expected = appointmentRepository.findAllByDoctorNameAndDoctor(anotherDoctor.getName(), doctor);
 
         // Act
-        final List<Appointment> actual = appointmentService.searchAppointments(anotherDoctor.getName());
+        final List<Appointment> actual = searchAppointments(anotherDoctor.getName());
 
         // Assert
         assertTrue(actual.isEmpty());
@@ -447,7 +469,7 @@ class AppointmentServiceTest {
         final List<Appointment> expected = appointmentRepository.findAllByDoctorSurnameAndDoctor(doctor.getSurname(), doctor);
 
         // Act
-        final List<Appointment> actual = appointmentService.searchAppointments(doctor.getSurname());
+        final List<Appointment> actual = searchAppointments(doctor.getSurname());
 
         // Assert
         assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size());
@@ -464,7 +486,7 @@ class AppointmentServiceTest {
         final List<Appointment> expected = appointmentRepository.findAllByDoctorSurnameAndDoctor(anotherDoctor.getSurname(), doctor);
 
         // Act
-        final List<Appointment> actual = appointmentService.searchAppointments(anotherDoctor.getSurname());
+        final List<Appointment> actual = searchAppointments(anotherDoctor.getSurname());
 
         // Assert
         assertTrue(actual.isEmpty());
@@ -479,7 +501,7 @@ class AppointmentServiceTest {
         final List<Appointment> expected = appointmentRepository.findAllByDoctorEmailAndDoctor(doctor.getEmail(), doctor);
 
         // Act
-        final List<Appointment> actual = appointmentService.searchAppointments(doctor.getEmail());
+        final List<Appointment> actual = searchAppointments(doctor.getEmail());
 
         // Assert
         assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size());
@@ -496,7 +518,7 @@ class AppointmentServiceTest {
         final List<Appointment> expected = appointmentRepository.findAllByDoctorEmailAndDoctor(anotherDoctor.getEmail(), doctor);
 
         // Act
-        final List<Appointment> actual = appointmentService.searchAppointments(anotherDoctor.getEmail());
+        final List<Appointment> actual = searchAppointments(anotherDoctor.getEmail());
 
         // Assert
         assertTrue(actual.isEmpty());
@@ -514,8 +536,7 @@ class AppointmentServiceTest {
                 .findAllByPatientNameAndPatientSurnameAndDoctor(patient.getName(), patient.getSurname(), doctor);
 
         // Act
-        final List<Appointment> actual = appointmentService
-                .searchAppointments(patient.getName() + " " + patient.getSurname());
+        final List<Appointment> actual = searchAppointments(patient.getName() + " " + patient.getSurname());
 
         // Assert
         assertEquals(SINGLE_APPOINTMENT, actual.size());
@@ -533,8 +554,7 @@ class AppointmentServiceTest {
                 .findAllByPatientNameAndPatientSurnameAndDoctor(patient.getName(), patient.getSurname(), doctor);
 
         // Act
-        final List<Appointment> actual = appointmentService
-                .searchAppointments(patient.getName() + " " + patient.getSurname());
+        final List<Appointment> actual = searchAppointments(patient.getName() + " " + patient.getSurname());
 
         // Assert
         assertTrue(actual.isEmpty());
@@ -551,7 +571,7 @@ class AppointmentServiceTest {
                 .findAllByDoctorNameAndDoctorSurnameAndDoctor(doctor.getName(), doctor.getSurname(), doctor);
 
         // Act
-        final List<Appointment> actual = appointmentService.searchAppointments(doctor.getName() + " " + doctor.getSurname());
+        final List<Appointment> actual = searchAppointments(doctor.getName() + " " + doctor.getSurname());
 
         // Assert
         assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size());
@@ -569,8 +589,7 @@ class AppointmentServiceTest {
                 .findAllByDoctorNameAndDoctorSurnameAndDoctor(anotherDoctor.getName(), anotherDoctor.getSurname(), doctor);
 
         // Act
-        final List<Appointment> actual = appointmentService
-                .searchAppointments(anotherDoctor.getName() + " " + anotherDoctor.getSurname());
+        final List<Appointment> actual = searchAppointments(anotherDoctor.getName() + " " + anotherDoctor.getSurname());
 
         // Assert
         assertTrue(actual.isEmpty());
@@ -587,7 +606,7 @@ class AppointmentServiceTest {
         final List<Appointment> expected = appointmentRepository.findByDateAppointmentAndDoctor(date, doctor);
 
         // Act
-        final List<Appointment> actual = appointmentService.searchAppointments(date);
+        final List<Appointment> actual = searchAppointments(date);
 
         // Assert
         assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size());
@@ -604,7 +623,7 @@ class AppointmentServiceTest {
         final List<Appointment> expected = appointmentRepository.findByYearAndDoctor(year, doctor);
 
         // Act
-        final List<Appointment> actual = appointmentService.searchAppointments(year);
+        final List<Appointment> actual = searchAppointments(year);
 
         // Assert
         assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size());
@@ -621,7 +640,7 @@ class AppointmentServiceTest {
         final List<Appointment> expected = appointmentRepository.findByTimeAndDoctor(time, doctor);
 
         // Act
-        final List<Appointment> actual = appointmentService.searchAppointments(time);
+        final List<Appointment> actual = searchAppointments(time);
 
         // Assert
         assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size());
@@ -638,7 +657,7 @@ class AppointmentServiceTest {
         final List<Appointment> expected = appointmentRepository.findByLocationAndDoctor(location, doctor);
 
         // Act
-        final List<Appointment> actual = appointmentService.searchAppointments(location);
+        final List<Appointment> actual = searchAppointments(location);
 
         // Assert
         assertEquals(APPOINTMENT_PER_LOCATION, actual.size());
@@ -655,7 +674,7 @@ class AppointmentServiceTest {
         final List<Appointment> expected = appointmentRepository.findByLocationAndDoctor(location, doctor);
 
         // Act
-        final List<Appointment> actual = appointmentService.searchAppointments(location);
+        final List<Appointment> actual = searchAppointments(location);
 
         // Assert
         assertTrue(actual.isEmpty());
@@ -666,7 +685,7 @@ class AppointmentServiceTest {
     @WithUserDetails(value = DOCTOR_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldNotFindAnAppointmentAsDoctor() {
         // Act
-        final List<Appointment> appointments = appointmentService.searchAppointments("asd");
+        final List<Appointment> appointments = searchAppointments("asd");
 
         // Assert
         assertTrue(appointments.isEmpty());
@@ -684,7 +703,7 @@ class AppointmentServiceTest {
                 .getAppointmentByPatient(patient);
 
         // Act
-        final List<Appointment> appointments = appointmentService.searchAppointments("");
+        final List<Appointment> appointments = searchAppointments("");
 
         // Assert
         assertEquals(APPOINTMENTS_FIRST_PATIENT, appointments.size());
@@ -700,7 +719,7 @@ class AppointmentServiceTest {
         final List<Appointment> expected = appointmentRepository.findAllByPatientNameAndPatient(patient.getName(), patient);
 
         // Act
-        final List<Appointment> actual = appointmentService.searchAppointments(patient.getName());
+        final List<Appointment> actual = searchAppointments(patient.getName());
 
         // Assert
         assertEquals(APPOINTMENTS_FIRST_PATIENT, actual.size());
@@ -718,7 +737,7 @@ class AppointmentServiceTest {
                 .findAllByPatientNameAndPatient(anotherPatient.getName(), patient);
 
         // Act
-        final List<Appointment> actual = appointmentService.searchAppointments(anotherPatient.getName());
+        final List<Appointment> actual = searchAppointments(anotherPatient.getName());
 
         // Assert
         assertTrue(actual.isEmpty());
@@ -735,7 +754,7 @@ class AppointmentServiceTest {
                 .findAllByPatientSurnameAndPatient(patient.getSurname(), patient);
 
         // Act
-        final List<Appointment> actual = appointmentService.searchAppointments(patient.getSurname());
+        final List<Appointment> actual = searchAppointments(patient.getSurname());
 
         // Assert
         assertEquals(APPOINTMENTS_FIRST_PATIENT, actual.size());
@@ -753,7 +772,7 @@ class AppointmentServiceTest {
                 .findAllByPatientSurnameAndPatient(anotherPatient.getSurname(), patient);
 
         // Act
-        final List<Appointment> actual = appointmentService.searchAppointments(anotherPatient.getSurname());
+        final List<Appointment> actual = searchAppointments(anotherPatient.getSurname());
 
         // Assert
         assertTrue(actual.isEmpty());
@@ -770,7 +789,7 @@ class AppointmentServiceTest {
                 .findAllByPatientEmailAndPatient(patient.getEmail(), patient);
 
         // Act
-        final List<Appointment> actual = appointmentService.searchAppointments(patient.getEmail());
+        final List<Appointment> actual = searchAppointments(patient.getEmail());
 
         // Assert
         assertEquals(APPOINTMENTS_FIRST_PATIENT, actual.size());
@@ -788,7 +807,7 @@ class AppointmentServiceTest {
                 .findAllByPatientEmailAndPatient(anotherPatient.getEmail(), patient);
 
         // Act
-        final List<Appointment> actual = appointmentService.searchAppointments(anotherPatient.getEmail());
+        final List<Appointment> actual = searchAppointments(anotherPatient.getEmail());
 
         // Assert
         assertTrue(actual.isEmpty());
@@ -805,7 +824,7 @@ class AppointmentServiceTest {
         final List<Appointment> expected = appointmentRepository.findAllByDoctorNameAndPatient(doctor.getName(), patient);
 
         // Act
-        final List<Appointment> actual = appointmentService.searchAppointments(doctor.getName());
+        final List<Appointment> actual = searchAppointments(doctor.getName());
 
         // Assert
         assertEquals(SINGLE_APPOINTMENT, actual.size());
@@ -822,7 +841,7 @@ class AppointmentServiceTest {
         final List<Appointment> expected = appointmentRepository.findAllByDoctorNameAndPatient(doctor.getName(), patient);
 
         // Act
-        final List<Appointment> actual = appointmentService.searchAppointments(doctor.getName());
+        final List<Appointment> actual = searchAppointments(doctor.getName());
 
         // Assert
         assertTrue(actual.isEmpty());
@@ -840,7 +859,7 @@ class AppointmentServiceTest {
                 .findAllByDoctorSurnameAndPatient(doctor.getSurname(), patient);
 
         // Act
-        final List<Appointment> actual = appointmentService.searchAppointments(doctor.getSurname());
+        final List<Appointment> actual = searchAppointments(doctor.getSurname());
 
         // Assert
         assertEquals(SINGLE_APPOINTMENT, actual.size());
@@ -858,7 +877,7 @@ class AppointmentServiceTest {
                 .findAllByDoctorSurnameAndPatient(doctor.getSurname(), patient);
 
         // Act
-        final List<Appointment> actual = appointmentService.searchAppointments(doctor.getSurname());
+        final List<Appointment> actual = searchAppointments(doctor.getSurname());
 
         // Assert
         assertTrue(actual.isEmpty());
@@ -875,7 +894,7 @@ class AppointmentServiceTest {
         final List<Appointment> expected = appointmentRepository.findAllByDoctorEmailAndPatient(doctor.getEmail(), patient);
 
         // Act
-        final List<Appointment> actual = appointmentService.searchAppointments(doctor.getEmail());
+        final List<Appointment> actual = searchAppointments(doctor.getEmail());
 
         // Assert
         assertEquals(SINGLE_APPOINTMENT, actual.size());
@@ -892,7 +911,7 @@ class AppointmentServiceTest {
         final List<Appointment> expected = appointmentRepository.findAllByDoctorEmailAndPatient(doctor.getEmail(), patient);
 
         // Act
-        final List<Appointment> actual = appointmentService.searchAppointments(doctor.getEmail());
+        final List<Appointment> actual = searchAppointments(doctor.getEmail());
 
         // Assert
         assertTrue(actual.isEmpty());
@@ -909,8 +928,7 @@ class AppointmentServiceTest {
                 .findAllByPatientNameAndPatientSurnameAndPatient(patient.getName(), patient.getSurname(), patient);
 
         // Act
-        final List<Appointment> actual = appointmentService
-                .searchAppointments(patient.getName() + " " + patient.getSurname());
+        final List<Appointment> actual = searchAppointments(patient.getName() + " " + patient.getSurname());
 
         // Assert
         assertEquals(APPOINTMENTS_FIRST_PATIENT, actual.size());
@@ -928,8 +946,7 @@ class AppointmentServiceTest {
                 .findAllByPatientNameAndPatientSurnameAndPatient(anotherPatient.getName(), anotherPatient.getSurname(), patient);
 
         // Act
-        final List<Appointment> actual = appointmentService
-                .searchAppointments(anotherPatient.getName() + " " + anotherPatient.getSurname());
+        final List<Appointment> actual = searchAppointments(anotherPatient.getName() + " " + anotherPatient.getSurname());
 
         // Assert
         assertTrue(actual.isEmpty());
@@ -947,8 +964,7 @@ class AppointmentServiceTest {
                 .findAllByDoctorNameAndDoctorSurnameAndPatient(doctor.getName(), doctor.getSurname(), patient);
 
         // Act
-        final List<Appointment> actual = appointmentService
-                .searchAppointments(doctor.getName() + " " + doctor.getSurname());
+        final List<Appointment> actual = searchAppointments(doctor.getName() + " " + doctor.getSurname());
 
         // Assert
         assertEquals(SINGLE_APPOINTMENT, actual.size());
@@ -966,8 +982,7 @@ class AppointmentServiceTest {
                 .findAllByDoctorNameAndDoctorSurnameAndPatient(doctor.getName(), doctor.getSurname(), patient);
 
         // Act
-        final List<Appointment> actual = appointmentService
-                .searchAppointments(doctor.getName() + " " + doctor.getSurname());
+        final List<Appointment> actual = searchAppointments(doctor.getName() + " " + doctor.getSurname());
 
         // Assert
         assertTrue(actual.isEmpty());
@@ -984,7 +999,7 @@ class AppointmentServiceTest {
         final List<Appointment> expected = appointmentRepository.findByDateAppointmentAndPatient(date, patient);
 
         // Act
-        final List<Appointment> actual = appointmentService.searchAppointments(date);
+        final List<Appointment> actual = searchAppointments(date);
 
         // Assert
         assertEquals(APPOINTMENTS_FIRST_PATIENT, actual.size());
@@ -1001,7 +1016,7 @@ class AppointmentServiceTest {
         final List<Appointment> expected = appointmentRepository.findByYearAndPatient(year, patient);
 
         // Act
-        final List<Appointment> actual = appointmentService.searchAppointments(year);
+        final List<Appointment> actual = searchAppointments(year);
 
         // Assert
         assertEquals(APPOINTMENTS_FIRST_PATIENT, actual.size());
@@ -1018,7 +1033,7 @@ class AppointmentServiceTest {
         final List<Appointment> expected = appointmentRepository.findByTimeAndPatient(time, patient);
 
         // Act
-        final List<Appointment> actual = appointmentService.searchAppointments(time);
+        final List<Appointment> actual = searchAppointments(time);
 
         // Assert
         assertEquals(APPOINTMENTS_FIRST_PATIENT, actual.size());
@@ -1035,7 +1050,7 @@ class AppointmentServiceTest {
         final List<Appointment> expected = appointmentRepository.findByLocationAndPatient(location, patient);
 
         // Act
-        final List<Appointment> actual = appointmentService.searchAppointments(location);
+        final List<Appointment> actual = searchAppointments(location);
 
         // Assert
         assertEquals(SINGLE_APPOINTMENT, actual.size());
@@ -1052,7 +1067,7 @@ class AppointmentServiceTest {
         final List<Appointment> expected = appointmentRepository.findByLocationAndPatient(location, patient);
 
         // Act
-        final List<Appointment> actual = appointmentService.searchAppointments(location);
+        final List<Appointment> actual = searchAppointments(location);
 
         // Assert
         assertTrue(actual.isEmpty());
@@ -1063,51 +1078,51 @@ class AppointmentServiceTest {
     @WithUserDetails(value = PATIENT_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldNotFindAnAppointmentAsPatient() {
         // Act
-        final List<Appointment> appointments = appointmentService.searchAppointments("asd");
+        final List<Appointment> appointments = searchAppointments("asd");
 
         // Assert
         assertTrue(appointments.isEmpty());
     }
 
     @Test
-    void shouldThrowAccessDeniedIfSearchAppointmentsWhenUserNotLoggedIn() {
+    void shouldThrowConstraintViolationIfSearchAppointmentsWhenUserNotLoggedIn() {
         // Arrange
         SecurityContextHolder.clearContext();
 
         // Act
-        final Executable action = () -> appointmentService.searchAppointments("");
+        final Executable action = () -> appointmentService.searchAppointments(
+                "",
+                null,
+                null,
+                null
+        );
 
         // Assert
-        assertThrows(AccessDeniedException.class, action);
+        assertThrows(ConstraintViolationException.class, action);
     }
 
     @Test
-    void shouldThrowAccessDeniedIfUserNotLoggedInWhenGettingAppointmentById() {
+    void shouldThrowConstraintViolationIfUserNotLoggedInWhenGettingAppointmentById() {
         // Arrange
         SecurityContextHolder.clearContext();
 
         // Act
-        final Executable action = () -> appointmentService.getAppointmentById(1);
+        final Executable action = () -> appointmentService.getAppointmentById(
+                1,
+                null,
+                null,
+                null
+                );
 
         // Assert
-        assertThrows(AccessDeniedException.class, action);
-    }
-
-    @Test
-    @WithUserDetails(value = ADMIN_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
-    void shouldReturnNullWhenAppointmentIdIsNull() {
-        // Act
-        final Appointment appointment = appointmentService.getAppointmentById(null);
-
-        // Assert
-        assertNull(appointment);
+        assertThrows(ConstraintViolationException.class, action);
     }
 
     @Test
     @WithUserDetails(value = ADMIN_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldThrowNotFoundExceptionWhenAppointmentIdIsZero() {
         // Act
-        final Executable action = () -> appointmentService.getAppointmentById(0);
+        final Executable action = () -> getAppointmentById(0);
 
         // Assert
         assertThrows(NotFoundException.class, action);
@@ -1120,7 +1135,7 @@ class AppointmentServiceTest {
         assertAll(
                 this.appointments.stream()
                         .map(app -> () -> assertDoesNotThrow(() -> {
-                            Appointment appointment = appointmentService.getAppointmentById(app.getId());
+                            Appointment appointment = getAppointmentById(app.getId());
                             assertNotNull(appointment);
                             assertEquals(app.getId(), appointment.getId());
                         }))
@@ -1141,7 +1156,7 @@ class AppointmentServiceTest {
         assertAll(
                 doctorAppointments.stream()
                         .map(app -> () -> assertDoesNotThrow(() -> {
-                            Appointment appointment = appointmentService.getAppointmentById(app.getId());
+                            Appointment appointment = getAppointmentById(app.getId());
                             assertNotNull(appointment);
                             assertEquals(app.getId(), appointment.getId());
                         }))
@@ -1161,8 +1176,8 @@ class AppointmentServiceTest {
         // Act & Assert
         assertAll(
                 otherAppointments.stream()
-                        .map(app -> () -> assertThrows(AccessDeniedException.class,
-                                () -> appointmentService.getAppointmentById(app.getId())))
+                        .map(app -> () -> assertThrows(NotFoundException.class,
+                                () -> getAppointmentById(app.getId())))
         );
     }
 
@@ -1180,7 +1195,7 @@ class AppointmentServiceTest {
         assertAll(
                 patientAppointments.stream()
                         .map(app -> () -> assertDoesNotThrow(() -> {
-                            Appointment appointment = appointmentService.getAppointmentById(app.getId());
+                            Appointment appointment = getAppointmentById(app.getId());
                             assertNotNull(appointment);
                             assertEquals(app.getId(), appointment.getId());
                         }))
@@ -1200,8 +1215,8 @@ class AppointmentServiceTest {
         // Act & Assert
         assertAll(
                 otherAppointments.stream()
-                        .map(app -> () -> assertThrows(AccessDeniedException.class,
-                                () -> appointmentService.getAppointmentById(app.getId())))
+                        .map(app -> () -> assertThrows(NotFoundException.class,
+                                () -> getAppointmentById(app.getId())))
         );
     }
 }
