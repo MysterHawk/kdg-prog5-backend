@@ -1,5 +1,6 @@
 package be.kdg.prog5.hcs.security;
 
+import be.kdg.prog5.hcs.domain.enums.UserRole;
 import lombok.Getter;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.User;
@@ -11,7 +12,7 @@ public class CustomUser extends User {
     private final Integer id;
     private final Integer patient_id;
     private final Integer doctor_id;
-    private final String role;
+    private final UserRole role;
 
     public CustomUser(final Integer id,
                       final String username,
@@ -19,7 +20,7 @@ public class CustomUser extends User {
                       final Collection<? extends GrantedAuthority> authorities,
                       final Integer patient_id,
                       final Integer doctor_id,
-                      final String role) {
+                      final UserRole role) {
         super(username, password, authorities);
         this.id = id;
         this.patient_id = patient_id;
@@ -27,11 +28,16 @@ public class CustomUser extends User {
         this.role = role;
     }
 
-    public boolean isAdmin() {
-        return this.role.equals("ADMIN");
+    // helper functions to make life easier in the authentication service
+    public boolean isPatient() {
+        return role.isPatient();
     }
 
-    public boolean isDoctor() {return this.role.equals("DOCTOR");}
+    public boolean isDoctor() {
+        return role.isDoctor();
+    }
 
-    public boolean isPatient() {return this.role.equals("PATIENT");}
+    public boolean isAdmin() {
+        return role.isAdmin();
+    }
 }

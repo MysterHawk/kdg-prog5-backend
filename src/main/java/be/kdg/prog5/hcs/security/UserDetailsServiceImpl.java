@@ -61,7 +61,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
                 authorities,
                 patientId,
                 doctorId,
-                user.getRole().toString()
+                user.getRole()
         );
     }
 }
