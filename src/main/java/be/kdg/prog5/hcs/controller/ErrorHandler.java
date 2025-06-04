@@ -5,6 +5,7 @@ import be.kdg.prog5.hcs.domain.exception.ConflictException;
 import be.kdg.prog5.hcs.domain.exception.NotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.Getter;
+import org.springframework.expression.spel.SpelEvaluationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -49,6 +50,91 @@ public class ErrorHandler {
     }
 
     public record ErrorDto(String message) {
+    }
+
+    // NEW: Handle SpEL evaluation exceptions (like those from @PreAuthorize)
+    @ExceptionHandler(SpelEvaluationException.class)
+    public Object handleSpelEvaluationException(final SpelEvaluationException ex, final HttpServletRequest request) {
+        final boolean isApi = request.getRequestURI().startsWith("/api");
+
+        // Check if the root cause is a NotFoundException
+        Throwable cause = ex.getCause();
+        while (cause != null) {
+            switch (cause) {
+                case NotFoundException notFoundException -> {
+                    return handleNotFound(notFoundException, request);
+                }
+                case AccessDeniedException accessDeniedException -> {
+                    return handleAccessDeniedException(accessDeniedException, request);
+                }
+                default -> {
+                }
+            }
+            cause = cause.getCause();
+        }
+
+        // If no specific exception found, treat as general error
+        if (isApi) {
+            return ResponseEntity
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ErrorDto("Authorization evaluation failed: " + ex.getMessage()));
+        }
+
+        final ModelAndView modelAndView = new ModelAndView("error");
+        modelAndView.addObject("errorMessage", "Authorization evaluation failed");
+        modelAndView.addObject("errorCause", ex.getMessage());
+        return modelAndView;
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public Object handleIllegalArgumentException(final IllegalArgumentException ex, final HttpServletRequest request) {
+        final boolean isApi = request.getRequestURI().startsWith("/api");
+
+        // Check if this is a @PreAuthorize evaluation failure
+        if (ex.getMessage() != null && ex.getMessage().contains("Failed to evaluate expression")) {
+
+            // Try to extract the underlying cause
+            Throwable cause = ex.getCause();
+            while (cause != null) {
+                switch (cause) {
+                    case NotFoundException notFoundException -> {
+                        return handleNotFound(notFoundException, request);
+                    }
+                    case ConflictException conflictException -> {
+                        return handleConflictException(conflictException);
+                    }
+                    case AccessDeniedException accessDeniedException -> {
+                        return handleAccessDeniedException(accessDeniedException, request);
+                    }
+                    default -> {
+                    }
+                }
+                cause = cause.getCause();
+            }
+
+            // If we can't find a specific cause, return 403 for authorization failures
+            if (isApi) {
+                return ResponseEntity
+                        .status(HttpStatus.FORBIDDEN)
+                        .body(new ErrorDto("Access denied during authorization check"));
+            }
+
+            final ModelAndView modelAndView = new ModelAndView("access-denied");
+            modelAndView.addObject("errorMessage", "Access Denied");
+            modelAndView.addObject("errorCause", "Authorization check failed");
+            return modelAndView;
+        }
+
+        // For other IllegalArgumentExceptions, treat as bad request
+        if (isApi) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorDto(ex.getMessage()));
+        }
+
+        final ModelAndView modelAndView = new ModelAndView("error");
+        modelAndView.addObject("errorMessage", ex.getMessage());
+        return modelAndView;
     }
 
     @ExceptionHandler(Exception.class)
