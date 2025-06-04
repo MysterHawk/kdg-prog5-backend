@@ -1,10 +1,12 @@
 package be.kdg.prog5.hcs.controller;
 
 import be.kdg.prog5.hcs.domain.Appointment;
+import be.kdg.prog5.hcs.security.CustomUser;
 import be.kdg.prog5.hcs.service.AppointmentService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -23,11 +25,18 @@ public class AppointmentController {
     }
 
     @GetMapping("{id}")
-    // the security checks to see if you can access the appointment are done in the service
-    public ModelAndView getAppointmentPage(@PathVariable("id") final int id) {
+    @PreAuthorize("@authorizationService.canReadAppointment(principal, #id)")
+    public ModelAndView getAppointmentPage(
+            @PathVariable("id") final int id,
+            @AuthenticationPrincipal final CustomUser userDetails) {
         LOGGER.info("Called appointment page with id {}", id);
 
-        final Appointment appointment = appointmentService.getAppointmentById(id);
+        final Appointment appointment = appointmentService.getAppointmentById(
+                id,
+                userDetails.getRole(),
+                userDetails.getDoctor_id(),
+                userDetails.getPatient_id()
+        );
 
         LOGGER.debug("appointment: {}", appointment);
 
@@ -38,22 +47,21 @@ public class AppointmentController {
     }
 
     @GetMapping
-    // anyone can see all appointments, the service layer will decide what appointments to show
+    @PreAuthorize("@authorizationService.canReadAllAppointments(principal)")
     public String getAppointmentsPage() {
         LOGGER.info("Called appointments page");
         return "all_appointments";
     }
 
     @GetMapping("new")
-    // anyone can see the new appointment page, but only doctor and admin can add prescriptions
+    @PreAuthorize("@authorizationService.canCreateAppointment(principal)")
     public String getNewAppointmentPage() {
         LOGGER.info("Called new appointment page");
         return "create_appointment";
     }
 
     @GetMapping("edit/{id}")
-    @PreAuthorize("hasRole('ROLE_DOCTOR') or hasRole('ROLE_ADMIN')")
-    // anyone can see the edit appointment page, but only doctor and admin can edit prescriptions
+    @PreAuthorize("@authorizationService.canUpdateAppointment(principal, #id)")
     public ModelAndView getEditAppointmentPage(@PathVariable("id") final int id) {
         LOGGER.info("Called edit appointment page with id {}", id);
 

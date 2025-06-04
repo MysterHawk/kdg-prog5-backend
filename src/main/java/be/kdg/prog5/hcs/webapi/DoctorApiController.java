@@ -1,5 +1,6 @@
 package be.kdg.prog5.hcs.webapi;
 
+import be.kdg.prog5.hcs.security.CustomUser;
 import be.kdg.prog5.hcs.webapi.dto.DoctorDto;
 import be.kdg.prog5.hcs.webapi.dto.PatchDoctorDto;
 import be.kdg.prog5.hcs.webapi.dto.mapper.DoctorMapper;
@@ -10,6 +11,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -27,11 +29,15 @@ public class DoctorApiController {
     }
 
     @GetMapping
-    // anyone can see the list of doctors, but only admins can see the details and do changes
-    public ResponseEntity<List<DoctorDto>> getDoctors() {
+    @PreAuthorize("@authorizationService.canReadAllDoctors(principal)")
+    public ResponseEntity<List<DoctorDto>> getDoctors(@AuthenticationPrincipal CustomUser userDetails) {
         LOGGER.info("GET /api/doctors");
 
-        final List<DoctorDto> doctors = doctorService.getAllDoctors().stream()
+        final List<DoctorDto> doctors = doctorService
+                .getAllDoctors(
+                        userDetails.getRole(),
+                        userDetails.getDoctor_id()
+                ).stream()
                 .map(doctorMapper::toDoctorDto)
                 .toList();
 
@@ -43,18 +49,18 @@ public class DoctorApiController {
     }
 
     @GetMapping("{id}")
-    // anyone can see the details of a doctor, doctors can see their own details, but only admins can do changes
-    public ResponseEntity<DoctorDto> getDoctor(@PathVariable final Integer id) {
+    @PreAuthorize("@authorizationService.canReadDoctor(principal, #id)")
+    public ResponseEntity<DoctorDto> getDoctor(@PathVariable final Integer id, @AuthenticationPrincipal CustomUser userDetails) {
         LOGGER.info("GET /api/doctor");
         return ResponseEntity.ok(
                 doctorMapper.toDoctorDto(
-                        doctorService.getDoctorById(id)
+                        doctorService.getDoctorById(id, userDetails.getRole())
                 )
         );
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("@authorizationService.canCreateDoctor(principal)")
     public ResponseEntity<DoctorDto> createDoctor(@RequestBody @Valid final DoctorDto doctorDto) {
         LOGGER.info("POST /api/doctor");
         return ResponseEntity.status(HttpStatus.CREATED).body(
@@ -67,18 +73,30 @@ public class DoctorApiController {
     }
 
     @PatchMapping("{id}")
-    @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_DOCTOR')")
-    public ResponseEntity<Void> updateDoctor(@PathVariable final Integer id, @RequestBody @Valid final PatchDoctorDto patchDoctorDto) {
+    @PreAuthorize("@authorizationService.canUpdateDoctor(principal, #id)")
+    public ResponseEntity<Void> updateDoctor(@PathVariable final Integer id,
+                                             @RequestBody @Valid final PatchDoctorDto patchDoctorDto,
+                                             @AuthenticationPrincipal final CustomUser userDetails) {
         LOGGER.info("PATCH /api/doctor");
-        doctorService.updateDoctor(id, doctorMapper.patchDtoToDoctor(patchDoctorDto));
+
+        doctorService.updateDoctor(
+                doctorService.getDoctorById(id, userDetails.getRole()),
+                doctorMapper.patchDtoToDoctor(patchDoctorDto)
+        );
+
         return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("{id}")
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
-    public ResponseEntity<Void> deleteDoctor(@PathVariable final Integer id) {
+    @PreAuthorize("@authorizationService.canDeleteDoctor(principal, #id)")
+    public ResponseEntity<Void> deleteDoctor(@PathVariable final Integer id, @AuthenticationPrincipal final CustomUser userDetails) {
         LOGGER.info("DELETE /api/doctor");
-        doctorService.deleteDoctor(doctorService.getDoctorById(id));
+
+        doctorService.deleteDoctor(
+                doctorService.getDoctorById(id, userDetails.getRole()
+                )
+        );
+
         return ResponseEntity.noContent().build();
     }
 }
