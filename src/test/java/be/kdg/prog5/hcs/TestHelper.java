@@ -5,6 +5,7 @@ import be.kdg.prog5.hcs.domain.enums.Gender;
 import be.kdg.prog5.hcs.domain.enums.PrescriptionType;
 import be.kdg.prog5.hcs.domain.enums.UserRole;
 import be.kdg.prog5.hcs.repository.*;
+import be.kdg.prog5.hcs.security.CustomUser;
 import be.kdg.prog5.hcs.security.UserService;
 import be.kdg.prog5.hcs.webapi.dto.AppointmentDto;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -13,6 +14,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
@@ -189,5 +192,8 @@ public class TestHelper {
         return prescriptions;
     }
 
+    public CustomUser getLoggedInUser(){
+        return (CustomUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+    }
 
 }
