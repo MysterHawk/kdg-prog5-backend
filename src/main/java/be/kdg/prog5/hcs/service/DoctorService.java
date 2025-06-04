@@ -1,19 +1,22 @@
 package be.kdg.prog5.hcs.service;
 
 import be.kdg.prog5.hcs.domain.Doctor;
+import be.kdg.prog5.hcs.domain.Patient;
+import be.kdg.prog5.hcs.domain.enums.UserRole;
 import be.kdg.prog5.hcs.domain.exception.ConflictException;
 import be.kdg.prog5.hcs.domain.exception.NotFoundException;
 import be.kdg.prog5.hcs.repository.DoctorRepository;
 import be.kdg.prog5.hcs.security.CustomUser;
-import be.kdg.prog5.hcs.security.SecurityUtils;
-import be.kdg.prog5.hcs.security.UserDetailsServiceImpl;
 import be.kdg.prog5.hcs.security.UserService;
+import jakarta.validation.constraints.NotNull;
 import org.mapstruct.Named;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
 
+import javax.print.Doc;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -21,6 +24,7 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 @Service
+@Validated
 public class DoctorService {
     private final Logger LOGGER = LoggerFactory.getLogger(DoctorService.class);
     private final DoctorRepository doctorRepository;
@@ -31,24 +35,13 @@ public class DoctorService {
         this.userService = userService;
     }
 
-    private Optional<Doctor> getDoctorByEmail(final String email) {
+    private Optional<Doctor> getDoctorByEmail(@NotNull final String email) {
         return doctorRepository.findByEmail(email);
     }
 
-    public List<Doctor> getAllDoctors() {
+    public List<Doctor> getAllDoctors(@NotNull final UserRole role, final Integer doctorId) {
         LOGGER.info("Getting all doctors");
-
-        Optional<CustomUser> currentUser = SecurityUtils.getCurrentUser();
-        List<Doctor> doctors;
-
-        if (currentUser.isPresent() && currentUser.get().isDoctor()) {
-            // If current user is a doctor, return only their own record
-            Doctor doctor = getDoctorById(currentUser.get().getDoctor_id());
-            doctors = Collections.singletonList(doctor);
-        } else {
-            // Otherwise, return all doctors
-            doctors = doctorRepository.findAll();
-        }
+        final List<Doctor> doctors = getDoctorsByRole(role, doctorId);
 
         LOGGER.info("Found {} doctors", doctors.size());
         LOGGER.debug("Found doctors: {}", doctors);
@@ -56,73 +49,83 @@ public class DoctorService {
         return doctors;
     }
 
-    @Named("doctorIdToDoctor")
-    public Doctor getDoctorById(final Integer id) throws NotFoundException {
-        LOGGER.info("Getting doctor with id {}", id);
-
-        if (id == null){
-            LOGGER.debug("doctorId is null, returning..");
-            return null; // This is needed for mapstruct to work
+    private List<Doctor> getDoctorsByRole(final UserRole role, final Integer doctorId) throws IllegalArgumentException {
+        if (role != null && role.isDoctor()) {
+            if (doctorId == null)
+                throw new IllegalArgumentException("doctorId cannot be null");
+            // If current user is a doctor, return only their own record
+            return Collections.singletonList(getDoctorById(doctorId, role));
+        } else {
+            // Otherwise, return all doctors
+            return doctorRepository.findAll();
         }
+    }
 
-        final Doctor doctor = doctorRepository.findById(id).orElseThrow(() -> NotFoundException.forDoctor(id));
+    public Doctor getDoctorById(@NotNull final Integer id, @NotNull final UserRole role) {
+        LOGGER.info("Getting doctor with id {}", id);
+        final Doctor doctor = getDoctorByRole(id, role);
         LOGGER.debug("Found doctor {}", doctor);
         return doctor;
     }
 
-    public Doctor createDoctor(final Doctor doctor) throws ConflictException {
+    private Doctor getDoctorByRole(@NotNull final Integer id, @NotNull final UserRole role) throws NotFoundException, IllegalArgumentException {
+        if (role.isPatient() || role.isDoctor() || role.isAdmin()) {
+            return doctorRepository.findById(id).orElseThrow(() -> NotFoundException.forPatient(id));
+        } else {
+            throw new IllegalArgumentException("Other roles still not implemented in getDoctorById");
+        }
+    }
+
+    private void checkEmailConflictNewDoctor(@NotNull final String email) throws ConflictException {
+         // Check if the email is already in use in case throw an error
+        this.getDoctorByEmail(email).ifPresent(d -> {
+            throw ConflictException.forDoctorEmail(email);
+        });
+    }
+
+    public Doctor createDoctor(@NotNull final Doctor doctor){
         LOGGER.info("Creating doctor {}", doctor);
 
         // Check if the email is already in use in case throw an error
-        this.getDoctorByEmail(doctor.getEmail()).ifPresent(d -> {
-            throw ConflictException.forDoctorEmail(doctor.getEmail());
-        });
+        checkEmailConflictNewDoctor(doctor.getEmail());
 
         return doctorRepository.save(doctor);
     }
 
-    private <T> void updateIfChanged(final Supplier<T> getter, final Consumer<T> setter, final T newValue) {
+    private <T> void updateIfChanged(@NotNull final Supplier<T> getter, @NotNull final Consumer<T> setter, @NotNull final T newValue) {
         if (newValue != null && !newValue.equals(getter.get())) {
             setter.accept(newValue);
         }
     }
-    public void updateDoctor(final int id, final Doctor data) throws ConflictException, AccessDeniedException {
-        LOGGER.info("Updating doctor with id {}", id);
-        final Doctor doctor = getDoctorById(id);
 
-        // fetch user details from the security context
-        final CustomUser userDetails = SecurityUtils.getCurrentUser().orElseThrow(
-                () -> new AccessDeniedException("You are not logged in, you can't access this resource. Please login first.")
-        );
+    private void checkEmailConflictExistingDoctor(@NotNull final Integer id, @NotNull final String email) throws ConflictException {
+        // Check if the email is already in use in case throw an error
+        this.getDoctorByEmail(email).ifPresent(d -> {
+            if (!d.getId().equals(id)) {
+                throw ConflictException.forDoctorEmail(email);
+            }
+        });
+    }
 
-        // Check if the user is the owner of the doctor
-        if(userDetails.isDoctor() && !userDetails.getDoctor_id().equals(id)){
-            throw new AccessDeniedException("You can't access this resource.");
-        }
+    public void updateDoctor(@NotNull final Doctor oldDoctor, @NotNull final Doctor updatedDoctor) throws AccessDeniedException {
+        LOGGER.info("Updating doctor with id {}", oldDoctor.getId());
 
-        if(userDetails.isDoctor() || userDetails.isAdmin()) {
-            // Check if the email is already in use in case throw an error
-            this.getDoctorByEmail(data.getEmail()).ifPresent(d -> {
-                if (d.getId() != id) {
-                    throw ConflictException.forDoctorEmail(data.getEmail());
-                }
-            });
+        // Check if the email is already in use in case throw an error
+        checkEmailConflictExistingDoctor(oldDoctor.getId(), updatedDoctor.getEmail());
 
-            // Update fields if they are different from the current ones
-            updateIfChanged(doctor::getName, doctor::setName, data.getName());
-            updateIfChanged(doctor::getSurname, doctor::setSurname, data.getSurname());
-            updateIfChanged(doctor::getEmail, doctor::setEmail, data.getEmail());
-            updateIfChanged(doctor::getBirthDate, doctor::setBirthDate, data.getBirthDate());
-            updateIfChanged(doctor::getGender, doctor::setGender, data.getGender());
+        // Update fields if they are different from the current ones
+        updateIfChanged(oldDoctor::getName, oldDoctor::setName, updatedDoctor.getName());
+        updateIfChanged(oldDoctor::getSurname, oldDoctor::setSurname, updatedDoctor.getSurname());
+        updateIfChanged(oldDoctor::getEmail, oldDoctor::setEmail, updatedDoctor.getEmail());
+        updateIfChanged(oldDoctor::getBirthDate, oldDoctor::setBirthDate, updatedDoctor.getBirthDate());
+        updateIfChanged(oldDoctor::getGender, oldDoctor::setGender, updatedDoctor.getGender());
 
-            doctorRepository.save(doctor);
-        } else {
-            throw new IllegalArgumentException("Other roles still not implemented in updateDoctor method");
-        }
+        doctorRepository.save(oldDoctor);
+
     }
 
     // admin only other users can't touch this
-    public void deleteDoctor(final Doctor doctor){
+    public void deleteDoctor(@NotNull final Doctor doctor){
         LOGGER.info("Deleting doctor {}", doctor);
 
         // Delete the associated user if it exists

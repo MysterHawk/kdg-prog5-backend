@@ -2,17 +2,18 @@ package be.kdg.prog5.hcs.service;
 
 import be.kdg.prog5.hcs.domain.Appointment;
 import be.kdg.prog5.hcs.domain.Prescription;
+import be.kdg.prog5.hcs.domain.enums.UserRole;
 import be.kdg.prog5.hcs.domain.exception.ConflictException;
 import be.kdg.prog5.hcs.domain.exception.NotFoundException;
 import be.kdg.prog5.hcs.repository.AppointmentRepository;
 import be.kdg.prog5.hcs.repository.PrescriptionRepository;
-import be.kdg.prog5.hcs.security.CustomUser;
-import be.kdg.prog5.hcs.security.SecurityUtils;
+import jakarta.validation.constraints.NotNull;
 import org.mapstruct.Named;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,6 +21,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
+@Validated
 public class PrescriptionService {
     private final Logger LOGGER = LoggerFactory.getLogger(PrescriptionService.class);
     private final PrescriptionRepository prescriptionRepository;
@@ -30,7 +32,7 @@ public class PrescriptionService {
         this.appointmentRepository = appointmentRepository;
     }
 
-    private Optional<Prescription> exists(final Prescription prescription) {
+    private Optional<Prescription> exists(@NotNull final Prescription prescription){
         return prescriptionRepository.findByAppointmentAndPrescriptionTypeAndQuantityAndNameAndDescription(
                 prescription.getAppointment(),
                 prescription.getPrescriptionType(),
@@ -40,32 +42,43 @@ public class PrescriptionService {
         );
     }
 
-    public Prescription createPrescription(final Prescription prescription) throws ConflictException {
-        LOGGER.info("Adding prescription: {}", prescription);
-
-        // check if the prescription already exists for the same appointment
+    private void checkDuplicateNewPrescription(@NotNull final Prescription prescription) throws ConflictException{
         this.exists(prescription).ifPresent(d -> {
             throw ConflictException.forPrescription();
         });
+    }
+
+    public Prescription createPrescription(@NotNull final Prescription prescription) {
+        LOGGER.info("Adding prescription: {}", prescription);
+
+        // check if the prescription already exists for the same appointment
+        checkDuplicateNewPrescription(prescription);
 
         return prescriptionRepository.save(prescription);
     }
 
-    public Prescription getPrescriptionById(final Integer id) throws NotFoundException {
+    public Prescription getPrescriptionById(@NotNull final Integer id, @NotNull final UserRole role){
         LOGGER.info("Getting prescription by id: {}", id);
-        return prescriptionRepository.findById(id)
-                .orElseThrow(() -> {
-                    LOGGER.error("Prescription not found with id: {}", id);
-                    return NotFoundException.forPrescription(id);
-                });
+        return getPrescriptionByRole(id, role);
     }
 
+    private Prescription getPrescriptionByRole(@NotNull final Integer id, @NotNull final UserRole role) throws NotFoundException, IllegalArgumentException {
+        if (role.isAdmin() || role.isDoctor() || role.isPatient()) {
+            return prescriptionRepository.findById(id)
+                    .orElseThrow(() -> {
+                        LOGGER.error("Prescription not found with id: {}", id);
+                        return NotFoundException.forPrescription(id);
+                    });
+        } else {
+            LOGGER.error("User role is not authorized to get prescription by id: {}", id);
+            throw new IllegalArgumentException("User role is not authorized");
+        }
+    }
 
-    @Named("prescriptionsIdsToPrescriptions")
-    public List<Prescription> mapPrescriptionIds(final List<Integer> ids) throws NotFoundException {
-        if (ids == null || ids.isEmpty()) {
+    public List<Prescription> mapPrescriptionIds(@NotNull final List<Integer> ids, @NotNull final UserRole role) throws NotFoundException {
+        if (ids.isEmpty()) {
             LOGGER.info("Prescription IDs list is null or empty");
-            return new ArrayList<>();
+            return new ArrayList<>(); // this is for mapstruct to work properly
         }
 
         LOGGER.info("Mapping prescription IDs: {}", ids);
@@ -73,7 +86,7 @@ public class PrescriptionService {
                 .map(id -> {
                     LOGGER.info("Looking up prescription with ID: {}", id);
                     try {
-                        return this.getPrescriptionById(id);
+                        return this.getPrescriptionById(id, role);
                     } catch (NotFoundException e) {
                         LOGGER.error("Prescription not found with ID: {}", id, e);
                         throw e; // Re-throw to ensure it propagates
@@ -82,62 +95,39 @@ public class PrescriptionService {
                 .collect(Collectors.toList());
     }
 
-    public void deletePrescription(final Integer id) throws AccessDeniedException {
-        LOGGER.info("Deleting prescription with id: {}", id);
-
-        final Prescription prescription = getPrescriptionById(id);
-
-        // fetch user details from the security context
-        final CustomUser userDetails = SecurityUtils.getCurrentUser().orElseThrow(
-                () -> new AccessDeniedException("You are not logged in, you can't access this resource. Please login first.")
-        );
-
-        // if the user is a doctor, check the doctor of the appointment that owns the prescription
-        // in that case, he can only delete the appointment if he is the doctor of the appointment
-        if(userDetails.isDoctor() && !prescription.getAppointment().getDoctor().getId().equals(userDetails.getDoctor_id())){
-            throw new AccessDeniedException("You are not allowed to delete this prescription.");
-        }
-
+    public void deletePrescription(@NotNull final Prescription prescription){
+        LOGGER.info("Deleting prescription: {}", prescription);
         prescriptionRepository.delete(prescription);
     }
 
-    public void updatePrescription(final int id, final Prescription data) throws ConflictException, NotFoundException, AccessDeniedException {
-        LOGGER.info("Updating prescription: {}", data);
-        final Prescription prescription = getPrescriptionById(id);
-
-        // check if another prescription with the same data already exists
-        this.exists(data).ifPresent(p -> {
-            if (p.getId() != id) {
+    private void checkDuplicateExistingPrescription(@NotNull final Prescription prescription) throws ConflictException {
+        this.exists(prescription).ifPresent(p -> {
+            if (!p.getId().equals(prescription.getId())) {
                 throw ConflictException.forPrescription();
             }
         });
+    }
 
-        // fetch user details from the security context
-        final CustomUser userDetails = SecurityUtils.getCurrentUser().orElseThrow(
-                () -> new AccessDeniedException("You are not logged in, you can't access this resource. Please login first.")
-        );
+    public void updatePrescription(@NotNull final Prescription oldPrescription, @NotNull final Prescription updatedPrescription) {
+        LOGGER.info("Updating prescription: {}", updatedPrescription);
 
-        // if the user is a doctor, check the doctor of the appointment that owns the prescription
-        // in that case, he can only delete the appointment if he is the doctor of the appointment
-        if(userDetails.isDoctor() && !prescription.getAppointment().getDoctor().getId().equals(userDetails.getDoctor_id())){
-            throw new AccessDeniedException("You are not allowed to delete this prescription.");
-        }
-
+        // check if another prescription with the same data already exists
+        checkDuplicateExistingPrescription(updatedPrescription);
 
         // override the data
-        prescription.setName(data.getName());
-        prescription.setQuantity(data.getQuantity());
-        prescription.setDescription(data.getDescription());
-        prescription.setPrescriptionType(data.getPrescriptionType());
+        oldPrescription.setName(updatedPrescription.getName());
+        oldPrescription.setQuantity(updatedPrescription.getQuantity());
+        oldPrescription.setDescription(updatedPrescription.getDescription());
+        oldPrescription.setPrescriptionType(updatedPrescription.getPrescriptionType());
 
-        if (data.getAppointment() != null) {
-            int appointmentId = data.getAppointment().getId();
+        if (updatedPrescription.getAppointment() != null) {
+            int appointmentId = updatedPrescription.getAppointment().getId();
             Appointment realAppointment = appointmentRepository.findById(appointmentId)
                     .orElseThrow(() -> NotFoundException.forAppointment(appointmentId));
-            prescription.setAppointment(realAppointment);
+            oldPrescription.setAppointment(realAppointment);
         }
 
-        prescriptionRepository.save(prescription);
+        prescriptionRepository.save(oldPrescription);
     }
 
 }

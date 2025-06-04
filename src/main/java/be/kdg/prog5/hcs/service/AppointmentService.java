@@ -1,28 +1,25 @@
 package be.kdg.prog5.hcs.service;
 
 import be.kdg.prog5.hcs.domain.*;
+import be.kdg.prog5.hcs.domain.enums.UserRole;
 import be.kdg.prog5.hcs.domain.exception.ConflictException;
 import be.kdg.prog5.hcs.domain.exception.NotFoundException;
 import be.kdg.prog5.hcs.repository.AppointmentRepository;
 import be.kdg.prog5.hcs.repository.PrescriptionRepository;
-import be.kdg.prog5.hcs.security.CustomUser;
-import be.kdg.prog5.hcs.security.SecurityUtils;
-import be.kdg.prog5.hcs.security.UserDetailsServiceImpl;
 import jakarta.transaction.Transactional;
-import lombok.SneakyThrows;
-import org.mapstruct.Named;
+import jakarta.validation.constraints.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 @Service
+@Validated
 public class AppointmentService {
     private final Logger LOGGER = LoggerFactory.getLogger(AppointmentService.class);
     private final AppointmentRepository appointmentRepository;
@@ -33,7 +30,7 @@ public class AppointmentService {
         this.prescriptionRepository = prescriptionRepository;
     }
 
-    private Optional<Appointment> exist(final Appointment appointment) {
+    private Optional<Appointment> exist(@NotNull final Appointment appointment) {
         return appointmentRepository.findByDoctorAndPatientAndDateAppointmentAndLocation(
                 appointment.getDoctor(),
                 appointment.getPatient(),
@@ -42,7 +39,7 @@ public class AppointmentService {
         );
     }
 
-    public List<Appointment> getAllAppointmentForPatient(final Patient patient) {
+    public List<Appointment> getAllAppointmentForPatient(@NotNull final Patient patient) {
         LOGGER.info("Getting all appointments for patient: {}", patient.getId());
         final List<Appointment> allByPatient = appointmentRepository.findAllByPatient(patient);
         LOGGER.info("Found {} appointments", allByPatient.size());
@@ -50,7 +47,7 @@ public class AppointmentService {
         return allByPatient;
     }
 
-    public List<Patient> getAllPatientsForDoctor(final Doctor doctor) {
+    public List<Patient> getAllPatientsForDoctor(@NotNull final Doctor doctor) {
         LOGGER.info("Getting all patients for doctor: {}", doctor.getId());
         final List<Patient> allByDoctor = appointmentRepository.findAllByDoctor(doctor);
         LOGGER.info("Found {} patients", allByDoctor.size());
@@ -59,85 +56,68 @@ public class AppointmentService {
     }
 
     @Transactional
-    @Named("appointmentIdToAppointment")
-    public Appointment getAppointmentById(final Integer appointmentId) throws NotFoundException, AccessDeniedException, IllegalArgumentException, IllegalStateException {
+    public Appointment getAppointmentById(@NotNull final Integer appointmentId,
+                                          @NotNull final UserRole role,
+                                          final Integer doctorId,
+                                          final Integer patientId
+    ) {
         LOGGER.info("Getting appointment with id: {}", appointmentId);
 
-        if (appointmentId == null) {
-            LOGGER.warn("Appointment id is null, returning...");
-            return null;
-        }
-
-        // fetch user details from the security context
-        final CustomUser userDetails = SecurityUtils.getCurrentUser().orElseThrow(
-                () -> new AccessDeniedException("You are not logged in, you can't access this resource. Please login first.")
-        );
-
-        final Appointment appointment;
-
-        // check if the appointment exists
-        // 403 checks happens later on, if the appointment exists
-        if(!appointmentRepository.existsById(appointmentId))
-            throw NotFoundException.forAppointment(appointmentId);
-
-        if(userDetails.isAdmin()){
-            LOGGER.info("User is an admin, he can see all appointments");
-            appointment = appointmentRepository
-                    .findById(appointmentId)
-                    .orElseThrow(() -> new IllegalStateException("Unexpected state: this should never happen"));
-        } else if (userDetails.isDoctor()){
-            appointment = appointmentRepository
-                    .findByIdAndDoctorId(appointmentId, userDetails.getDoctor_id())
-                    .orElseThrow(() -> new AccessDeniedException("You are not allowed to access this appointment"));
-        }
-        else if(userDetails.isPatient()){
-            appointment = appointmentRepository
-                    .findByIdAndPatientId(appointmentId, userDetails.getPatient_id())
-                    .orElseThrow(() -> new AccessDeniedException("You are not allowed to access this appointment"));
-        }
-        else{
-            throw new IllegalArgumentException("Other roles still not implemented in getAppointmentById");
-        }
-
+        final Appointment appointment = findAppointmentByUserRole(appointmentId, role, doctorId, patientId);
 
         // Force the loading of the prescriptions collection while the session is still open
-        appointment.getPrescriptions().size();  // Triggers loading of prescriptions
+        LOGGER.info("Appointment prescriptions size {}", appointment.getPrescriptions().size());
         LOGGER.debug("Appointment: {}", appointment);
         return appointment;
     }
 
+    private Appointment findAppointmentByUserRole(@NotNull final Integer appointmentId,
+                                                  @NotNull final UserRole role,
+                                                  final Integer doctorId,
+                                                  final Integer patientId
+    ) throws IllegalArgumentException, NotFoundException {
+
+        if (role.isAdmin()) {
+            LOGGER.info("User is an admin, he can see all appointments");
+            return appointmentRepository
+                    .findById(appointmentId)
+                    .orElseThrow(() -> NotFoundException.forAppointment(appointmentId));
+        } else if (role.isDoctor()) {
+            if (doctorId == null)
+                throw new IllegalArgumentException("Doctor id cannot be null");
+
+            return appointmentRepository
+                    .findByIdAndDoctorId(appointmentId, doctorId)
+                    .orElseThrow(() -> NotFoundException.forAppointment(appointmentId));
+        } else if (role.isPatient()) {
+            if (patientId == null)
+                throw new IllegalArgumentException("Patient id cannot be null");
+
+            return appointmentRepository
+                    .findByIdAndPatientId(appointmentId, patientId)
+                    .orElseThrow(() -> NotFoundException.forAppointment(appointmentId));
+        } else {
+            throw new IllegalArgumentException("Other roles still not implemented in getAppointmentById");
+        }
+    }
+
     @Transactional
-    public List<Appointment> searchAppointments(final String searchTerm) throws IllegalArgumentException, AccessDeniedException {
+    public List<Appointment> searchAppointments(@NotNull final String searchTerm,
+                                                @NotNull final UserRole role,
+                                                final Integer doctorId,
+                                                final Integer patientId
+    ) {
         LOGGER.info("searching all appointments");
 
-        if(searchTerm == null)
-            throw new IllegalArgumentException("Search term cannot be null");
-
-        // fetch user details from the security context
-        final CustomUser userDetails = SecurityUtils.getCurrentUser().orElseThrow(
-                () -> new AccessDeniedException("You are not logged in, you can't access this resource. Please login first.")
-        );
-        final List<Appointment> appointments;
-
-        // If the search term is empty, we return all appointments
+        // If the search term is empty, we use a wildcard to remove the filters
         final String searchParameter = searchTerm.isEmpty() ? "%" : searchTerm;
 
-        if(userDetails.isAdmin()){
-            LOGGER.info("User is admin - fetching all appointments");
-            appointments = appointmentRepository.searchAllAppointments(searchParameter);
-        }
-        else if (userDetails.isDoctor()){
-            LOGGER.info("User is doctor - doctor id: {}", userDetails.getDoctor_id());
-            appointments = appointmentRepository.searchAllAppointmentsForDoctor(searchParameter, userDetails.getDoctor_id());
-        }
-        else if (userDetails.isPatient()){
-            LOGGER.info("User is patient - patient id: {}", userDetails.getPatient_id());
-            appointments = appointmentRepository.searchAllAppointmentsForPatient(searchParameter, userDetails.getPatient_id());
-        }
-        else {
-            throw new IllegalArgumentException("Other roles still not implemented in searchAppointments");
-        }
-
+        final List<Appointment> appointments = searchAppointmentsByRole(
+                searchParameter,
+                role,
+                doctorId,
+                patientId
+        );
 
         LOGGER.info("Searching appointments with term: {}", searchParameter);
         LOGGER.info("Found n.{} appointments", appointments.size());
@@ -145,38 +125,51 @@ public class AppointmentService {
         return appointments;
     }
 
+    private List<Appointment> searchAppointmentsByRole(@NotNull final String searchParameter,
+                                                       @NotNull final UserRole role,
+                                                       final Integer doctorId,
+                                                       final Integer patientId
+    ) throws IllegalArgumentException {
+
+        if (role.isAdmin()) {
+            LOGGER.info("User is admin - fetching all appointments");
+            return appointmentRepository.searchAllAppointments(searchParameter);
+        } else if (role.isDoctor()) {
+            LOGGER.info("User is doctor - doctor id: {}", doctorId);
+            if (doctorId == null)
+                throw new IllegalArgumentException("Doctor id cannot be null");
+
+            return appointmentRepository.searchAllAppointmentsForDoctor(searchParameter, doctorId);
+        } else if (role.isPatient()) {
+            LOGGER.info("User is patient - patient id: {}", patientId);
+            if (patientId == null)
+                throw new IllegalArgumentException("Patient id cannot be null");
+
+            return appointmentRepository.searchAllAppointmentsForPatient(searchParameter, patientId);
+        } else {
+            throw new IllegalArgumentException("Other roles still not implemented in searchAppointments");
+        }
+    }
+
 
     @Transactional
-    public void deleteAppointment(final Integer id) throws AccessDeniedException {
-        LOGGER.info("Deleting appointment: {}", id);
-
-        // tbh the security checks are redundant here, but it's good to have them
-        // the doctor will be already checked if it is authorized to delete the appointment
-        // if he is being able to fetch this appointment (checkout getAppointmentById method)
-        Appointment appointment = this.getAppointmentById(id);
-
-        // fetch user details from the security context
-        final CustomUser userDetails = SecurityUtils.getCurrentUser().orElseThrow(
-                () -> new AccessDeniedException("You are not logged in, you can't access this resource. Please login first.")
-        );
-
-        // if the user is a doctor, check if he is the doctor of the appointment
-        // in that case, he can only delete the appointment if he is the doctor of the appointment
-        if(userDetails.isDoctor() && !appointment.getDoctor().getId().equals(userDetails.getDoctor_id())){
-            throw new AccessDeniedException("You are not allowed to delete this appointment.");
-        }
-
+    public void deleteAppointment(@NotNull final Appointment appointment) {
+        LOGGER.info("Deleting appointment: {}", appointment);
         appointmentRepository.delete(appointment);
     }
 
-    public Appointment createAppointment(final Appointment newAppointment) throws ConflictException {
-        LOGGER.info("Creating appointment: {}", newAppointment);
-
-        // check if another appointment with the same data exists already
+    private void checkNewAppointmentDuplicate(@NotNull final Appointment newAppointment) throws ConflictException {
         this.exist(newAppointment).ifPresent(a -> {
             throw ConflictException.forAppointment();
         });
+    }
 
+    public Appointment createAppointment(@NotNull final Appointment newAppointment) {
+        LOGGER.info("Creating appointment: {}", newAppointment);
+        // check if another appointment with the same data exists already
+        checkNewAppointmentDuplicate(newAppointment);
+
+        // save the appointment
         final Appointment savedAppointment = appointmentRepository.save(newAppointment);
 
         // link all prescriptions to the appointment
@@ -188,38 +181,28 @@ public class AppointmentService {
         return savedAppointment;
     }
 
-    private <T> void updateIfChanged(final Supplier<T> getter, final Consumer<T> setter, final T newValue) {
+    private <T> void updateIfChanged(@NotNull final Supplier<T> getter, @NotNull final Consumer<T> setter, @NotNull final T newValue) {
         if (newValue != null && !newValue.equals(getter.get())) {
             setter.accept(newValue);
         }
     }
 
-    @Transactional
-    public void updateAppointment(final Integer id, final Appointment updatedAppointment) throws ConflictException, AccessDeniedException {
-        LOGGER.info("Updating appointment with id: {}", id);
-
-        // tbh, the security checks below are redundant, because the appointment is fetched from the database
-        // and the user is checked if he is allowed to access the appointment
-        // but I'll keep them here for the sake of completeness
-        final Appointment oldAppointment = this.getAppointmentById(id);
-
-        // fetch user details from the security context
-        final CustomUser userDetails = SecurityUtils.getCurrentUser().orElseThrow(
-                () -> new AccessDeniedException("You are not logged in, you can't access this resource. Please login first.")
-        );
-
-        // if the user is a doctor, check if he is the doctor of the appointment
-        // in that case, he can only update the appointment if he is the doctor of the appointment
-        if(userDetails.isDoctor() && !oldAppointment.getDoctor().getId().equals(userDetails.getDoctor_id())){
-            throw new AccessDeniedException("You are not allowed to update this appointment.");
-        }
-
-        // check if another appointment with the same data exists already
+    private void checkUpdateAppointmentDuplicate(@NotNull final Appointment updatedAppointment) throws ConflictException {
         this.exist(updatedAppointment).ifPresent(a -> {
-            if (!a.getId().equals(id)) {
+            if (!a.getId().equals(updatedAppointment.getId())) {
                 throw ConflictException.forAppointment();
             }
         });
+    }
+
+    @Transactional
+    public void updateAppointment(@NotNull final Appointment oldAppointment,
+                                  @NotNull final Appointment updatedAppointment
+    ) {
+        LOGGER.info("Updating appointment with id: {}", oldAppointment.getId());
+
+        // check if another appointment with the same data exists already
+        checkUpdateAppointmentDuplicate(updatedAppointment);
 
         // Handle prescriptions separately and properly
         if (updatedAppointment.getPrescriptions() != null) {
