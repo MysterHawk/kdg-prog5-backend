@@ -4,6 +4,7 @@ import be.kdg.prog5.hcs.domain.*;
 import be.kdg.prog5.hcs.domain.enums.Gender;
 import be.kdg.prog5.hcs.domain.enums.PrescriptionType;
 import be.kdg.prog5.hcs.domain.enums.UserRole;
+import be.kdg.prog5.hcs.domain.exception.NotFoundException;
 import be.kdg.prog5.hcs.repository.*;
 import be.kdg.prog5.hcs.security.CustomUser;
 import be.kdg.prog5.hcs.security.UserService;
@@ -15,6 +16,8 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
@@ -22,9 +25,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
+import java.util.*;
 
 import static be.kdg.prog5.hcs.constants.PrescriptionTestData.PRESCRIPTION_DESCRIPTIONS;
 import static be.kdg.prog5.hcs.constants.PrescriptionTestData.PRESCRIPTION_NAMES;
@@ -73,7 +74,7 @@ public class TestHelper {
     }
 
     public List<Patient> createPatients() {
-        List<Patient> patients = new ArrayList<>();
+        final List<Patient> patients = new ArrayList<>();
 
         patients.add(createUser("john", "doe", Gender.MALE, UserRole.PATIENT).getPatient());
         patients.add(createUser("merlin", "monroe", Gender.FEMALE, UserRole.PATIENT).getPatient());
@@ -83,7 +84,7 @@ public class TestHelper {
     }
 
     public List<Doctor> createDoctors() {
-        List<Doctor> doctors = new ArrayList<>();
+        final List<Doctor> doctors = new ArrayList<>();
 
         doctors.add(createUser("greg", "house", Gender.MALE, UserRole.DOCTOR).getDoctor());
         doctors.add(createUser("amelia", "shepherd", Gender.FEMALE, UserRole.DOCTOR).getDoctor());
@@ -159,9 +160,9 @@ public class TestHelper {
     }
 
     private Prescription createPrescription(Appointment appointment) {
-        String randomName = PRESCRIPTION_NAMES[random.nextInt(PRESCRIPTION_NAMES.length)];
-        String randomDescription = PRESCRIPTION_DESCRIPTIONS[random.nextInt(PRESCRIPTION_DESCRIPTIONS.length)];
-        PrescriptionType type = PrescriptionType.values()[random.nextInt(PrescriptionType.values().length)];
+        final String randomName = PRESCRIPTION_NAMES[random.nextInt(PRESCRIPTION_NAMES.length)];
+        final String randomDescription = PRESCRIPTION_DESCRIPTIONS[random.nextInt(PRESCRIPTION_DESCRIPTIONS.length)];
+        final PrescriptionType type = PrescriptionType.values()[random.nextInt(PrescriptionType.values().length)];
 
         return prescriptionRepository.save(new Prescription(
                 null,
@@ -174,13 +175,13 @@ public class TestHelper {
     }
 
     public List<List<Prescription>> createPrescriptions(List<Appointment> appointments) {
-        List<List<Prescription>> prescriptions = new ArrayList<>();
+        final List<List<Prescription>> prescriptions = new ArrayList<>();
 
         for (Appointment appointment : appointments) {
-            List<Prescription> prescriptionList = new ArrayList<>();
+            final List<Prescription> prescriptionList = new ArrayList<>();
 
             // Generate 1-5 prescriptions per appointment randomly
-            int numPrescriptions = random.nextInt(1, 6);
+            final int numPrescriptions = random.nextInt(1, 6);
 
             for (int i = 0; i < numPrescriptions; i++) {
                 prescriptionList.add(createPrescription(appointment));
@@ -194,6 +195,40 @@ public class TestHelper {
 
     public CustomUser getLoggedInUser(){
         return (CustomUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+    }
+
+    public CustomUser getLoggedInUser(String email, UserRole role) throws IllegalArgumentException{
+        final User user;
+
+        if(role.isPatient())
+            user = userRepository.findByPatientEmail(email).orElseThrow(
+                    () -> NotFoundException.forPatient(email)
+            );
+        else if (role.isDoctor()) {
+            user = userRepository.findByDoctorEmail(email).orElseThrow(
+                    () -> NotFoundException.forDoctor(email)
+            );
+        }
+        else{
+            throw new IllegalArgumentException("Admin/other role is not supported");
+        }
+
+
+        final Set<GrantedAuthority> authorities = new HashSet<>();
+        authorities.add(new SimpleGrantedAuthority("ROLE_" + user.getRole().name()));
+
+        final Integer doctorId = (user.getDoctor() != null) ? user.getDoctor().getId() : null;
+        final Integer patientId = (user.getPatient() != null) ? user.getPatient().getId() : null;
+
+        return new CustomUser(
+                user.getId(),
+                user.getUsername(),
+                user.getPassword(),
+                authorities,
+                patientId,
+                doctorId,
+                user.getRole()
+        );
     }
 
 }
