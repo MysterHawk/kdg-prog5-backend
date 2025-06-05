@@ -1,6 +1,5 @@
 package be.kdg.prog5.hcs.controller;
 
-
 import be.kdg.prog5.hcs.domain.exception.ConflictException;
 import be.kdg.prog5.hcs.domain.exception.NotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -9,6 +8,7 @@ import org.springframework.expression.spel.SpelEvaluationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -29,6 +29,7 @@ public class ErrorHandler {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ErrorDto(e.getMessage()));
         }
         final ModelAndView modelAndView = new ModelAndView("not-found");
+        modelAndView.setStatus(HttpStatus.NOT_FOUND);
         modelAndView.addObject("message", e.getMessage());
         return modelAndView;
     }
@@ -52,7 +53,35 @@ public class ErrorHandler {
     public record ErrorDto(String message) {
     }
 
-    // NEW: Handle SpEL evaluation exceptions (like those from @PreAuthorize)
+    // Handle Spring Security 6+ AuthorizationDeniedException
+    @ExceptionHandler(AuthorizationDeniedException.class)
+    public Object handleAuthorizationDeniedException(final AuthorizationDeniedException ex, final HttpServletRequest request) {
+        return handleAccessDenied(ex, request);
+    }
+
+    // Handle legacy AccessDeniedException
+    @ExceptionHandler(AccessDeniedException.class)
+    public Object handleAccessDeniedException(final AccessDeniedException ex, final HttpServletRequest request) {
+        return handleAccessDenied(ex, request);
+    }
+
+    private Object handleAccessDenied(AccessDeniedException ex, HttpServletRequest request) {
+        final boolean isApi = request.getRequestURI().startsWith("/api");
+
+        if (isApi) {
+            return ResponseEntity
+                    .status(HttpStatus.FORBIDDEN)
+                    .body(new ErrorDto(ex.getMessage()));
+        }
+
+        final ModelAndView modelAndView = new ModelAndView("access-denied");
+        modelAndView.setStatus(HttpStatus.FORBIDDEN);
+        modelAndView.addObject("errorMessage", "Access Denied");
+        modelAndView.addObject("errorCause", ex.getMessage());
+        return modelAndView;
+    }
+
+    // Handle SpEL evaluation exceptions (like those from @PreAuthorize)
     @ExceptionHandler(SpelEvaluationException.class)
     public Object handleSpelEvaluationException(final SpelEvaluationException ex, final HttpServletRequest request) {
         final boolean isApi = request.getRequestURI().startsWith("/api");
@@ -63,6 +92,9 @@ public class ErrorHandler {
             switch (cause) {
                 case NotFoundException notFoundException -> {
                     return handleNotFound(notFoundException, request);
+                }
+                case AuthorizationDeniedException authorizationDeniedException -> {
+                    return handleAuthorizationDeniedException(authorizationDeniedException, request);
                 }
                 case AccessDeniedException accessDeniedException -> {
                     return handleAccessDeniedException(accessDeniedException, request);
@@ -103,6 +135,9 @@ public class ErrorHandler {
                     case ConflictException conflictException -> {
                         return handleConflictException(conflictException);
                     }
+                    case AuthorizationDeniedException authorizationDeniedException -> {
+                        return handleAuthorizationDeniedException(authorizationDeniedException, request);
+                    }
                     case AccessDeniedException accessDeniedException -> {
                         return handleAccessDeniedException(accessDeniedException, request);
                     }
@@ -120,6 +155,7 @@ public class ErrorHandler {
             }
 
             final ModelAndView modelAndView = new ModelAndView("access-denied");
+            modelAndView.setStatus(HttpStatus.FORBIDDEN); // This is crucial!
             modelAndView.addObject("errorMessage", "Access Denied");
             modelAndView.addObject("errorCause", "Authorization check failed");
             return modelAndView;
@@ -148,13 +184,22 @@ public class ErrorHandler {
         }
 
         // Check for NotFoundException
-        if (cause instanceof final NotFoundException notFound) {
-            return handleNotFound(notFound, request);
-        }
+        switch (cause) {
+            case final NotFoundException notFound -> {
+                return handleNotFound(notFound, request);
+            }
 
-        // Check for AccessDeniedException
-        if (cause instanceof AccessDeniedException) {
-            return handleAccessDeniedException((AccessDeniedException) cause, request);
+            // Check for AuthorizationDeniedException
+            case AuthorizationDeniedException authorizationDeniedException -> {
+                return handleAuthorizationDeniedException(authorizationDeniedException, request);
+            }
+
+            // Check for AccessDeniedException
+            case AccessDeniedException accessDeniedException -> {
+                return handleAccessDeniedException(accessDeniedException, request);
+            }
+            default -> {
+            }
         }
 
         if (isApi) {
@@ -165,7 +210,7 @@ public class ErrorHandler {
         }
 
         // Return HTML error view
-        final ModelAndView modelAndView = new ModelAndView("error"); // maps to error.html or error.jsp
+        final ModelAndView modelAndView = new ModelAndView("error");
         modelAndView.addObject("errorMessage", e.getMessage());
         modelAndView.addObject("errorCause", e.getCause() != null ? e.getCause().toString() : "No cause available");
 
@@ -173,22 +218,6 @@ public class ErrorHandler {
         e.printStackTrace(new PrintWriter(sw));
         modelAndView.addObject("stackTrace", sw.toString());
 
-        return modelAndView;
-    }
-
-    @ExceptionHandler(AccessDeniedException.class)
-    public Object handleAccessDeniedException(final AccessDeniedException ex, final HttpServletRequest request) {
-        final boolean isApi = request.getRequestURI().startsWith("/api");
-
-        if (isApi) {
-            return ResponseEntity
-                    .status(HttpStatus.FORBIDDEN) // 403
-                    .body(new ErrorDto(ex.getMessage()));
-        }
-
-        final ModelAndView modelAndView = new ModelAndView("access-denied");
-        modelAndView.addObject("errorMessage", "Access Denied");
-        modelAndView.addObject("errorCause", ex.getMessage());
         return modelAndView;
     }
 
