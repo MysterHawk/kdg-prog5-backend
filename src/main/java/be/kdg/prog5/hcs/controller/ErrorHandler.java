@@ -223,6 +223,31 @@ public class ErrorHandler {
         return modelAndView;
     }
 
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public Object handleHttpMessageNotReadableException(final HttpMessageNotReadableException ex, final HttpServletRequest request) {
+        final boolean isApi = request.getRequestURI().startsWith("/api");
+
+        String errorMessage = "Invalid request format";
+
+        // Extract more specific error message if available
+        if (ex.getCause() instanceof JsonParseException) {
+            errorMessage = "Invalid JSON format: " + ex.getCause().getLocalizedMessage();
+        } else if (ex.getMessage() != null) {
+            errorMessage = "Invalid request format: " + ex.getMessage();
+        }
+
+        if (isApi) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorDto(errorMessage));
+        }
+
+        final ModelAndView modelAndView = new ModelAndView("error");
+        modelAndView.setStatus(HttpStatus.BAD_REQUEST);
+        modelAndView.addObject("errorMessage", errorMessage);
+        return modelAndView;
+    }
+
     @Getter
     public static class ValidationErrorDto {
         private final Map<String, String> errors = new HashMap<>();
