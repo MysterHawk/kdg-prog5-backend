@@ -66,6 +66,10 @@ public class AppointmentService {
         final Appointment appointment = this.findAppointmentByUserRole(appointmentId, role, doctorId, patientId);
 
         // Force the loading of the prescriptions collection while the session is still open
+        if(appointment.getPrescriptions() != null) { // Avoid NPE
+            this.LOGGER.info("Appointment prescriptions size {}", appointment.getPrescriptions().size());
+        }
+
         this.LOGGER.debug("Appointment: {}", appointment);
         return appointment;
     }
