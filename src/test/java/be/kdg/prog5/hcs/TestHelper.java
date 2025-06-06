@@ -238,4 +238,21 @@ public class TestHelper {
         );
     }
 
+    private static String formatDateTime(final LocalDateTime dateTime) {
+        return dateTime == null ? null : dateTime.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+    }
+
+    // Helper method to create PatchAppointmentDto
+    public PatchAppointmentDto createPatchAppointmentDto(final Integer doctorId, final Integer patientId,
+                                                         final LocalDateTime dateTime, final String location) {
+        final PatchAppointmentDto dto = new PatchAppointmentDto();
+        // Set fields based on your actual DTO structure
+        // This is a placeholder - adjust according to your actual DTO implementation
+        dto.setDoctorId(doctorId);
+        dto.setPatientId(patientId);
+        dto.setDateAppointment(formatDateTime(dateTime));
+        dto.setLocation(location);
+        return dto;
+    }
+
 }
