@@ -56,18 +56,18 @@ public interface AppointmentMapper {
 
     @Named("patientIdToPatient")
     default Patient mapPatient(Integer id, @Context PatientService patientService, @Context UserRole role) {
-        return patientService.getPatientById(id, role);
+        return id == null ? null : patientService.getPatientById(id, role);
     }
 
     @Named("doctorIdToDoctor")
     default Doctor mapDoctor(Integer id, @Context DoctorService doctorService, @Context UserRole role) {
-        return doctorService.getDoctorById(id, role);
+        return id == null ? null : doctorService.getDoctorById(id, role);
     }
 
     @Named("prescriptionsIdsToPrescriptions")
     default List<Prescription> mapPrescriptions(List<Integer> ids,
                                                 @Context PrescriptionService prescriptionService,
                                                 @Context UserRole role) {
-        return prescriptionService.mapPrescriptionIds(ids, role);
+        return ids == null ? null : prescriptionService.mapPrescriptionIds(ids, role);
     }
 }
