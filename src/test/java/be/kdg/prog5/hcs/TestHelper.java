@@ -134,17 +134,22 @@ public class TestHelper {
         return appointments;
     }
 
-    public List<AppointmentDto> convertJsonToAppointmentDto(String jsonResponse) throws JsonProcessingException {
-        // Convert JSON to List of AppointmentDto objects
-        final ObjectMapper objectMapper = new ObjectMapper();
-        objectMapper.registerModule(new JavaTimeModule());
-        objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+    private final ObjectMapper objectMapper = new ObjectMapper()
+            .registerModule(new JavaTimeModule())
+            .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
 
-        return objectMapper.readValue(
-                jsonResponse,
-                new TypeReference<>() {
-                }
-        );
+    // Convert object to JSON string
+    public String asJsonString(final Object obj) {
+        try {
+            return this.objectMapper.writeValueAsString(obj);
+        } catch (final JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    // Convert JSON string to List of AppointmentDto
+    public List<AppointmentDto> convertJsonToAppointmentDto(final String jsonResponse) throws JsonProcessingException {
+        return this.objectMapper.readValue(jsonResponse, new TypeReference<List<AppointmentDto>>() {});
     }
 
     public String getCurrentDate() {
