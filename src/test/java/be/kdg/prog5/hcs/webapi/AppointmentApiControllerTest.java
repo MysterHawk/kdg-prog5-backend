@@ -225,71 +225,89 @@ class AppointmentApiControllerTest {
     }
 
     @Test
-    @WithUserDetails(value = DOCTOR_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
-    void deleteAppointmentAsDoctorForOwnAppointmentShouldSucceed() throws Exception {
+    void deleteAppointmentAsAnyDoctorForOwnAppointmentShouldSucceed() throws Exception {
         // Arrange
-        final Doctor doctor = this.doctors.getFirst();
+        for (final Doctor doctor : this.doctors) {
+            // skip the last doctor, it has no appointments
+            if (doctor == this.doctors.getLast()) continue;
 
-        // Find an appointment that belongs to this doctor
-        final Appointment appointmentToDelete = this.appointments.stream()
-                .filter(appointment -> appointment.getDoctor().getId().equals(doctor.getId()))
-                .findFirst()
-                .orElseThrow(() -> new RuntimeException("No appointment found for doctor"));
+            // get logged-in user doctor
+            final CustomUser userDoctor = this.testHelper.getLoggedInUser(doctor.getEmail(), UserRole.DOCTOR);
 
-        final Integer appointmentId = appointmentToDelete.getId();
+            // Find an appointment that belongs to this doctor
+            final Appointment appointmentToDelete = this.appointments.stream()
+                    .filter(appointment -> appointment.getDoctor().getId().equals(doctor.getId()))
+                    .findFirst()
+                    .orElseThrow(() -> new RuntimeException("No appointment found for doctor"));
 
-        // Verify appointment exists before deletion
-        assertTrue(appointmentRepository.existsById(appointmentId));
+            final Integer appointmentId = appointmentToDelete.getId();
 
-        // Act & Assert
-        mockMvc.perform(delete("/api/appointments/{id}", appointmentId).with(csrf()))
-                .andExpect(status().isNoContent());
+            // Verify appointment exists before deletion
+            assertTrue(this.appointmentRepository.existsById(appointmentId));
 
-        // Verify appointment is deleted
-        assertFalse(appointmentRepository.existsById(appointmentId));
+            // Act & Assert
+            this.mockMvc.perform(delete("/api/appointments/{id}", appointmentId)
+                            .with(csrf())
+                            .with(user(userDoctor)))
+                    .andExpect(status().isNoContent());
+
+            // Verify appointment is deleted
+            assertFalse(this.appointmentRepository.existsById(appointmentId));
+        }
     }
 
     @Test
-    @WithUserDetails(value = DOCTOR_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
-    void deleteAppointmentAsDoctorForOtherDoctorAppointmentShouldReturnForbidden() throws Exception {
+    void deleteAppointmentAsAnyDoctorForOtherDoctorAppointmentShouldReturnForbidden() throws Exception {
         // Arrange
-        final Doctor currentDoctor = this.doctors.getFirst();
+        for (final Doctor doctor : this.doctors) {
+            // skip the last doctor, it has no appointments
+            if (doctor == this.doctors.getLast()) continue;
 
-        // Find an appointment that belongs to a different doctor
-        final Appointment appointmentOfOtherDoctor = this.appointments.stream()
-                .filter(appointment -> !appointment.getDoctor().getId().equals(currentDoctor.getId()))
-                .findFirst()
-                .orElseThrow(() -> new RuntimeException("No appointment found for other doctor"));
+            // get logged-in user doctor
+            final CustomUser userDoctor = this.testHelper.getLoggedInUser(doctor.getEmail(), UserRole.DOCTOR);
 
-        final Integer appointmentId = appointmentOfOtherDoctor.getId();
+            // Find an appointment that belongs to a different doctor
+            final Appointment appointmentOfOtherDoctor = this.appointments.stream()
+                    .filter(appointment -> !appointment.getDoctor().getId().equals(doctor.getId()))
+                    .findFirst()
+                    .orElseThrow(() -> new RuntimeException("No appointment found for other doctor"));
 
-        // Verify appointment exists before attempted deletion
-        assertTrue(appointmentRepository.existsById(appointmentId));
+            final Integer appointmentId = appointmentOfOtherDoctor.getId();
 
-        // Act & Assert
-        mockMvc.perform(delete("/api/appointments/{id}", appointmentId).with(csrf()))
-                .andExpect(status().isForbidden());
+            // Verify appointment exists before attempted deletion
+            assertTrue(this.appointmentRepository.existsById(appointmentId));
 
-        // Verify appointment still exists (was not deleted)
-        assertTrue(appointmentRepository.existsById(appointmentId));
+            // Act & Assert
+            this.mockMvc.perform(delete("/api/appointments/{id}", appointmentId)
+                            .with(csrf())
+                            .with(user(userDoctor))
+                    ).andExpect(status().isForbidden());
+
+            // Verify appointment still exists (was not deleted)
+            assertTrue(this.appointmentRepository.existsById(appointmentId));
+        }
     }
 
     @Test
-    @WithUserDetails(value = PATIENT_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
-    void deleteAppointmentAsPatientShouldReturnForbidden() throws Exception {
+    void deleteAppointmentAsAnyPatientShouldReturnForbidden() throws Exception {
         // Arrange
-        final Appointment appointmentToDelete = this.appointments.getFirst();
-        final Integer appointmentId = appointmentToDelete.getId();
+        for(final Patient patient : this.patients){
+            // get logged-in user patient
+            final CustomUser userPatient = this.testHelper.getLoggedInUser(patient.getEmail(), UserRole.PATIENT);
+            for(final Appointment appointment : this.appointments){
+                // Verify appointment exists before attempted deletion
+                assertTrue(this.appointmentRepository.existsById(appointment.getId()));
 
-        // Verify appointment exists before attempted deletion
-        assertTrue(appointmentRepository.existsById(appointmentId));
+                // Act & Assert
+                this.mockMvc.perform(delete("/api/appointments/{id}", appointment.getId())
+                                .with(csrf())
+                                .with(user(userPatient))
+                        ).andExpect(status().isForbidden());
 
-        // Act & Assert
-        mockMvc.perform(delete("/api/appointments/{id}", appointmentId).with(csrf()))
-                .andExpect(status().isForbidden());
-
-        // Verify appointment still exists (was not deleted)
-        assertTrue(appointmentRepository.existsById(appointmentId));
+                // Verify appointment still exists (was not deleted)
+                assertTrue(this.appointmentRepository.existsById(appointment.getId()));
+            }
+        }
     }
 
     @Test
@@ -299,10 +317,10 @@ class AppointmentApiControllerTest {
         final Integer nonExistentId = 99999;
 
         // Verify appointment does not exist
-        assertFalse(appointmentRepository.existsById(nonExistentId));
+        assertFalse(this.appointmentRepository.existsById(nonExistentId));
 
         // Act & Assert
-        mockMvc.perform(delete("/api/appointments/{id}", nonExistentId).with(csrf()))
+        this.mockMvc.perform(delete("/api/appointments/{id}", nonExistentId).with(csrf()))
                 .andExpect(status().isNotFound());
     }
 
@@ -313,10 +331,10 @@ class AppointmentApiControllerTest {
         final Integer nonExistentId = 99999;
 
         // Verify appointment does not exist
-        assertFalse(appointmentRepository.existsById(nonExistentId));
+        assertFalse(this.appointmentRepository.existsById(nonExistentId));
 
         // Act & Assert
-        mockMvc.perform(delete("/api/appointments/{id}", nonExistentId).with(csrf()))
+        this.mockMvc.perform(delete("/api/appointments/{id}", nonExistentId).with(csrf()))
                 .andExpect(status().isNotFound());
     }
 }
