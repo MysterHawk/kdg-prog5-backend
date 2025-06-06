@@ -29,16 +29,16 @@ public class AppointmentController {
     public ModelAndView getAppointmentPage(
             @PathVariable("id") final int id,
             @AuthenticationPrincipal final CustomUser userDetails) {
-        LOGGER.info("Called appointment page with id {}", id);
+        this.LOGGER.info("Called appointment page with id {}", id);
 
-        final Appointment appointment = appointmentService.getAppointmentById(
+        final Appointment appointment = this.appointmentService.getAppointmentById(
                 id,
                 userDetails.getRole(),
                 userDetails.getDoctor_id(),
                 userDetails.getPatient_id()
         );
 
-        LOGGER.debug("appointment: {}", appointment);
+        this.LOGGER.debug("appointment: {}", appointment);
 
         final ModelAndView model = new ModelAndView("appointment");
         model.addObject("appointment", appointment);
@@ -49,21 +49,21 @@ public class AppointmentController {
     @GetMapping
     @PreAuthorize("@authorizationService.canReadAllAppointments(principal)")
     public String getAppointmentsPage() {
-        LOGGER.info("Called appointments page");
+        this.LOGGER.info("Called appointments page");
         return "all_appointments";
     }
 
     @GetMapping("new")
     @PreAuthorize("@authorizationService.canCreateAppointment(principal)")
     public String getNewAppointmentPage() {
-        LOGGER.info("Called new appointment page");
+        this.LOGGER.info("Called new appointment page");
         return "create_appointment";
     }
 
     @GetMapping("edit/{id}")
     @PreAuthorize("@authorizationService.canUpdateAppointment(principal, #id)")
     public ModelAndView getEditAppointmentPage(@PathVariable("id") final int id) {
-        LOGGER.info("Called edit appointment page with id {}", id);
+        this.LOGGER.info("Called edit appointment page with id {}", id);
 
         final ModelAndView model = new ModelAndView("update_appointment");
         model.addObject("appointment_id", id);

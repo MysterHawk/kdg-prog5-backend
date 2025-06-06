@@ -34,27 +34,27 @@ public class PatientApiController {
             @PathVariable final Integer id,
             @RequestBody @Valid final PatchPatientDto patientDto,
             @AuthenticationPrincipal final CustomUser userDetails) {
-        LOGGER.info("updatePatient api called");
+        this.LOGGER.info("updatePatient api called");
 
-        patientService.updatePatient(
-                patientService.getPatientById(id, userDetails.getRole()),
-                patientMapper.patchDtoToPatient(patientDto)
+        this.patientService.updatePatient(
+                this.patientService.getPatientById(id, userDetails.getRole()),
+                this.patientMapper.patchDtoToPatient(patientDto)
         );
 
         return ResponseEntity.noContent().build(); // 204 No Content
     }
 
-    @GetMapping()
+    @GetMapping
     @PreAuthorize("@authorizationService.canReadAllPatients(principal)")
     public ResponseEntity<List<PatientDto>> getAllPatients(@AuthenticationPrincipal final CustomUser userDetails) {
-        LOGGER.info("getAllPatients api called");
+        this.LOGGER.info("getAllPatients api called");
 
-        final List<PatientDto> patients = patientService
+        final List<PatientDto> patients = this.patientService
                 .getAllPatients(
                         userDetails.getRole(),
                         userDetails.getPatient_id()
                 ).stream()
-                .map(patientMapper::toPatientDto)
+                .map(this.patientMapper::toPatientDto)
                 .toList();
 
         if(patients.isEmpty()){
@@ -67,10 +67,10 @@ public class PatientApiController {
     @GetMapping("/{id}")
     @PreAuthorize("@authorizationService.canReadPatient(principal, #id)")
     public ResponseEntity<PatientDto> getPatientById(@PathVariable final Integer id, @AuthenticationPrincipal final CustomUser userDetails) {
-        LOGGER.info("getPatientById api called");
+        this.LOGGER.info("getPatientById api called");
         return ResponseEntity.ok(
-                patientMapper.toPatientDto(
-                        patientService.getPatientById(id, userDetails.getRole())
+                this.patientMapper.toPatientDto(
+                        this.patientService.getPatientById(id, userDetails.getRole())
                 )
         ); // 200 OK
     }
@@ -78,10 +78,10 @@ public class PatientApiController {
     @DeleteMapping("/{id}")
     @PreAuthorize("@authorizationService.canDeletePatient(principal, #id)")
     public ResponseEntity<Void> deletePatient(@PathVariable final Integer id, @AuthenticationPrincipal final CustomUser userDetails) {
-        LOGGER.info("deletePatient api called");
+        this.LOGGER.info("deletePatient api called");
 
-        patientService.deletePatient(
-                patientService.getPatientById(id, userDetails.getRole())
+        this.patientService.deletePatient(
+                this.patientService.getPatientById(id, userDetails.getRole())
         );
 
         return ResponseEntity.noContent().build(); // 204 No Content
@@ -90,11 +90,11 @@ public class PatientApiController {
     @PostMapping
     @PreAuthorize("@authorizationService.canCreatePatient(principal)")
     public ResponseEntity<PatientDto> createPatient(@RequestBody @Valid final PatientDto patientDto) {
-        LOGGER.info("createPatient api called");
+        this.LOGGER.info("createPatient api called");
         return ResponseEntity.status(HttpStatus.CREATED).body(
-                patientMapper.toPatientDto(
-                        patientService.createPatient(
-                                patientMapper.toPatient(patientDto)
+                this.patientMapper.toPatientDto(
+                        this.patientService.createPatient(
+                                this.patientMapper.toPatient(patientDto)
                         )
                 )
         ); // 201 Created

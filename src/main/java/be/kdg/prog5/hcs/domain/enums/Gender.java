@@ -17,7 +17,7 @@ public enum Gender {
     }
 
     public static Gender fromValue(final String value) {
-        for (Gender gender : Gender.values()) {
+        for (final Gender gender : Gender.values()) {
             if (gender.value.equalsIgnoreCase(value)) {
                 return gender;
             }

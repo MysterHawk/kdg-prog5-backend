@@ -38,21 +38,21 @@ public class UserDetailsServiceImpl implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(final String username) throws UsernameNotFoundException {
-        LOGGER.info("Loading user by username: {}", username);
+        this.LOGGER.info("Loading user by username: {}", username);
 
-        User user = userRepository.findByUsername(username)
+        final User user = this.userRepository.findByUsername(username)
                 .orElseThrow(() -> new UsernameNotFoundException("No user found with username: " + username));
 
-        Set<GrantedAuthority> authorities = new HashSet<>();
+        final Set<GrantedAuthority> authorities = new HashSet<>();
         authorities.add(new SimpleGrantedAuthority("ROLE_" + user.getRole().name()));
 
-        Integer doctorId = (user.getDoctor() != null) ? user.getDoctor().getId() : null;
-        Integer patientId = (user.getPatient() != null) ? user.getPatient().getId() : null;
+        final Integer doctorId = (user.getDoctor() != null) ? user.getDoctor().getId() : null;
+        final Integer patientId = (user.getPatient() != null) ? user.getPatient().getId() : null;
 
-        LOGGER.info("User found: {}", user);
-        LOGGER.info("Authorities: {}", authorities);
-        LOGGER.info("Doctor ID: {}", doctorId);
-        LOGGER.info("Patient ID: {}", patientId);
+        this.LOGGER.info("User found: {}", user);
+        this.LOGGER.info("Authorities: {}", authorities);
+        this.LOGGER.info("Doctor ID: {}", doctorId);
+        this.LOGGER.info("Patient ID: {}", patientId);
 
         return new CustomUser(
                 user.getId(),

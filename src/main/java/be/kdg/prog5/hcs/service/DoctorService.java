@@ -36,15 +36,15 @@ public class DoctorService {
     }
 
     private Optional<Doctor> getDoctorByEmail(@NotNull final String email) {
-        return doctorRepository.findByEmail(email);
+        return this.doctorRepository.findByEmail(email);
     }
 
     public List<Doctor> getAllDoctors(@NotNull final UserRole role, final Integer doctorId) {
-        LOGGER.info("Getting all doctors");
-        final List<Doctor> doctors = getDoctorsByRole(role, doctorId);
+        this.LOGGER.info("Getting all doctors");
+        final List<Doctor> doctors = this.getDoctorsByRole(role, doctorId);
 
-        LOGGER.info("Found {} doctors", doctors.size());
-        LOGGER.debug("Found doctors: {}", doctors);
+        this.LOGGER.info("Found {} doctors", doctors.size());
+        this.LOGGER.debug("Found doctors: {}", doctors);
 
         return doctors;
     }
@@ -54,23 +54,23 @@ public class DoctorService {
             if (doctorId == null)
                 throw new IllegalArgumentException("doctorId cannot be null");
             // If current user is a doctor, return only their own record
-            return Collections.singletonList(getDoctorById(doctorId, role));
+            return Collections.singletonList(this.getDoctorById(doctorId, role));
         } else {
             // Otherwise, return all doctors
-            return doctorRepository.findAll();
+            return this.doctorRepository.findAll();
         }
     }
 
     public Doctor getDoctorById(@NotNull final Integer id, @NotNull final UserRole role) {
-        LOGGER.info("Getting doctor with id {}", id);
-        final Doctor doctor = getDoctorByRole(id, role);
-        LOGGER.debug("Found doctor {}", doctor);
+        this.LOGGER.info("Getting doctor with id {}", id);
+        final Doctor doctor = this.getDoctorByRole(id, role);
+        this.LOGGER.debug("Found doctor {}", doctor);
         return doctor;
     }
 
     private Doctor getDoctorByRole(@NotNull final Integer id, @NotNull final UserRole role) throws NotFoundException, IllegalArgumentException {
         if (role.isPatient() || role.isDoctor() || role.isAdmin()) {
-            return doctorRepository.findById(id).orElseThrow(() -> NotFoundException.forPatient(id));
+            return this.doctorRepository.findById(id).orElseThrow(() -> NotFoundException.forPatient(id));
         } else {
             throw new IllegalArgumentException("Other roles still not implemented in getDoctorById");
         }
@@ -84,12 +84,12 @@ public class DoctorService {
     }
 
     public Doctor createDoctor(@NotNull final Doctor doctor){
-        LOGGER.info("Creating doctor {}", doctor);
+        this.LOGGER.info("Creating doctor {}", doctor);
 
         // Check if the email is already in use in case throw an error
-        checkEmailConflictNewDoctor(doctor.getEmail());
+        this.checkEmailConflictNewDoctor(doctor.getEmail());
 
-        return doctorRepository.save(doctor);
+        return this.doctorRepository.save(doctor);
     }
 
     private <T> void updateIfChanged(@NotNull final Supplier<T> getter, @NotNull final Consumer<T> setter, @NotNull final T newValue) {
@@ -108,29 +108,29 @@ public class DoctorService {
     }
 
     public void updateDoctor(@NotNull final Doctor oldDoctor, @NotNull final Doctor updatedDoctor) throws AccessDeniedException {
-        LOGGER.info("Updating doctor with id {}", oldDoctor.getId());
+        this.LOGGER.info("Updating doctor with id {}", oldDoctor.getId());
 
         // Check if the email is already in use in case throw an error
-        checkEmailConflictExistingDoctor(oldDoctor.getId(), updatedDoctor.getEmail());
+        this.checkEmailConflictExistingDoctor(oldDoctor.getId(), updatedDoctor.getEmail());
 
         // Update fields if they are different from the current ones
-        updateIfChanged(oldDoctor::getName, oldDoctor::setName, updatedDoctor.getName());
-        updateIfChanged(oldDoctor::getSurname, oldDoctor::setSurname, updatedDoctor.getSurname());
-        updateIfChanged(oldDoctor::getEmail, oldDoctor::setEmail, updatedDoctor.getEmail());
-        updateIfChanged(oldDoctor::getBirthDate, oldDoctor::setBirthDate, updatedDoctor.getBirthDate());
-        updateIfChanged(oldDoctor::getGender, oldDoctor::setGender, updatedDoctor.getGender());
+        this.updateIfChanged(oldDoctor::getName, oldDoctor::setName, updatedDoctor.getName());
+        this.updateIfChanged(oldDoctor::getSurname, oldDoctor::setSurname, updatedDoctor.getSurname());
+        this.updateIfChanged(oldDoctor::getEmail, oldDoctor::setEmail, updatedDoctor.getEmail());
+        this.updateIfChanged(oldDoctor::getBirthDate, oldDoctor::setBirthDate, updatedDoctor.getBirthDate());
+        this.updateIfChanged(oldDoctor::getGender, oldDoctor::setGender, updatedDoctor.getGender());
 
-        doctorRepository.save(oldDoctor);
+        this.doctorRepository.save(oldDoctor);
 
     }
 
     // admin only other users can't touch this
     public void deleteDoctor(@NotNull final Doctor doctor){
-        LOGGER.info("Deleting doctor {}", doctor);
+        this.LOGGER.info("Deleting doctor {}", doctor);
 
         // Delete the associated user if it exists
-        userService.deleteDoctor(doctor);
+        this.userService.deleteDoctor(doctor);
 
-        doctorRepository.delete(doctor);
+        this.doctorRepository.delete(doctor);
     }
 }

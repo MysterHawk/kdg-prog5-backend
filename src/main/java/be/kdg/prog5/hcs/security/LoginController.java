@@ -12,7 +12,7 @@ public class LoginController {
 
     @GetMapping("/login")
     public String showLogin() {
-        LOGGER.info("GET /login");
+        this.LOGGER.info("GET /login");
         return "login";
     }
 }

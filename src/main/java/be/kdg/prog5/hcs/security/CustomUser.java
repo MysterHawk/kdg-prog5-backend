@@ -30,14 +30,14 @@ public class CustomUser extends User {
 
     // helper functions to make life easier in the authentication service
     public boolean isPatient() {
-        return role.isPatient();
+        return this.role.isPatient();
     }
 
     public boolean isDoctor() {
-        return role.isDoctor();
+        return this.role.isDoctor();
     }
 
     public boolean isAdmin() {
-        return role.isAdmin();
+        return this.role.isAdmin();
     }
 }

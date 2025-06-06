@@ -40,25 +40,25 @@ class AppointmentRepositoryTest {
 
     @BeforeEach
     void setUp() {
-        this.patients = testHelper.createPatients();
-        this.doctors = testHelper.createDoctors();
-        this.appointments = testHelper.createAppointments(doctors, patients);
-        this.ListPrescriptions = testHelper.createPrescriptions(appointments);
+        this.patients = this.testHelper.createPatients();
+        this.doctors = this.testHelper.createDoctors();
+        this.appointments = this.testHelper.createAppointments(this.doctors, this.patients);
+        this.ListPrescriptions = this.testHelper.createPrescriptions(this.appointments);
     }
 
     @AfterEach
     void tearDown() {
-        testHelper.cleanUp();
+        this.testHelper.cleanUp();
     }
 
     @Test
     void shouldRetrieveAppointmentWithAssociatedEntities() {
         // Arrange
-        final Doctor doctor = doctors.getFirst();
-        final Patient patient = patients.getFirst();
-        final List<Prescription> prescription = ListPrescriptions.getFirst();
+        final Doctor doctor = this.doctors.getFirst();
+        final Patient patient = this.patients.getFirst();
+        final List<Prescription> prescription = this.ListPrescriptions.getFirst();
 
-        final Appointment fetchedAppointment  = appointmentRepository.searchAllAppointments(doctor.getName()).getFirst();
+        final Appointment fetchedAppointment  = this.appointmentRepository.searchAllAppointments(doctor.getName()).getFirst();
 
         // Assert
         assertEquals(doctor, fetchedAppointment.getDoctor());
@@ -80,7 +80,7 @@ class AppointmentRepositoryTest {
         );
 
         // Act
-        final Executable action = () -> appointmentRepository.save(invalidAppointment);
+        final Executable action = () -> this.appointmentRepository.save(invalidAppointment);
 
         // Assert
         assertThrows(DataIntegrityViolationException.class, action);
@@ -89,18 +89,18 @@ class AppointmentRepositoryTest {
     @Test
     void shouldDeleteAppointment() {
         // Arrange
-        final Appointment appointment = appointments.getFirst();
-        final Appointment toBeDeleted = appointmentRepository.findById(appointment.getId()).orElseThrow();
+        final Appointment appointment = this.appointments.getFirst();
+        final Appointment toBeDeleted = this.appointmentRepository.findById(appointment.getId()).orElseThrow();
 
         // Act
-        appointmentRepository.delete(toBeDeleted);
+        this.appointmentRepository.delete(toBeDeleted);
 
         // Assert
         // Ensure that the appointment is deleted
-        assertTrue(appointmentRepository.findById(toBeDeleted.getId()).isEmpty());
-        assertTrue(prescriptionRepository.findByAppointment(toBeDeleted).isEmpty());
+        assertTrue(this.appointmentRepository.findById(toBeDeleted.getId()).isEmpty());
+        assertTrue(this.prescriptionRepository.findByAppointment(toBeDeleted).isEmpty());
         // Ensure that the associated entities are not deleted
-        assertEquals(TOTAL_DOCTORS, doctorRepository.findAll().size());
-        assertEquals(TOTAL_PATIENTS, patientRepository.findAll().size());
+        assertEquals(TOTAL_DOCTORS, this.doctorRepository.findAll().size());
+        assertEquals(TOTAL_PATIENTS, this.patientRepository.findAll().size());
     }
 }

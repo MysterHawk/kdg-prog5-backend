@@ -27,8 +27,8 @@ public class RegisterController {
     public String registerNewUser(
             @Valid final NewUserViewModel userViewModel,
             final HttpServletRequest request) throws ServletException {
-        LOGGER.info("Registering new user: {}", userViewModel.getUsername());
-        userService.createNewUser(
+        this.LOGGER.info("Registering new user: {}", userViewModel.getUsername());
+        this.userService.createNewUser(
                 userViewModel.getUsername(),
                 userViewModel.getPassword(),
                 userViewModel.getEmail(),

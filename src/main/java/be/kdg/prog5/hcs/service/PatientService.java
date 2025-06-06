@@ -24,38 +24,37 @@ import java.util.function.Supplier;
 public class PatientService {
     private final Logger LOGGER = LoggerFactory.getLogger(PatientService.class);
     private final PatientRepository patientRepository;
-    ;
     private final UserService userService;
 
-    public PatientService(final PatientRepository patientRepository, UserService userService) {
+    public PatientService(final PatientRepository patientRepository, final UserService userService) {
         this.patientRepository = patientRepository;
         this.userService = userService;
     }
 
     private Optional<Patient> getPatientByEmail(@NotNull final String email){
-        return patientRepository.findByEmail(email);
+        return this.patientRepository.findByEmail(email);
     }
 
     public List<Patient> getAllPatients(@NotNull final UserRole role, final Integer patientId){
-        LOGGER.info("Getting all patients");
+        this.LOGGER.info("Getting all patients");
 
-        final List<Patient> allPatients = getPatientsByRole(role, patientId);
+        final List<Patient> allPatients = this.getPatientsByRole(role, patientId);
 
-        LOGGER.info("Found {} patients", allPatients.size());
-        LOGGER.debug("Found {} patients", allPatients);
+        this.LOGGER.info("Found {} patients", allPatients.size());
+        this.LOGGER.debug("Found {} patients", allPatients);
         return allPatients;
     }
 
     private List<Patient> getPatientsByRole(@NotNull final UserRole role, final Integer patientId) throws NotFoundException, IllegalArgumentException {
         if (role.isAdmin() || role.isDoctor()) {
             // if you are a doctor or admin, return all patients
-            return patientRepository.findAll();
+            return this.patientRepository.findAll();
         } else if (role.isPatient()) {
             if (patientId == null) {
                 throw new IllegalArgumentException("Patient id cannot be null");
             }
             // if you are a patient, only return yourself as a result for privacy of others
-            return List.of(patientRepository.findById(patientId)
+            return List.of(this.patientRepository.findById(patientId)
                     .orElseThrow(() -> NotFoundException.forPatient(patientId)));
         } else {
             throw new IllegalArgumentException("Other roles still not implemented in getAllPatients");
@@ -63,33 +62,33 @@ public class PatientService {
     }
 
     public Patient getPatientById(@NotNull final Integer id, @NotNull final UserRole role){
-        LOGGER.info("Getting patient with id {}", id);
-        final Patient patient = getPatientByRole(id, role);
-        LOGGER.debug("Found patient {}", patient);
+        this.LOGGER.info("Getting patient with id {}", id);
+        final Patient patient = this.getPatientByRole(id, role);
+        this.LOGGER.debug("Found patient {}", patient);
         return patient;
     }
 
     private Patient getPatientByRole(@NotNull final Integer id, @NotNull final UserRole role) throws NotFoundException, IllegalArgumentException {
         if (role.isPatient() || role.isDoctor() || role.isAdmin()) {
-            return patientRepository.findById(id).orElseThrow(() -> NotFoundException.forPatient(id));
+            return this.patientRepository.findById(id).orElseThrow(() -> NotFoundException.forPatient(id));
         } else {
             throw new IllegalArgumentException("Other roles still not implemented in getPatientById");
         }
     }
 
-    private void checkEmailConflictNewPatient(@NotNull String email) throws ConflictException {
+    private void checkEmailConflictNewPatient(@NotNull final String email) throws ConflictException {
         this.getPatientByEmail(email).ifPresent(p -> {
             throw ConflictException.forPatientEmail(email);
         });
     }
 
     public Patient createPatient(@NotNull final Patient newPatient) throws ConflictException {
-        LOGGER.info("Saving patient {}", newPatient);
+        this.LOGGER.info("Saving patient {}", newPatient);
 
         // Check if the email is already in use in case throw an error
-        checkEmailConflictNewPatient(newPatient.getEmail());
+        this.checkEmailConflictNewPatient(newPatient.getEmail());
 
-        return patientRepository.save(newPatient);
+        return this.patientRepository.save(newPatient);
     }
 
     private <T> void updateIfChanged(@NotNull final Supplier<T> getter, @NotNull final Consumer<T> setter, @NotNull final T newValue) {
@@ -109,28 +108,28 @@ public class PatientService {
 
     // update a patient using a patch method
     public void updatePatient(@NotNull final Patient oldPatient, @NotNull final Patient updatedPatient){
-        LOGGER.info("Updating patient with id {}", oldPatient.getId());
+        this.LOGGER.info("Updating patient with id {}", oldPatient.getId());
 
         // Check if the email is already in use in case throw an error
-        checkEmailConflictExistingPatient(oldPatient.getId(), updatedPatient.getEmail());
+        this.checkEmailConflictExistingPatient(oldPatient.getId(), updatedPatient.getEmail());
 
         // compare the new patient with the old patient and update the fields that are different
-        updateIfChanged(oldPatient::getName, oldPatient::setName, updatedPatient.getName());
-        updateIfChanged(oldPatient::getSurname, oldPatient::setSurname, updatedPatient.getSurname());
-        updateIfChanged(oldPatient::getGender, oldPatient::setGender, updatedPatient.getGender());
-        updateIfChanged(oldPatient::getBirthDate, oldPatient::setBirthDate, updatedPatient.getBirthDate());
-        updateIfChanged(oldPatient::getEmail, oldPatient::setEmail, updatedPatient.getEmail());
+        this.updateIfChanged(oldPatient::getName, oldPatient::setName, updatedPatient.getName());
+        this.updateIfChanged(oldPatient::getSurname, oldPatient::setSurname, updatedPatient.getSurname());
+        this.updateIfChanged(oldPatient::getGender, oldPatient::setGender, updatedPatient.getGender());
+        this.updateIfChanged(oldPatient::getBirthDate, oldPatient::setBirthDate, updatedPatient.getBirthDate());
+        this.updateIfChanged(oldPatient::getEmail, oldPatient::setEmail, updatedPatient.getEmail());
 
-        patientRepository.save(oldPatient);
+        this.patientRepository.save(oldPatient);
 
     }
 
     public void deletePatient(@NotNull final Patient patient) {
-        LOGGER.info("Deleting patient {}", patient);
+        this.LOGGER.info("Deleting patient {}", patient);
 
         // Delete the associated user if it exists
-        userService.deletePatient(patient);
+        this.userService.deletePatient(patient);
 
-        patientRepository.delete(patient);
+        this.patientRepository.delete(patient);
     }
 }

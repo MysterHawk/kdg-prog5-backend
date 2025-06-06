@@ -1,7 +1,7 @@
 package be.kdg.prog5.hcs.domain.exception;
 
 public class ConflictException extends RuntimeException {
-    public ConflictException(String message) {
+    public ConflictException(final String message) {
         super(message);
     }
 

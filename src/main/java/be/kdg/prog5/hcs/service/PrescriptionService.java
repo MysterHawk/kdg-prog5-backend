@@ -33,7 +33,7 @@ public class PrescriptionService {
     }
 
     private Optional<Prescription> exists(@NotNull final Prescription prescription){
-        return prescriptionRepository.findByAppointmentAndPrescriptionTypeAndQuantityAndNameAndDescription(
+        return this.prescriptionRepository.findByAppointmentAndPrescriptionTypeAndQuantityAndNameAndDescription(
                 prescription.getAppointment(),
                 prescription.getPrescriptionType(),
                 prescription.getQuantity(),
@@ -49,46 +49,41 @@ public class PrescriptionService {
     }
 
     public Prescription createPrescription(@NotNull final Prescription prescription) {
-        LOGGER.info("Adding prescription: {}", prescription);
+        this.LOGGER.info("Adding prescription: {}", prescription);
 
         // check if the prescription already exists for the same appointment
-        checkDuplicateNewPrescription(prescription);
+        this.checkDuplicateNewPrescription(prescription);
 
-        return prescriptionRepository.save(prescription);
+        return this.prescriptionRepository.save(prescription);
     }
 
     public Prescription getPrescriptionById(@NotNull final Integer id, @NotNull final UserRole role){
-        LOGGER.info("Getting prescription by id: {}", id);
-        return getPrescriptionByRole(id, role);
+        this.LOGGER.info("Getting prescription by id: {}", id);
+        return this.getPrescriptionByRole(id, role);
     }
 
     private Prescription getPrescriptionByRole(@NotNull final Integer id, @NotNull final UserRole role) throws NotFoundException, IllegalArgumentException {
         if (role.isAdmin() || role.isDoctor() || role.isPatient()) {
-            return prescriptionRepository.findById(id)
+            return this.prescriptionRepository.findById(id)
                     .orElseThrow(() -> {
-                        LOGGER.error("Prescription not found with id: {}", id);
+                        this.LOGGER.error("Prescription not found with id: {}", id);
                         return NotFoundException.forPrescription(id);
                     });
         } else {
-            LOGGER.error("User role is not authorized to get prescription by id: {}", id);
+            this.LOGGER.error("User role is not authorized to get prescription by id: {}", id);
             throw new IllegalArgumentException("User role is not authorized");
         }
     }
 
     public List<Prescription> mapPrescriptionIds(@NotNull final List<Integer> ids, @NotNull final UserRole role) throws NotFoundException {
-        if (ids.isEmpty()) {
-            LOGGER.info("Prescription IDs list is null or empty");
-            return new ArrayList<>(); // this is for mapstruct to work properly
-        }
-
-        LOGGER.info("Mapping prescription IDs: {}", ids);
+        this.LOGGER.info("Mapping prescription IDs: {}", ids);
         return ids.stream()
                 .map(id -> {
-                    LOGGER.info("Looking up prescription with ID: {}", id);
+                    this.LOGGER.info("Looking up prescription with ID: {}", id);
                     try {
                         return this.getPrescriptionById(id, role);
-                    } catch (NotFoundException e) {
-                        LOGGER.error("Prescription not found with ID: {}", id, e);
+                    } catch (final NotFoundException e) {
+                        this.LOGGER.error("Prescription not found with ID: {}", id, e);
                         throw e; // Re-throw to ensure it propagates
                     }
                 })
@@ -96,8 +91,8 @@ public class PrescriptionService {
     }
 
     public void deletePrescription(@NotNull final Prescription prescription){
-        LOGGER.info("Deleting prescription: {}", prescription);
-        prescriptionRepository.delete(prescription);
+        this.LOGGER.info("Deleting prescription: {}", prescription);
+        this.prescriptionRepository.delete(prescription);
     }
 
     private void checkDuplicateExistingPrescription(@NotNull final Prescription prescription) throws ConflictException {
@@ -109,10 +104,10 @@ public class PrescriptionService {
     }
 
     public void updatePrescription(@NotNull final Prescription oldPrescription, @NotNull final Prescription updatedPrescription) {
-        LOGGER.info("Updating prescription: {}", updatedPrescription);
+        this.LOGGER.info("Updating prescription: {}", updatedPrescription);
 
         // check if another prescription with the same data already exists
-        checkDuplicateExistingPrescription(updatedPrescription);
+        this.checkDuplicateExistingPrescription(updatedPrescription);
 
         // override the data
         oldPrescription.setName(updatedPrescription.getName());
@@ -121,13 +116,13 @@ public class PrescriptionService {
         oldPrescription.setPrescriptionType(updatedPrescription.getPrescriptionType());
 
         if (updatedPrescription.getAppointment() != null) {
-            int appointmentId = updatedPrescription.getAppointment().getId();
-            Appointment realAppointment = appointmentRepository.findById(appointmentId)
+            final int appointmentId = updatedPrescription.getAppointment().getId();
+            final Appointment realAppointment = this.appointmentRepository.findById(appointmentId)
                     .orElseThrow(() -> NotFoundException.forAppointment(appointmentId));
             oldPrescription.setAppointment(realAppointment);
         }
 
-        prescriptionRepository.save(oldPrescription);
+        this.prescriptionRepository.save(oldPrescription);
     }
 
 }

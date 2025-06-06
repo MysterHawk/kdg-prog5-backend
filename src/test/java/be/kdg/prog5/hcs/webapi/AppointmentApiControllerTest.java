@@ -3,10 +3,12 @@ package be.kdg.prog5.hcs.webapi;
 import be.kdg.prog5.hcs.TestHelper;
 import be.kdg.prog5.hcs.domain.Doctor;
 import be.kdg.prog5.hcs.domain.Patient;
+import be.kdg.prog5.hcs.domain.enums.UserRole;
+import be.kdg.prog5.hcs.security.CustomUser;
 import be.kdg.prog5.hcs.webapi.dto.AppointmentDto;
+import be.kdg.prog5.hcs.webapi.dto.PatchAppointmentDto;
 import be.kdg.prog5.hcs.webapi.dto.mapper.AppointmentMapper;
 import be.kdg.prog5.hcs.domain.Appointment;
-import be.kdg.prog5.hcs.domain.User;
 import be.kdg.prog5.hcs.repository.AppointmentRepository;
 import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.AfterEach;
@@ -21,6 +23,7 @@ import org.springframework.security.test.context.support.WithUserDetails;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -29,8 +32,8 @@ import static be.kdg.prog5.hcs.TestHelper.*;
 import static be.kdg.prog5.hcs.constants.AppointmentTestConstants.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
@@ -52,22 +55,22 @@ class AppointmentApiControllerTest {
 
     @BeforeEach
     void setUp() {
-        this.patients = testHelper.createPatients();
-        this.doctors = testHelper.createDoctors();
-        testHelper.createUserAdmin();
-        this.appointments = testHelper.createAppointments(doctors, patients);
+        this.patients = this.testHelper.createPatients();
+        this.doctors = this.testHelper.createDoctors();
+        this.testHelper.createUserAdmin();
+        this.appointments = this.testHelper.createAppointments(this.doctors, this.patients);
     }
 
     @AfterEach
     void tearDown() {
-        testHelper.cleanUp();
+        this.testHelper.cleanUp();
     }
 
-    private void compareAppointments(List<Appointment> expectedAppointments, int expectedSize, String searchTerm) throws Exception {
+    private void compareAppointments(final List<Appointment> expectedAppointments, final int expectedSize, final String searchTerm) throws Exception {
         // Arrange
         // Convert expected appointments to DTOs for comparison
         final List<AppointmentDto> expectedAppointmentDtos = expectedAppointments.stream()
-                .map(appointmentMapper::toAppointmentDto)
+                .map(this.appointmentMapper::toAppointmentDto)
                 .toList();
 
         // Act & Assert
@@ -81,7 +84,7 @@ class AppointmentApiControllerTest {
         // Extract the JSON response as string
         final String jsonResponse = mvcResult.getResponse().getContentAsString();
         // Convert JSON to List of AppointmentDto objects
-        final List<AppointmentDto> actualAppointmentDtos = testHelper.convertJsonToAppointmentDto(jsonResponse);
+        final List<AppointmentDto> actualAppointmentDtos = this.testHelper.convertJsonToAppointmentDto(jsonResponse);
 
         // Assert - compare DTOs directly
         assertEquals(expectedSize, actualAppointmentDtos.size());
@@ -96,7 +99,7 @@ class AppointmentApiControllerTest {
         final List<Appointment> expectedAppointments = this.appointmentRepository.findAll();
 
         // Act & Assert
-        compareAppointments(expectedAppointments, TOTAL_APPOINTMENTS, "");
+        this.compareAppointments(expectedAppointments, TOTAL_APPOINTMENTS, "");
     }
 
     @Test
@@ -108,7 +111,7 @@ class AppointmentApiControllerTest {
         final List<Appointment> expectedAppointments = this.appointmentRepository.findAllAppointmentsByDoctor(doctor);
 
         // Act & Assert
-        compareAppointments(expectedAppointments, APPOINTMENTS_PER_DOCTOR, "");
+        this.compareAppointments(expectedAppointments, APPOINTMENTS_PER_DOCTOR, "");
     }
 
     @Test
@@ -120,7 +123,7 @@ class AppointmentApiControllerTest {
         final List<Appointment> expectedAppointments = this.appointmentRepository.findAllAppointmentsByPatient(patient);
 
         // Act & Assert
-        compareAppointments(expectedAppointments, APPOINTMENTS_FIRST_PATIENT, "");
+        this.compareAppointments(expectedAppointments, APPOINTMENTS_FIRST_PATIENT, "");
     }
 
     @Test
@@ -132,7 +135,7 @@ class AppointmentApiControllerTest {
         final List<Appointment> expectedAppointments = this.appointmentRepository.findAllByDoctorName(doctor.getName());
 
         // Act & Assert
-        compareAppointments(expectedAppointments, APPOINTMENTS_SECOND_PATIENT, doctor.getName());
+        this.compareAppointments(expectedAppointments, APPOINTMENTS_SECOND_PATIENT, doctor.getName());
     }
 
     @Test
@@ -148,7 +151,7 @@ class AppointmentApiControllerTest {
                 .findAllByPatientEmailAndDoctor(patient.getEmail(), doctor);
 
         // Act & Assert
-        compareAppointments(expectedAppointments, SINGLE_APPOINTMENT, patient.getEmail());
+        this.compareAppointments(expectedAppointments, SINGLE_APPOINTMENT, patient.getEmail());
     }
 
     @Test
@@ -164,11 +167,10 @@ class AppointmentApiControllerTest {
                 .findAllByDoctorNameAndPatient(doctor.getName(), patient);
 
         // Act & Assert
-        compareAppointments(expectedAppointments, SINGLE_APPOINTMENT, doctor.getName());
+        this.compareAppointments(expectedAppointments, SINGLE_APPOINTMENT, doctor.getName());
     }
 
     @Test
-    @Transactional
     @WithUserDetails(value = ADMIN_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void searchAppointmentsForAdminShouldReturnNoAppointments() throws Exception {
         // Arrange
@@ -181,7 +183,6 @@ class AppointmentApiControllerTest {
     }
 
     @Test
-    @Transactional
     @WithUserDetails(value = DOCTOR_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void searchAppointmentsForDoctorShouldReturnNoAppointments() throws Exception {
         // Arrange
@@ -194,7 +195,6 @@ class AppointmentApiControllerTest {
     }
 
     @Test
-    @Transactional
     @WithUserDetails(value = PATIENT_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void searchAppointmentsForPatientShouldReturnNoAppointments() throws Exception {
         // Arrange
@@ -214,14 +214,14 @@ class AppointmentApiControllerTest {
         final Integer appointmentId = appointmentToDelete.getId();
 
         // Verify appointment exists before deletion
-        assertTrue(appointmentRepository.existsById(appointmentId));
+        assertTrue(this.appointmentRepository.existsById(appointmentId));
 
         // Act & Assert
-        mockMvc.perform(delete("/api/appointments/{id}", appointmentId).with(csrf()))
+        this.mockMvc.perform(delete("/api/appointments/{id}", appointmentId).with(csrf()))
                 .andExpect(status().isNoContent());
 
         // Verify appointment is deleted
-        assertFalse(appointmentRepository.existsById(appointmentId));
+        assertFalse(this.appointmentRepository.existsById(appointmentId));
     }
 
     @Test

@@ -15,7 +15,7 @@ public class HomeController {
     // Method to handle the root URL ("/")
     @GetMapping
     public String index() {
-        LOGGER.info("Homepage requested");
+        this.LOGGER.info("Homepage requested");
         return "index";
     }
 }

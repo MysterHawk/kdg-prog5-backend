@@ -46,15 +46,15 @@ class PatientControllerTest {
 
     @BeforeEach
     void setUp() {
-        this.patients = testHelper.createPatients();
-        this.doctors = testHelper.createDoctors();
-        testHelper.createUserAdmin();
-        this.appointments = testHelper.createAppointments(doctors, patients);
+        this.patients = this.testHelper.createPatients();
+        this.doctors = this.testHelper.createDoctors();
+        this.testHelper.createUserAdmin();
+        this.appointments = this.testHelper.createAppointments(this.doctors, this.patients);
     }
 
     @AfterEach
     void tearDown() {
-        testHelper.cleanUp();
+        this.testHelper.cleanUp();
     }
 
     @Test
@@ -63,15 +63,15 @@ class PatientControllerTest {
         // Test as admin user - should have access to every patient
 
         // arrange
-        final CustomUser admin_user = testHelper.getLoggedInUser();
+        final CustomUser admin_user = this.testHelper.getLoggedInUser();
 
-        for (final Patient patient : patients) {
-            final List<Appointment> patientAppointments = appointments.stream()
+        for (final Patient patient : this.patients) {
+            final List<Appointment> patientAppointments = this.appointments.stream()
                     .filter(app -> app.getPatient().getId().equals(patient.getId()))
                     .toList();
 
             // act & assert
-            mockMvc.perform(get("/patients/{id}", patient.getId()).with(csrf())
+            this.mockMvc.perform(get("/patients/{id}", patient.getId()).with(csrf())
                             .with(user(admin_user)))
                     .andExpect(status().isOk())
                     .andExpect(view().name("patient"))
@@ -88,16 +88,16 @@ class PatientControllerTest {
         // Test as each doctor user - each should have access to each patient
 
         // arrange
-        for (final Doctor doctor : doctors) {
-            final CustomUser doctorUser = testHelper.getLoggedInUser(doctor.getEmail(), UserRole.DOCTOR);
+        for (final Doctor doctor : this.doctors) {
+            final CustomUser doctorUser = this.testHelper.getLoggedInUser(doctor.getEmail(), UserRole.DOCTOR);
 
-            for (final Patient patient : patients) {
-                final List<Appointment> patientAppointments = appointments.stream()
+            for (final Patient patient : this.patients) {
+                final List<Appointment> patientAppointments = this.appointments.stream()
                         .filter(app -> app.getPatient().getId().equals(patient.getId()))
                         .toList();
 
                 // act & assert
-                mockMvc.perform(get("/patients/{id}", patient.getId()).with(csrf())
+                this.mockMvc.perform(get("/patients/{id}", patient.getId()).with(csrf())
                                 .with(user(doctorUser)))
                         .andExpect(status().isOk())
                         .andExpect(view().name("patient"))
@@ -115,15 +115,15 @@ class PatientControllerTest {
         // Test as patient should have access to their data
 
         // arrange
-        for(final Patient patient : patients) {
-            final List<Appointment> patientAppointments = appointments.stream()
+        for(final Patient patient : this.patients) {
+            final List<Appointment> patientAppointments = this.appointments.stream()
                     .filter(app -> app.getPatient().getId().equals(patient.getId()))
                     .toList();
 
-            final CustomUser patient_user = testHelper.getLoggedInUser(patient.getEmail(), UserRole.PATIENT);
+            final CustomUser patient_user = this.testHelper.getLoggedInUser(patient.getEmail(), UserRole.PATIENT);
 
             // act & assert
-            mockMvc.perform(get("/patients/{id}", patient.getId()).with(csrf())
+            this.mockMvc.perform(get("/patients/{id}", patient.getId()).with(csrf())
                             .with(user(patient_user)))
                     .andExpect(status().isOk())
                     .andExpect(view().name("patient"))
@@ -139,17 +139,17 @@ class PatientControllerTest {
         // Test as patient user accessing another patient's record - should be forbidden
 
         // arrange
-        for(final Patient patient : patients) {
+        for(final Patient patient : this.patients) {
             // get logged in patient CustomUser
-            final CustomUser patientUser = testHelper.getLoggedInUser(patient.getEmail(), UserRole.PATIENT);
+            final CustomUser patientUser = this.testHelper.getLoggedInUser(patient.getEmail(), UserRole.PATIENT);
             // get another patient with id different from the selected user
-            final Patient targetPatient = patients.stream()
+            final Patient targetPatient = this.patients.stream()
                     .filter(p -> !p.getId().equals(patient.getId()))
                     .findFirst()
                     .orElseThrow(() -> new IllegalStateException("Not enough distinct patients to run the test"));
 
             // act & assert
-            mockMvc.perform(get("/patients/{id}", targetPatient.getId()).with(csrf())
+            this.mockMvc.perform(get("/patients/{id}", targetPatient.getId()).with(csrf())
                             .with(user(patientUser)))
                     .andExpect(status().isForbidden());
         }
@@ -160,10 +160,10 @@ class PatientControllerTest {
         // Test with unauthenticated user - should redirect to login
 
         // arrange
-        final Patient testPatient = patients.getFirst();
+        final Patient testPatient = this.patients.getFirst();
 
         // act & assert
-        mockMvc.perform(get("/patients/{id}", testPatient.getId()).with(csrf()))
+        this.mockMvc.perform(get("/patients/{id}", testPatient.getId()).with(csrf()))
                 .andExpect(status().is3xxRedirection());
     }
 
@@ -173,10 +173,10 @@ class PatientControllerTest {
         // Test with non-existent patient ID - should return error
 
         // arrange
-        final CustomUser admin_user = testHelper.getLoggedInUser();
+        final CustomUser admin_user = this.testHelper.getLoggedInUser();
 
         // act & assert
-        mockMvc.perform(get("/patients/{id}", 99999).with(csrf())
+        this.mockMvc.perform(get("/patients/{id}", 99999).with(csrf())
                         .with(user(admin_user)))
                 .andExpect(status().isNotFound());
     }
@@ -187,15 +187,15 @@ class PatientControllerTest {
         // Test as admin user - should have access to all patients
 
         // arrange
-        final CustomUser adminUser = testHelper.getLoggedInUser();
+        final CustomUser adminUser = this.testHelper.getLoggedInUser();
 
         // act & assert
-        mockMvc.perform(get("/patients").with(csrf())
+        this.mockMvc.perform(get("/patients").with(csrf())
                         .with(user(adminUser)))
                 .andExpect(status().isOk())
                 .andExpect(view().name("all_patients"))
                 .andExpect(model().attributeExists("patients"))
-                .andExpect(model().attribute("patients", hasSize(patients.size())));
+                .andExpect(model().attribute("patients", hasSize(this.patients.size())));
     }
 
     @Test
@@ -203,16 +203,16 @@ class PatientControllerTest {
         // Test as admin user - should have access to all patients
 
         // arrange
-        for (final Doctor doctor : doctors) {
-            final CustomUser doctorUser = testHelper.getLoggedInUser(doctor.getEmail(), UserRole.DOCTOR);
+        for (final Doctor doctor : this.doctors) {
+            final CustomUser doctorUser = this.testHelper.getLoggedInUser(doctor.getEmail(), UserRole.DOCTOR);
 
             // act & assert
-            mockMvc.perform(get("/patients").with(csrf())
+            this.mockMvc.perform(get("/patients").with(csrf())
                             .with(user(doctorUser)))
                     .andExpect(status().isOk())
                     .andExpect(view().name("all_patients"))
                     .andExpect(model().attributeExists("patients"))
-                    .andExpect(model().attribute("patients", hasSize(patients.size())));
+                    .andExpect(model().attribute("patients", hasSize(this.patients.size())));
         }
     }
 
@@ -221,11 +221,11 @@ class PatientControllerTest {
         // Test as patient user - should be forbidden
 
         // arrange
-        for (final Patient patient : patients) {
-            final CustomUser patientUser = testHelper.getLoggedInUser(patient.getEmail(), UserRole.PATIENT);
+        for (final Patient patient : this.patients) {
+            final CustomUser patientUser = this.testHelper.getLoggedInUser(patient.getEmail(), UserRole.PATIENT);
 
             // act & assert
-            mockMvc.perform(get("/patients").with(csrf())
+            this.mockMvc.perform(get("/patients").with(csrf())
                             .with(user(patientUser)))
                     .andExpect(status().isForbidden());
         }
@@ -236,7 +236,7 @@ class PatientControllerTest {
         // Test with unauthenticated user - should redirect to login
 
         // act & assert
-        mockMvc.perform(get("/patients").with(csrf()))
+        this.mockMvc.perform(get("/patients").with(csrf()))
                 .andExpect(status().is3xxRedirection());
     }
 }

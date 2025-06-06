@@ -31,14 +31,14 @@ public class PrescriptionApiController {
     // I have not implemented GET all prescriptions or GET(id) prescriptions because they are not needed for the frontend.
     // usually they come bundled with appointment when needed.
 
-    @PostMapping()
+    @PostMapping
     @PreAuthorize("@authorizationService.canCreatePrescription(principal)")
     public ResponseEntity<PrescriptionDto> createPrescription(@RequestBody @Valid final PrescriptionDto prescriptionDto, @AuthenticationPrincipal final CustomUser userDetails) {
-        LOGGER.info("Creating prescription: {}", prescriptionDto);
+        this.LOGGER.info("Creating prescription: {}", prescriptionDto);
         return ResponseEntity.ok(
-                prescriptionMapper.toPrescriptionDto(
-                        prescriptionService.createPrescription(
-                                prescriptionMapper.toPrescription(prescriptionDto, userDetails, appointmentService)
+                this.prescriptionMapper.toPrescriptionDto(
+                        this.prescriptionService.createPrescription(
+                                this.prescriptionMapper.toPrescription(prescriptionDto, userDetails, this.appointmentService)
                         )
                 )
         ); // 201 Created
@@ -50,11 +50,11 @@ public class PrescriptionApiController {
     public ResponseEntity<Void> updatePrescription(@PathVariable final Integer id,
                                                    @RequestBody @Valid final PrescriptionDto prescriptionDto,
                                                    @AuthenticationPrincipal final CustomUser userDetails) {
-        LOGGER.info("Updating prescription with id: {}", id);
+        this.LOGGER.info("Updating prescription with id: {}", id);
 
-        prescriptionService.updatePrescription(
-                prescriptionService.getPrescriptionById(id, userDetails.getRole()),
-                prescriptionMapper.toPrescription(prescriptionDto, userDetails, appointmentService)
+        this.prescriptionService.updatePrescription(
+                this.prescriptionService.getPrescriptionById(id, userDetails.getRole()),
+                this.prescriptionMapper.toPrescription(prescriptionDto, userDetails, this.appointmentService)
         );
 
         return ResponseEntity.noContent().build(); // 204 No Content
@@ -63,10 +63,10 @@ public class PrescriptionApiController {
     @DeleteMapping("/{id}")
     @PreAuthorize("@authorizationService.canDeletePrescription(principal, #id)")
     public ResponseEntity<Void> deletePrescription(@PathVariable final Integer id, @AuthenticationPrincipal final CustomUser userDetails) {
-        LOGGER.info("Deleting prescription with id: {}", id);
+        this.LOGGER.info("Deleting prescription with id: {}", id);
 
-        prescriptionService.deletePrescription(
-                prescriptionService.getPrescriptionById(id, userDetails.getRole())
+        this.prescriptionService.deletePrescription(
+                this.prescriptionService.getPrescriptionById(id, userDetails.getRole())
         );
 
         return ResponseEntity.noContent().build(); // 204 No Content

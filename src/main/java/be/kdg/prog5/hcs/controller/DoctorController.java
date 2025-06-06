@@ -31,14 +31,14 @@ public class DoctorController {
 
     @GetMapping("{id}")
     // anyone can see the doctor page
-    public ModelAndView getDoctorPage(@PathVariable final int id, @AuthenticationPrincipal CustomUser userDetails){
-        LOGGER.info("Getting doctor page for doctor with id: {}", id);
+    public ModelAndView getDoctorPage(@PathVariable final int id, @AuthenticationPrincipal final CustomUser userDetails){
+        this.LOGGER.info("Getting doctor page for doctor with id: {}", id);
 
-        final Doctor doctor = doctorService.getDoctorById(id, userDetails.getRole());
-        final List<Patient> patients = appointmentService.getAllPatientsForDoctor(doctor);
+        final Doctor doctor = this.doctorService.getDoctorById(id, userDetails.getRole());
+        final List<Patient> patients = this.appointmentService.getAllPatientsForDoctor(doctor);
 
-        LOGGER.debug("Doctor: {}", doctor);
-        LOGGER.debug("Patients: {}", patients);
+        this.LOGGER.debug("Doctor: {}", doctor);
+        this.LOGGER.debug("Patients: {}", patients);
 
         final ModelAndView model = new ModelAndView("doctor");
         model.addObject("doctor", doctor);
@@ -48,12 +48,12 @@ public class DoctorController {
 
     @GetMapping
     // anyone can see the doctors page
-    public ModelAndView getAllDoctorsPage(@AuthenticationPrincipal CustomUser userDetails){
-        LOGGER.info("Getting all doctors page");
+    public ModelAndView getAllDoctorsPage(@AuthenticationPrincipal final CustomUser userDetails){
+        this.LOGGER.info("Getting all doctors page");
 
-        final List<Doctor> doctors = doctorService.getAllDoctors(userDetails.getRole(), userDetails.getDoctor_id());
+        final List<Doctor> doctors = this.doctorService.getAllDoctors(userDetails.getRole(), userDetails.getDoctor_id());
 
-        LOGGER.debug("Doctors: {}", doctors);
+        this.LOGGER.debug("Doctors: {}", doctors);
 
         final ModelAndView model = new ModelAndView("all_doctors");
         model.addObject("doctors", doctors);
@@ -63,14 +63,14 @@ public class DoctorController {
     @GetMapping("/new")
     @PreAuthorize("@authorizationService.canCreateDoctor(principal)")
     public String getNewDoctorPage(){
-        LOGGER.info("Getting new doctor page");
+        this.LOGGER.info("Getting new doctor page");
         return "create_doctor";
     }
 
 
     @RequestMapping("update")
     @PreAuthorize("@authorizationService.canUpdateProfileDoctor(principal)")
-    public ModelAndView updateProfile(@AuthenticationPrincipal CustomUser userDetails) {
+    public ModelAndView updateProfile(@AuthenticationPrincipal final CustomUser userDetails) {
         final ModelAndView modelAndView = new ModelAndView("update_doctor");
 
         modelAndView.addObject("doctor_id", userDetails.getDoctor_id());
@@ -80,7 +80,7 @@ public class DoctorController {
 
     @RequestMapping("edit/{id}")
     @PreAuthorize("@authorizationService.canAccessEditPageDoctor(principal, #id)")
-    public ModelAndView editProfile(@PathVariable("id") Integer id) {
+    public ModelAndView editProfile(@PathVariable("id") final Integer id) {
         final ModelAndView modelAndView = new ModelAndView("update_doctor");
 
         modelAndView.addObject("doctor_id", id);

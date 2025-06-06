@@ -4,9 +4,11 @@ import be.kdg.prog5.hcs.domain.exception.ConflictException;
 import be.kdg.prog5.hcs.domain.exception.NotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.Getter;
+import org.springframework.boot.json.JsonParseException;
 import org.springframework.expression.spel.SpelEvaluationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -21,7 +23,7 @@ import java.util.Map;
 
 @ControllerAdvice
 public class ErrorHandler {
-    @ExceptionHandler({NotFoundException.class})
+    @ExceptionHandler(NotFoundException.class)
     public Object handleNotFound(final NotFoundException e,
                                  final HttpServletRequest request) {
         final boolean isApi = request.getRequestURI().startsWith("/api");
@@ -56,16 +58,16 @@ public class ErrorHandler {
     // Handle Spring Security 6+ AuthorizationDeniedException
     @ExceptionHandler(AuthorizationDeniedException.class)
     public Object handleAuthorizationDeniedException(final AuthorizationDeniedException ex, final HttpServletRequest request) {
-        return handleAccessDenied(ex, request);
+        return this.handleAccessDenied(ex, request);
     }
 
     // Handle legacy AccessDeniedException
     @ExceptionHandler(AccessDeniedException.class)
     public Object handleAccessDeniedException(final AccessDeniedException ex, final HttpServletRequest request) {
-        return handleAccessDenied(ex, request);
+        return this.handleAccessDenied(ex, request);
     }
 
-    private Object handleAccessDenied(AccessDeniedException ex, HttpServletRequest request) {
+    private Object handleAccessDenied(final AccessDeniedException ex, final HttpServletRequest request) {
         final boolean isApi = request.getRequestURI().startsWith("/api");
 
         if (isApi) {
@@ -90,14 +92,14 @@ public class ErrorHandler {
         Throwable cause = ex.getCause();
         while (cause != null) {
             switch (cause) {
-                case NotFoundException notFoundException -> {
-                    return handleNotFound(notFoundException, request);
+                case final NotFoundException notFoundException -> {
+                    return this.handleNotFound(notFoundException, request);
                 }
-                case AuthorizationDeniedException authorizationDeniedException -> {
-                    return handleAuthorizationDeniedException(authorizationDeniedException, request);
+                case final AuthorizationDeniedException authorizationDeniedException -> {
+                    return this.handleAuthorizationDeniedException(authorizationDeniedException, request);
                 }
-                case AccessDeniedException accessDeniedException -> {
-                    return handleAccessDeniedException(accessDeniedException, request);
+                case final AccessDeniedException accessDeniedException -> {
+                    return this.handleAccessDeniedException(accessDeniedException, request);
                 }
                 default -> {
                 }
@@ -129,17 +131,17 @@ public class ErrorHandler {
             Throwable cause = ex.getCause();
             while (cause != null) {
                 switch (cause) {
-                    case NotFoundException notFoundException -> {
-                        return handleNotFound(notFoundException, request);
+                    case final NotFoundException notFoundException -> {
+                        return this.handleNotFound(notFoundException, request);
                     }
-                    case ConflictException conflictException -> {
-                        return handleConflictException(conflictException);
+                    case final ConflictException conflictException -> {
+                        return this.handleConflictException(conflictException);
                     }
-                    case AuthorizationDeniedException authorizationDeniedException -> {
-                        return handleAuthorizationDeniedException(authorizationDeniedException, request);
+                    case final AuthorizationDeniedException authorizationDeniedException -> {
+                        return this.handleAuthorizationDeniedException(authorizationDeniedException, request);
                     }
-                    case AccessDeniedException accessDeniedException -> {
-                        return handleAccessDeniedException(accessDeniedException, request);
+                    case final AccessDeniedException accessDeniedException -> {
+                        return this.handleAccessDeniedException(accessDeniedException, request);
                     }
                     default -> {
                     }
@@ -186,17 +188,17 @@ public class ErrorHandler {
         // Check for NotFoundException
         switch (cause) {
             case final NotFoundException notFound -> {
-                return handleNotFound(notFound, request);
+                return this.handleNotFound(notFound, request);
             }
 
             // Check for AuthorizationDeniedException
-            case AuthorizationDeniedException authorizationDeniedException -> {
-                return handleAuthorizationDeniedException(authorizationDeniedException, request);
+            case final AuthorizationDeniedException authorizationDeniedException -> {
+                return this.handleAuthorizationDeniedException(authorizationDeniedException, request);
             }
 
             // Check for AccessDeniedException
-            case AccessDeniedException accessDeniedException -> {
-                return handleAccessDeniedException(accessDeniedException, request);
+            case final AccessDeniedException accessDeniedException -> {
+                return this.handleAccessDeniedException(accessDeniedException, request);
             }
             default -> {
             }
@@ -226,7 +228,7 @@ public class ErrorHandler {
         private final Map<String, String> errors = new HashMap<>();
 
         public void addError(final String field, final String message) {
-            errors.put(field, message);
+            this.errors.put(field, message);
         }
     }
 }

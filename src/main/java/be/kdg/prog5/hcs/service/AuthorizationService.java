@@ -27,8 +27,8 @@ public class AuthorizationService {
     private final AppointmentRepository appointmentRepository;
     private final DoctorRepository doctorRepository;
 
-    public AuthorizationService(PatientRepository patientRepository, PrescriptionRepository prescriptionRepository,
-                                AppointmentRepository appointmentRepository, DoctorRepository doctorRepository) {
+    public AuthorizationService(final PatientRepository patientRepository, final PrescriptionRepository prescriptionRepository,
+                                final AppointmentRepository appointmentRepository, final DoctorRepository doctorRepository) {
         this.patientRepository = patientRepository;
         this.prescriptionRepository = prescriptionRepository;
         this.appointmentRepository = appointmentRepository;
@@ -36,28 +36,28 @@ public class AuthorizationService {
     }
 
     // -- Generic entity retrieval with exception handling
-    private Doctor getDoctorById(int doctorId) {
-        return doctorRepository.findById(doctorId)
+    private Doctor getDoctorById(final int doctorId) {
+        return this.doctorRepository.findById(doctorId)
                 .orElseThrow(() -> NotFoundException.forDoctor(doctorId));
     }
 
-    private Patient getPatientById(int patientId) {
-        return patientRepository.findById(patientId)
+    private Patient getPatientById(final int patientId) {
+        return this.patientRepository.findById(patientId)
                 .orElseThrow(() -> NotFoundException.forPatient(patientId));
     }
 
-    private Appointment getAppointmentById(int appointmentId) {
-        return appointmentRepository.findById(appointmentId)
+    private Appointment getAppointmentById(final int appointmentId) {
+        return this.appointmentRepository.findById(appointmentId)
                 .orElseThrow(() -> NotFoundException.forAppointment(appointmentId));
     }
 
-    private Prescription getPrescriptionById(int prescriptionId) {
-        return prescriptionRepository.findById(prescriptionId)
+    private Prescription getPrescriptionById(final int prescriptionId) {
+        return this.prescriptionRepository.findById(prescriptionId)
                 .orElseThrow(() -> NotFoundException.forPrescription(prescriptionId));
     }
 
     // -- Null safety helpers
-    private boolean isValidUser(CustomUser user) {
+    private boolean isValidUser(final CustomUser user) {
         if (user == null) {
             LOGGER.warn("Authorization check attempted with null user");
             return false;
@@ -96,54 +96,54 @@ public class AuthorizationService {
 
     // -- Core authorization logic
     private boolean canUpdateOrDeleteAppointment(@NotNull final CustomUser user, final Appointment appointment) {
-        if (!isValidEntity(appointment)) return false;
+        if (!this.isValidEntity(appointment)) return false;
 
         if (user.isAdmin()) return true;
-        if (user.isDoctor()) return isAppointmentDoctorOwner(user, appointment);
+        if (user.isDoctor()) return this.isAppointmentDoctorOwner(user, appointment);
 
         return false;
     }
 
     private boolean canUpdateOrDeletePrescription(@NotNull final CustomUser user, final Prescription prescription) {
-        if (!isValidEntity(prescription)) return false;
+        if (!this.isValidEntity(prescription)) return false;
 
         if (user.isAdmin()) return true;
-        if (user.isDoctor()) return isPrescriptionDoctorOwner(user, prescription);
+        if (user.isDoctor()) return this.isPrescriptionDoctorOwner(user, prescription);
 
         return false;
     }
 
     private boolean canUpdateDoctor(@NotNull final CustomUser user, final Doctor doctor) {
-        if (!isValidEntity(doctor)) return false;
+        if (!this.isValidEntity(doctor)) return false;
 
         if (user.isAdmin()) return true;
-        if (user.isDoctor()) return isDoctorOwner(user, doctor);
+        if (user.isDoctor()) return this.isDoctorOwner(user, doctor);
 
         return false;
     }
 
     private boolean canUpdatePatient(@NotNull final CustomUser user, final Patient patient) {
-        if (!isValidEntity(patient)) return false;
+        if (!this.isValidEntity(patient)) return false;
 
         if (user.isAdmin()) return true;
         if (user.isDoctor()) return true;
-        if (user.isPatient()) return isPatientOwner(user, patient);
+        if (user.isPatient()) return this.isPatientOwner(user, patient);
 
         return false;
     }
 
     // -- Delete authorization (admin only)
     public boolean canDeleteDoctor(@NotNull final CustomUser user, final Doctor doctor) {
-        return isValidEntity(doctor) && user.isAdmin();
+        return this.isValidEntity(doctor) && user.isAdmin();
     }
 
     public boolean canDeletePatient(@NotNull final CustomUser user, final Patient patient) {
-        return isValidEntity(patient) && user.isAdmin();
+        return this.isValidEntity(patient) && user.isAdmin();
     }
 
     // -- Create authorization
     public boolean canUpdateProfileDoctor(final CustomUser user){
-        if(!isValidUser(user)) return false;
+        if(!this.isValidUser(user)) return false;
 
         final boolean canUpdateProfile = user.isDoctor();
         LOGGER.debug("User {} canUpdateProfileDoctor: {}", user.getUsername(), canUpdateProfile);
@@ -151,7 +151,7 @@ public class AuthorizationService {
     }
 
     public boolean canUpdateProfilePatient(final CustomUser user){
-        if(!isValidUser(user)) return false;
+        if(!this.isValidUser(user)) return false;
 
         final boolean canUpdateProfile = user.isPatient();
         LOGGER.debug("User {} canUpdateProfilePatient: {}", user.getUsername(), canUpdateProfile);
@@ -159,10 +159,10 @@ public class AuthorizationService {
     }
 
     public boolean canAccessEditPageDoctor(final CustomUser user, @NotNull final Integer doctorId){
-        if(!isValidUser(user)) return false;
+        if(!this.isValidUser(user)) return false;
 
         // check if doctor exists, else return 404
-        getDoctorById(doctorId);
+        this.getDoctorById(doctorId);
 
         final boolean canAccessEditPage = user.isAdmin();
         LOGGER.debug("User {} canAccessEditPageDoctor: {}", user.getUsername(), canAccessEditPage);
@@ -170,10 +170,10 @@ public class AuthorizationService {
     }
 
     public boolean canAccessEditPagePatient(final CustomUser user, @NotNull final Integer patientId){
-        if(!isValidUser(user)) return false;
+        if(!this.isValidUser(user)) return false;
 
         // check if patient exists, else return 404
-        getPatientById(patientId);
+        this.getPatientById(patientId);
 
         final boolean canAccessEditPage = user.isAdmin();
         LOGGER.debug("User {} canAccessEditPagePatient: {}", user.getUsername(), canAccessEditPage);
@@ -181,7 +181,7 @@ public class AuthorizationService {
     }
 
     public boolean canCreateDoctor(final CustomUser user) {
-        if (!isValidUser(user)) return false;
+        if (!this.isValidUser(user)) return false;
 
         final boolean canCreate = user.isAdmin();
         LOGGER.debug("User {} canCreateDoctor: {}", user.getUsername(), canCreate);
@@ -189,7 +189,7 @@ public class AuthorizationService {
     }
 
     public boolean canCreatePatient(final CustomUser user) {
-        if (!isValidUser(user)) return false;
+        if (!this.isValidUser(user)) return false;
 
         final boolean canCreate = user.isAdmin() || user.isDoctor();
         LOGGER.debug("User {} canCreatePatient: {}", user.getUsername(), canCreate);
@@ -197,7 +197,7 @@ public class AuthorizationService {
     }
 
     public boolean canCreateAppointment(final CustomUser user) {
-        if (!isValidUser(user)) return false;
+        if (!this.isValidUser(user)) return false;
 
         final boolean canCreate = user.isAdmin() || user.isDoctor() || user.isPatient();
         LOGGER.debug("User {} canCreateAppointment: {}", user.getUsername(), canCreate);
@@ -205,7 +205,7 @@ public class AuthorizationService {
     }
 
     public boolean canCreatePrescription(final CustomUser user) {
-        if (!isValidUser(user)) return false;
+        if (!this.isValidUser(user)) return false;
 
         final boolean canCreate = user.isAdmin() || user.isDoctor();
         LOGGER.debug("User {} canCreatePrescription: {}", user.getUsername(), canCreate);
@@ -214,16 +214,16 @@ public class AuthorizationService {
 
     // -- Read authorization
     public boolean canReadDoctor(final CustomUser user, @NotNull final Integer doctorId) {
-        if (!isValidUser(user)) return false;
+        if (!this.isValidUser(user)) return false;
 
-        final Doctor doctor = getDoctorById(doctorId);
+        final Doctor doctor = this.getDoctorById(doctorId);
 
         if (user.isAdmin() || user.isPatient()) {
             LOGGER.debug("User {} canReadDoctor {}: true (admin/patient)", user.getUsername(), doctorId);
             return true;
         }
         if (user.isDoctor()) {
-            final boolean canRead = isDoctorOwner(user, doctor);
+            final boolean canRead = this.isDoctorOwner(user, doctor);
             LOGGER.debug("User {} canReadDoctor {}: {} (ownership check)", user.getUsername(), doctorId, canRead);
             return canRead;
         }
@@ -233,16 +233,16 @@ public class AuthorizationService {
     }
 
     public boolean canReadPatient(final CustomUser user, @NotNull final Integer patientId) {
-        if (!isValidUser(user)) return false;
+        if (!this.isValidUser(user)) return false;
 
-        final Patient patient = getPatientById(patientId);
+        final Patient patient = this.getPatientById(patientId);
 
         if (user.isAdmin() || user.isDoctor()) {
             LOGGER.debug("User {} canReadPatient {}: true (admin/doctor)", user.getUsername(), patientId);
             return true;
         }
         if (user.isPatient()) {
-            final boolean canRead = isPatientOwner(user, patient);
+            final boolean canRead = this.isPatientOwner(user, patient);
             LOGGER.debug("User {} canReadPatient {}: {} (ownership check)", user.getUsername(), patientId, canRead);
             return canRead;
         }
@@ -252,21 +252,21 @@ public class AuthorizationService {
     }
 
     public boolean canReadAppointment(final CustomUser user, @NotNull final Integer appointmentId) {
-        if (!isValidUser(user)) return false;
+        if (!this.isValidUser(user)) return false;
 
-        final Appointment appointment = getAppointmentById(appointmentId);
+        final Appointment appointment = this.getAppointmentById(appointmentId);
 
         if (user.isAdmin()) {
             LOGGER.debug("User {} canReadAppointment {}: true (admin)", user.getUsername(), appointmentId);
             return true;
         }
         if (user.isDoctor()) {
-            final boolean canRead = isAppointmentDoctorOwner(user, appointment);
+            final boolean canRead = this.isAppointmentDoctorOwner(user, appointment);
             LOGGER.debug("User {} canReadAppointment {}: {} (doctor ownership)", user.getUsername(), appointmentId, canRead);
             return canRead;
         }
         if (user.isPatient()) {
-            final boolean canRead = isAppointmentPatientOwner(user, appointment);
+            final boolean canRead = this.isAppointmentPatientOwner(user, appointment);
             LOGGER.debug("User {} canReadAppointment {}: {} (patient ownership)", user.getUsername(), appointmentId, canRead);
             return canRead;
         }
@@ -276,21 +276,21 @@ public class AuthorizationService {
     }
 
     public boolean canReadPrescription(final CustomUser user, @NotNull final Integer prescriptionId) {
-        if (!isValidUser(user)) return false;
+        if (!this.isValidUser(user)) return false;
 
-        final Prescription prescription = getPrescriptionById(prescriptionId);
+        final Prescription prescription = this.getPrescriptionById(prescriptionId);
 
         if (user.isAdmin()) {
             LOGGER.debug("User {} canReadPrescription {}: true (admin)", user.getUsername(), prescriptionId);
             return true;
         }
         if (user.isDoctor()) {
-            final boolean canRead = isPrescriptionDoctorOwner(user, prescription);
+            final boolean canRead = this.isPrescriptionDoctorOwner(user, prescription);
             LOGGER.debug("User {} canReadPrescription {}: {} (doctor ownership)", user.getUsername(), prescriptionId, canRead);
             return canRead;
         }
         if (user.isPatient()) {
-            final boolean canRead = isPrescriptionPatientOwner(user, prescription);
+            final boolean canRead = this.isPrescriptionPatientOwner(user, prescription);
             LOGGER.debug("User {} canReadPrescription {}: {} (patient ownership)", user.getUsername(), prescriptionId, canRead);
             return canRead;
         }
@@ -300,7 +300,7 @@ public class AuthorizationService {
     }
 
     public boolean canReadAllPatients(final CustomUser user) {
-        if (!isValidUser(user)) return false;
+        if (!this.isValidUser(user)) return false;
 
         final boolean canRead = user.isAdmin() || user.isDoctor();
         LOGGER.debug("User {} canReadAllPatients: {}", user.getUsername(), canRead);
@@ -308,7 +308,7 @@ public class AuthorizationService {
     }
 
     public boolean canReadAllDoctors(final CustomUser user) {
-        if (!isValidUser(user)) return false;
+        if (!this.isValidUser(user)) return false;
 
         final boolean canRead = user.isAdmin() || user.isPatient();
         LOGGER.debug("User {} canReadAllDoctors: {}", user.getUsername(), canRead);
@@ -316,7 +316,7 @@ public class AuthorizationService {
     }
 
     public boolean canReadAllAppointments(final CustomUser user) {
-        if (!isValidUser(user)) return false;
+        if (!this.isValidUser(user)) return false;
 
         final boolean canRead = user.isAdmin() || user.isDoctor() || user.isPatient();
         LOGGER.debug("User {} canReadAllAppointments: {}", user.getUsername(), canRead);
@@ -325,66 +325,66 @@ public class AuthorizationService {
 
     // -- Update authorization by ID
     public boolean canUpdateDoctor(final CustomUser user, @NotNull final Integer doctorId) {
-        if (!isValidUser(user)) return false;
+        if (!this.isValidUser(user)) return false;
 
-        final boolean canUpdate = canUpdateDoctor(user, getDoctorById(doctorId));
+        final boolean canUpdate = this.canUpdateDoctor(user, this.getDoctorById(doctorId));
         LOGGER.debug("User {} canUpdateDoctor {}: {}", user.getUsername(), doctorId, canUpdate);
         return canUpdate;
     }
 
     public boolean canUpdatePatient(final CustomUser user, @NotNull final Integer patientId) {
-        if (!isValidUser(user)) return false;
+        if (!this.isValidUser(user)) return false;
 
-        final boolean canUpdate = canUpdatePatient(user, getPatientById(patientId));
+        final boolean canUpdate = this.canUpdatePatient(user, this.getPatientById(patientId));
         LOGGER.debug("User {} canUpdatePatient {}: {}", user.getUsername(), patientId, canUpdate);
         return canUpdate;
     }
 
     public boolean canUpdateAppointment(final CustomUser user, @NotNull final Integer appointmentId) {
-        if (!isValidUser(user)) return false;
+        if (!this.isValidUser(user)) return false;
 
-        final boolean canUpdate = canUpdateOrDeleteAppointment(user, getAppointmentById(appointmentId));
+        final boolean canUpdate = this.canUpdateOrDeleteAppointment(user, this.getAppointmentById(appointmentId));
         LOGGER.debug("User {} canUpdateAppointment {}: {}", user.getUsername(), appointmentId, canUpdate);
         return canUpdate;
     }
 
     public boolean canUpdatePrescription(final CustomUser user, @NotNull final Integer prescriptionId) {
-        if (!isValidUser(user)) return false;
+        if (!this.isValidUser(user)) return false;
 
-        final boolean canUpdate = canUpdateOrDeletePrescription(user, getPrescriptionById(prescriptionId));
+        final boolean canUpdate = this.canUpdateOrDeletePrescription(user, this.getPrescriptionById(prescriptionId));
         LOGGER.debug("User {} canUpdatePrescription {}: {}", user.getUsername(), prescriptionId, canUpdate);
         return canUpdate;
     }
 
     // -- Delete authorization by ID
     public boolean canDeleteDoctor(final CustomUser user, @NotNull final Integer doctorId) {
-        if (!isValidUser(user)) return false;
+        if (!this.isValidUser(user)) return false;
 
-        final boolean canDelete = canDeleteDoctor(user, getDoctorById(doctorId));
+        final boolean canDelete = this.canDeleteDoctor(user, this.getDoctorById(doctorId));
         LOGGER.debug("User {} canDeleteDoctor {}: {}", user.getUsername(), doctorId, canDelete);
         return canDelete;
     }
 
     public boolean canDeletePatient(final CustomUser user, @NotNull final Integer patientId) {
-        if (!isValidUser(user)) return false;
+        if (!this.isValidUser(user)) return false;
 
-        final boolean canDelete = canDeletePatient(user, getPatientById(patientId));
+        final boolean canDelete = this.canDeletePatient(user, this.getPatientById(patientId));
         LOGGER.debug("User {} canDeletePatient {}: {}", user.getUsername(), patientId, canDelete);
         return canDelete;
     }
 
     public boolean canDeleteAppointment(final CustomUser user, @NotNull final Integer appointmentId) {
-        if (!isValidUser(user)) return false;
+        if (!this.isValidUser(user)) return false;
 
-        final boolean canDelete = canUpdateOrDeleteAppointment(user, getAppointmentById(appointmentId));
+        final boolean canDelete = this.canUpdateOrDeleteAppointment(user, this.getAppointmentById(appointmentId));
         LOGGER.debug("User {} canDeleteAppointment {}: {}", user.getUsername(), appointmentId, canDelete);
         return canDelete;
     }
 
     public boolean canDeletePrescription(final CustomUser user, @NotNull final Integer prescriptionId) {
-        if (!isValidUser(user)) return false;
+        if (!this.isValidUser(user)) return false;
 
-        final boolean canDelete = canUpdateOrDeletePrescription(user, getPrescriptionById(prescriptionId));
+        final boolean canDelete = this.canUpdateOrDeletePrescription(user, this.getPrescriptionById(prescriptionId));
         LOGGER.debug("User {} canDeletePrescription {}: {}", user.getUsername(), prescriptionId, canDelete);
         return canDelete;
     }

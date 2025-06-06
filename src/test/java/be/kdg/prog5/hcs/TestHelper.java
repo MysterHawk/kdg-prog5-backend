@@ -9,6 +9,7 @@ import be.kdg.prog5.hcs.repository.*;
 import be.kdg.prog5.hcs.security.CustomUser;
 import be.kdg.prog5.hcs.security.UserService;
 import be.kdg.prog5.hcs.webapi.dto.AppointmentDto;
+import be.kdg.prog5.hcs.webapi.dto.PatchAppointmentDto;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -25,6 +26,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 
 import static be.kdg.prog5.hcs.constants.PrescriptionTestData.PRESCRIPTION_DESCRIPTIONS;
@@ -53,15 +55,15 @@ public class TestHelper {
     private UserRepository userRepository;
 
     public void cleanUp() {
-        prescriptionRepository.deleteAll();
-        appointmentRepository.deleteAll();
-        userRepository.deleteAll();
-        patientRepository.deleteAll();
-        doctorRepository.deleteAll();
+        this.prescriptionRepository.deleteAll();
+        this.appointmentRepository.deleteAll();
+        this.userRepository.deleteAll();
+        this.patientRepository.deleteAll();
+        this.doctorRepository.deleteAll();
     }
 
-    private User createUser(String name, String surname, Gender gender, UserRole role) {
-        return userService.createNewUser(
+    private User createUser(final String name, final String surname, final Gender gender, final UserRole role) {
+        return this.userService.createNewUser(
                 name + "_" + surname,
                 "pass",
                 name + "." + surname + "@example.com",
@@ -76,9 +78,9 @@ public class TestHelper {
     public List<Patient> createPatients() {
         final List<Patient> patients = new ArrayList<>();
 
-        patients.add(createUser("john", "doe", Gender.MALE, UserRole.PATIENT).getPatient());
-        patients.add(createUser("merlin", "monroe", Gender.FEMALE, UserRole.PATIENT).getPatient());
-        patients.add(createUser("jane", "silverstone", Gender.OTHER, UserRole.PATIENT).getPatient());
+        patients.add(this.createUser("john", "doe", Gender.MALE, UserRole.PATIENT).getPatient());
+        patients.add(this.createUser("merlin", "monroe", Gender.FEMALE, UserRole.PATIENT).getPatient());
+        patients.add(this.createUser("jane", "silverstone", Gender.OTHER, UserRole.PATIENT).getPatient());
 
         return patients;
     }
@@ -86,20 +88,20 @@ public class TestHelper {
     public List<Doctor> createDoctors() {
         final List<Doctor> doctors = new ArrayList<>();
 
-        doctors.add(createUser("greg", "house", Gender.MALE, UserRole.DOCTOR).getDoctor());
-        doctors.add(createUser("amelia", "shepherd", Gender.FEMALE, UserRole.DOCTOR).getDoctor());
-        doctors.add(createUser("alex", "karabiner", Gender.OTHER, UserRole.DOCTOR).getDoctor());
-        doctors.add(createUser("jessica", "preston", Gender.FEMALE, UserRole.DOCTOR).getDoctor());
+        doctors.add(this.createUser("greg", "house", Gender.MALE, UserRole.DOCTOR).getDoctor());
+        doctors.add(this.createUser("amelia", "shepherd", Gender.FEMALE, UserRole.DOCTOR).getDoctor());
+        doctors.add(this.createUser("alex", "karabiner", Gender.OTHER, UserRole.DOCTOR).getDoctor());
+        doctors.add(this.createUser("jessica", "preston", Gender.FEMALE, UserRole.DOCTOR).getDoctor());
 
         return doctors;
     }
 
     public void createUserAdmin() {
-        createUser("sarah", "connor", Gender.FEMALE, UserRole.ADMIN);
+        this.createUser("sarah", "connor", Gender.FEMALE, UserRole.ADMIN);
     }
 
-    private Appointment createAppointment(Doctor doctor, Patient patient, String location) {
-        return appointmentRepository.save(new Appointment(
+    private Appointment createAppointment(final Doctor doctor, final Patient patient, final String location) {
+        return this.appointmentRepository.save(new Appointment(
                         null,
                         doctor,
                         patient,
@@ -110,8 +112,8 @@ public class TestHelper {
         );
     }
 
-    public List<Appointment> createAppointments(List<Doctor> doctors, List<Patient> patients) {
-        List<Appointment> appointments = new ArrayList<>();
+    public List<Appointment> createAppointments(final List<Doctor> doctors, final List<Patient> patients) {
+        final List<Appointment> appointments = new ArrayList<>();
 
         final Doctor firstDoctor = doctors.getFirst();
         final Patient firstPatient = patients.getFirst();
@@ -122,12 +124,12 @@ public class TestHelper {
         final Doctor thirdDoctor = doctors.get(2);
         final Patient thirdPatient = patients.getLast();
 
-        appointments.add(createAppointment(firstDoctor, firstPatient, "room 202"));
-        appointments.add(createAppointment(firstDoctor, secondPatient, "room 203"));
-        appointments.add(createAppointment(secondDoctor, firstPatient, "room 204"));
-        appointments.add(createAppointment(secondDoctor, secondPatient, "room 205"));
-        appointments.add(createAppointment(thirdDoctor, firstPatient, "room 206"));
-        appointments.add(createAppointment(thirdDoctor, thirdPatient, "room 207"));
+        appointments.add(this.createAppointment(firstDoctor, firstPatient, "room 202"));
+        appointments.add(this.createAppointment(firstDoctor, secondPatient, "room 203"));
+        appointments.add(this.createAppointment(secondDoctor, firstPatient, "room 204"));
+        appointments.add(this.createAppointment(secondDoctor, secondPatient, "room 205"));
+        appointments.add(this.createAppointment(thirdDoctor, firstPatient, "room 206"));
+        appointments.add(this.createAppointment(thirdDoctor, thirdPatient, "room 207"));
 
         return appointments;
     }
@@ -159,32 +161,32 @@ public class TestHelper {
         return LocalTime.now().format(formatter);
     }
 
-    private Prescription createPrescription(Appointment appointment) {
-        final String randomName = PRESCRIPTION_NAMES[random.nextInt(PRESCRIPTION_NAMES.length)];
-        final String randomDescription = PRESCRIPTION_DESCRIPTIONS[random.nextInt(PRESCRIPTION_DESCRIPTIONS.length)];
-        final PrescriptionType type = PrescriptionType.values()[random.nextInt(PrescriptionType.values().length)];
+    private Prescription createPrescription(final Appointment appointment) {
+        final String randomName = PRESCRIPTION_NAMES[this.random.nextInt(PRESCRIPTION_NAMES.length)];
+        final String randomDescription = PRESCRIPTION_DESCRIPTIONS[this.random.nextInt(PRESCRIPTION_DESCRIPTIONS.length)];
+        final PrescriptionType type = PrescriptionType.values()[this.random.nextInt(PrescriptionType.values().length)];
 
-        return prescriptionRepository.save(new Prescription(
+        return this.prescriptionRepository.save(new Prescription(
                 null,
                 randomName,
-                random.nextInt(1, 10),
+                this.random.nextInt(1, 10),
                 randomDescription,
                 type,
                 appointment)
         );
     }
 
-    public List<List<Prescription>> createPrescriptions(List<Appointment> appointments) {
+    public List<List<Prescription>> createPrescriptions(final List<Appointment> appointments) {
         final List<List<Prescription>> prescriptions = new ArrayList<>();
 
-        for (Appointment appointment : appointments) {
+        for (final Appointment appointment : appointments) {
             final List<Prescription> prescriptionList = new ArrayList<>();
 
             // Generate 1-5 prescriptions per appointment randomly
-            final int numPrescriptions = random.nextInt(1, 6);
+            final int numPrescriptions = this.random.nextInt(1, 6);
 
             for (int i = 0; i < numPrescriptions; i++) {
-                prescriptionList.add(createPrescription(appointment));
+                prescriptionList.add(this.createPrescription(appointment));
             }
 
             prescriptions.add(prescriptionList);
@@ -197,15 +199,15 @@ public class TestHelper {
         return (CustomUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
     }
 
-    public CustomUser getLoggedInUser(String email, UserRole role) throws IllegalArgumentException{
+    public CustomUser getLoggedInUser(final String email, final UserRole role) throws IllegalArgumentException{
         final User user;
 
         if(role.isPatient())
-            user = userRepository.findByPatientEmail(email).orElseThrow(
+            user = this.userRepository.findByPatientEmail(email).orElseThrow(
                     () -> NotFoundException.forPatient(email)
             );
         else if (role.isDoctor()) {
-            user = userRepository.findByDoctorEmail(email).orElseThrow(
+            user = this.userRepository.findByDoctorEmail(email).orElseThrow(
                     () -> NotFoundException.forDoctor(email)
             );
         }
