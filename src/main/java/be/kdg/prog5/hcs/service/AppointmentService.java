@@ -6,6 +6,7 @@ import be.kdg.prog5.hcs.domain.exception.ConflictException;
 import be.kdg.prog5.hcs.domain.exception.NotFoundException;
 import be.kdg.prog5.hcs.repository.AppointmentRepository;
 import be.kdg.prog5.hcs.repository.PrescriptionRepository;
+import be.kdg.prog5.hcs.utils.UpdateUtils;
 import jakarta.transaction.Transactional;
 import jakarta.validation.constraints.NotNull;
 import org.slf4j.Logger;
@@ -184,12 +185,6 @@ public class AppointmentService {
         return savedAppointment;
     }
 
-    private <T> void updateIfChanged(@NotNull final Supplier<T> getter, @NotNull final Consumer<T> setter, @NotNull final T newValue) {
-        if (newValue != null && !newValue.equals(getter.get())) {
-            setter.accept(newValue);
-        }
-    }
-
     private void checkUpdateAppointmentDuplicate(@NotNull final Appointment updatedAppointment) throws ConflictException {
         this.exist(updatedAppointment).ifPresent(a -> {
             if (!a.getId().equals(updatedAppointment.getId())) {
@@ -222,11 +217,11 @@ public class AppointmentService {
         }
 
         // compare the new appointment with the old appointment and update the fields that are different
-        this.updateIfChanged(oldAppointment::getDoctor, oldAppointment::setDoctor, updatedAppointment.getDoctor());
-        this.updateIfChanged(oldAppointment::getPatient, oldAppointment::setPatient, updatedAppointment.getPatient());
-        this.updateIfChanged(oldAppointment::getDateAppointment, oldAppointment::setDateAppointment, updatedAppointment.getDateAppointment());
-        this.updateIfChanged(oldAppointment::getPrescriptions, oldAppointment::setPrescriptions, updatedAppointment.getPrescriptions());
-        this.updateIfChanged(oldAppointment::getLocation, oldAppointment::setLocation, updatedAppointment.getLocation());
+        UpdateUtils.updateIfChanged(oldAppointment::getDoctor, oldAppointment::setDoctor, updatedAppointment.getDoctor());
+        UpdateUtils.updateIfChanged(oldAppointment::getPatient, oldAppointment::setPatient, updatedAppointment.getPatient());
+        UpdateUtils.updateIfChanged(oldAppointment::getDateAppointment, oldAppointment::setDateAppointment, updatedAppointment.getDateAppointment());
+        UpdateUtils.updateIfChanged(oldAppointment::getPrescriptions, oldAppointment::setPrescriptions, updatedAppointment.getPrescriptions());
+        UpdateUtils.updateIfChanged(oldAppointment::getLocation, oldAppointment::setLocation, updatedAppointment.getLocation());
 
         this.appointmentRepository.save(oldAppointment);
     }

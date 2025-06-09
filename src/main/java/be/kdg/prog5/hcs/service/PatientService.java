@@ -7,6 +7,7 @@ import be.kdg.prog5.hcs.domain.exception.ConflictException;
 import be.kdg.prog5.hcs.domain.exception.NotFoundException;
 import be.kdg.prog5.hcs.repository.PatientRepository;
 import be.kdg.prog5.hcs.security.UserService;
+import be.kdg.prog5.hcs.utils.UpdateUtils;
 import jakarta.validation.constraints.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -91,12 +92,6 @@ public class PatientService {
         return this.patientRepository.save(newPatient);
     }
 
-    private <T> void updateIfChanged(@NotNull final Supplier<T> getter, @NotNull final Consumer<T> setter, @NotNull final T newValue) {
-        if (newValue != null && !newValue.equals(getter.get())) {
-            setter.accept(newValue);
-        }
-    }
-
     private void checkEmailConflictExistingPatient(@NotNull final Integer id, @NotNull final String email) throws ConflictException {
         // Check if the email is already in use in case throw an error
         this.getPatientByEmail(email).ifPresent(p -> {
@@ -114,11 +109,11 @@ public class PatientService {
         this.checkEmailConflictExistingPatient(oldPatient.getId(), updatedPatient.getEmail());
 
         // compare the new patient with the old patient and update the fields that are different
-        this.updateIfChanged(oldPatient::getName, oldPatient::setName, updatedPatient.getName());
-        this.updateIfChanged(oldPatient::getSurname, oldPatient::setSurname, updatedPatient.getSurname());
-        this.updateIfChanged(oldPatient::getGender, oldPatient::setGender, updatedPatient.getGender());
-        this.updateIfChanged(oldPatient::getBirthDate, oldPatient::setBirthDate, updatedPatient.getBirthDate());
-        this.updateIfChanged(oldPatient::getEmail, oldPatient::setEmail, updatedPatient.getEmail());
+        UpdateUtils.updateIfChanged(oldPatient::getName, oldPatient::setName, updatedPatient.getName());
+        UpdateUtils.updateIfChanged(oldPatient::getSurname, oldPatient::setSurname, updatedPatient.getSurname());
+        UpdateUtils.updateIfChanged(oldPatient::getGender, oldPatient::setGender, updatedPatient.getGender());
+        UpdateUtils.updateIfChanged(oldPatient::getBirthDate, oldPatient::setBirthDate, updatedPatient.getBirthDate());
+        UpdateUtils.updateIfChanged(oldPatient::getEmail, oldPatient::setEmail, updatedPatient.getEmail());
 
         this.patientRepository.save(oldPatient);
 

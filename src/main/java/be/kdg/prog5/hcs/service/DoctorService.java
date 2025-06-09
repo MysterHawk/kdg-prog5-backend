@@ -1,27 +1,21 @@
 package be.kdg.prog5.hcs.service;
 
 import be.kdg.prog5.hcs.domain.Doctor;
-import be.kdg.prog5.hcs.domain.Patient;
 import be.kdg.prog5.hcs.domain.enums.UserRole;
 import be.kdg.prog5.hcs.domain.exception.ConflictException;
 import be.kdg.prog5.hcs.domain.exception.NotFoundException;
 import be.kdg.prog5.hcs.repository.DoctorRepository;
-import be.kdg.prog5.hcs.security.CustomUser;
 import be.kdg.prog5.hcs.security.UserService;
+import be.kdg.prog5.hcs.utils.UpdateUtils;
 import jakarta.validation.constraints.NotNull;
-import org.mapstruct.Named;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
-
-import javax.print.Doc;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Consumer;
-import java.util.function.Supplier;
 
 @Service
 @Validated
@@ -92,12 +86,6 @@ public class DoctorService {
         return this.doctorRepository.save(doctor);
     }
 
-    private <T> void updateIfChanged(@NotNull final Supplier<T> getter, @NotNull final Consumer<T> setter, @NotNull final T newValue) {
-        if (newValue != null && !newValue.equals(getter.get())) {
-            setter.accept(newValue);
-        }
-    }
-
     private void checkEmailConflictExistingDoctor(@NotNull final Integer id, @NotNull final String email) throws ConflictException {
         // Check if the email is already in use in case throw an error
         this.getDoctorByEmail(email).ifPresent(d -> {
@@ -114,11 +102,11 @@ public class DoctorService {
         this.checkEmailConflictExistingDoctor(oldDoctor.getId(), updatedDoctor.getEmail());
 
         // Update fields if they are different from the current ones
-        this.updateIfChanged(oldDoctor::getName, oldDoctor::setName, updatedDoctor.getName());
-        this.updateIfChanged(oldDoctor::getSurname, oldDoctor::setSurname, updatedDoctor.getSurname());
-        this.updateIfChanged(oldDoctor::getEmail, oldDoctor::setEmail, updatedDoctor.getEmail());
-        this.updateIfChanged(oldDoctor::getBirthDate, oldDoctor::setBirthDate, updatedDoctor.getBirthDate());
-        this.updateIfChanged(oldDoctor::getGender, oldDoctor::setGender, updatedDoctor.getGender());
+        UpdateUtils.updateIfChanged(oldDoctor::getName, oldDoctor::setName, updatedDoctor.getName());
+        UpdateUtils.updateIfChanged(oldDoctor::getSurname, oldDoctor::setSurname, updatedDoctor.getSurname());
+        UpdateUtils.updateIfChanged(oldDoctor::getEmail, oldDoctor::setEmail, updatedDoctor.getEmail());
+        UpdateUtils.updateIfChanged(oldDoctor::getBirthDate, oldDoctor::setBirthDate, updatedDoctor.getBirthDate());
+        UpdateUtils.updateIfChanged(oldDoctor::getGender, oldDoctor::setGender, updatedDoctor.getGender());
 
         this.doctorRepository.save(oldDoctor);
 
