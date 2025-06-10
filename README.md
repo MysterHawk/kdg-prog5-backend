@@ -562,7 +562,7 @@ To keep the readme short, I will link to an external file with the descriptions 
 | View all patients                      |   ✅   |   ✅    |         |           |
 | View all appointments                  |   ✅   |   ✅*   |   ✅*    |           |
 | View details of a doctor               |   ✅   |        |    ✅    |           |
-| View details of a patient              |   ✅   |   ✅    |         |           |
+| View details of a patient              |   ✅   |   ✅    |   ✅*    |           |
 | View details of an appointment         |   ✅   |   ✅*   |   ✅*    |           |
 | Edit own profile                       |       |   ✅    |    ✅    |           |
 | Update patient profile                 |   ✅   |   ✅    |         |           |
@@ -578,7 +578,7 @@ To keep the readme short, I will link to an external file with the descriptions 
 | Delete appointments                    |   ✅   |   ✅*   |         |           |
 | Delete prescriptions                   |   ✅   |   ✅*   |         |           |
 
-\* Only for appointments/prescriptions created/connected to the doctor/patient.
+\* Only for appointments/prescriptions/user created/connected to the doctor/patient.
 
 ### Information hidden for anonymous users:
 

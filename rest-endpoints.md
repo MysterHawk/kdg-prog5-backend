@@ -146,7 +146,6 @@ X-CSRF-TOKEN: {{csrf_token}}
 {
   "doctorId": 45,
   "patientId": 1,
-  "prescriptionsIds": [1, 2, 3],
   "dateAppointment": "2024-01-01 10:00:00",
   "location": "test"
 }
@@ -179,7 +178,6 @@ X-CSRF-TOKEN: {{csrf_token}}
 {
   "doctorId": 1,
   "patientId": 45,
-  "prescriptionsIds": [1, 2, 3],
   "dateAppointment": "2024-01-01 10:00:00",
   "location": "test"
 }
@@ -198,92 +196,7 @@ Content-Type: application/json
 }
 ```
 
-- **Create an appointment (404 user error, prescription does not exist):**
-
-```bash
-POST http://localhost:8081/api/appointments
-Content-Type: application/json
-Accept: application/json
-Cookie: {{spring_cookie}}
-X-CSRF-TOKEN: {{csrf_token}}
-```
-
-```json
-{
-  "doctorId": 1,
-  "patientId": 1,
-  "prescriptionsIds": [45],
-  "dateAppointment": "2024-01-01 10:00:00",
-  "location": "test"
-}
-```
-
-- _Response:_
-
-```bash
-HTTP/1.1 404
-Content-Type: application/json
-```
-
-```json
-{
-  "message": "Prescription with ID 45 was not found"
-}
-```
-
-- **Create an appointment (OK with empty prescriptions):**
-
-```bash
-POST http://localhost:8081/api/appointments
-Content-Type: application/json
-Accept: application/json
-Cookie: {{spring_cookie}}
-X-CSRF-TOKEN: {{csrf_token}}
-```
-
-```json
-{
-  "doctorId": 1,
-  "patientId": 1,
-  "prescriptionsIds": [],
-  "dateAppointment": "2024-01-01 10:00:00",
-  "location": "test"
-}
-```
-
-- _Response:_
-
-```bash
-HTTP/1.1 201
-Content-Type: application/json
-```
-
-```json
-{
-  "id": 4,
-  "doctor": {
-    "id": 1,
-    "name": "Emily",
-    "surname": "Johnson",
-    "email": "emily.johnson@example.com",
-    "gender": "FEMALE",
-    "birthDate": "1978-09-23"
-  },
-  "patient": {
-    "id": 1,
-    "name": "Mary",
-    "surname": "Brown",
-    "email": "mary.brown@example.com",
-    "gender": "FEMALE",
-    "birthDate": "1982-11-07"
-  },
-  "prescriptions": [],
-  "dateAppointment": "2024-01-01 10:00:00",
-  "location": "test"
-}
-```
-
-- **Create an appointment (OK without prescriptions):**
+- **Create an appointment:**
 
 ```bash
 POST http://localhost:8081/api/appointments
@@ -329,83 +242,6 @@ Content-Type: application/json
     "birthDate": "1982-11-07"
   },
   "prescriptions": [],
-  "dateAppointment": "2024-01-01 10:00:00",
-  "location": "test"
-}
-```
-
-- **Create an appointment (OK with prescriptions):**
-
-```bash
-POST http://localhost:8081/api/appointments
-Content-Type: application/json
-Accept: application/json
-Cookie: {{spring_cookie}}
-X-CSRF-TOKEN: {{csrf_token}}
-```
-
-```json
-{
-  "doctorId": 1,
-  "patientId": 1,
-  "prescriptionsIds": [1, 2, 3],
-  "dateAppointment": "2024-01-01 10:00:00",
-  "location": "test"
-}
-```
-
-- _Response:_
-
-```bash
-HTTP/1.1 201 
-Content-Type: application/json
-```
-
-```json
-{
-  "id": 4,
-  "doctor": {
-    "id": 1,
-    "name": "Emily",
-    "surname": "Johnson",
-    "email": "emily.johnson@example.com",
-    "gender": "FEMALE",
-    "birthDate": "1978-09-23"
-  },
-  "patient": {
-    "id": 1,
-    "name": "Mary",
-    "surname": "Brown",
-    "email": "mary.brown@example.com",
-    "gender": "FEMALE",
-    "birthDate": "1982-11-07"
-  },
-  "prescriptions": [
-    {
-      "id": 1,
-      "name": "Paracetamol",
-      "quantity": 3,
-      "description": "Take one tablet three times a day",
-      "prescriptionType": "MEDICATION",
-      "appointmentId": 4
-    },
-    {
-      "id": 2,
-      "name": "Diet Plan",
-      "quantity": 5,
-      "description": "Follow the diet plan provided, daily, vegetables and fruits 3 times a day",
-      "prescriptionType": "DIET",
-      "appointmentId": 4
-    },
-    {
-      "id": 3,
-      "name": "Ibuprofen",
-      "quantity": 2,
-      "description": "Take two tablets twice a day",
-      "prescriptionType": "MEDICATION",
-      "appointmentId": 4
-    }
-  ],
   "dateAppointment": "2024-01-01 10:00:00",
   "location": "test"
 }
@@ -427,7 +263,6 @@ X-CSRF-TOKEN: {{csrf_token}}
 {
   "doctorId": 1,
   "patientId": 1,
-  "prescriptionsIds": [1, 2, 3],
   "dateAppointment": "2024-01-01 10:00:00",
   "location": "test"
 }
@@ -460,7 +295,6 @@ X-CSRF-TOKEN: {{csrf_token}}
 {
   "doctorId": 0,
   "patientId": 0,
-  "prescriptionsIds": [0],
   "dateAppointment": "19",
   "location": ""
 }
@@ -479,8 +313,7 @@ Content-Type: application/json
     "dateAppointment": "Birth date must be in format yyyy-MM-dd HH:mm:ss",
     "patientId": "Patient ID must be greater than 0",
     "doctorId": "Doctor ID must be greater than 0",
-    "location": "Location is required",
-    "prescriptionsIds[0]": "Prescription ID must be greater than 0"
+    "location": "Location is required"
   }
 }
 ```
@@ -760,7 +593,6 @@ X-CSRF-TOKEN: {{csrf_token}}
 {
   "doctorId": 2,
   "patientId": 2,
-  "prescriptionsIds": [1, 2, 3],
   "dateAppointment": "2024-01-01 10:00:00",
   "location": "test"
 }
@@ -798,7 +630,6 @@ X-CSRF-TOKEN: {{csrf_token}}
 {
   "doctorId": 45,
   "patientId": 2,
-  "prescriptionsIds": [1, 2, 3],
   "dateAppointment": "2024-01-01 10:00:00",
   "location": "test"
 }
@@ -831,7 +662,6 @@ X-CSRF-TOKEN: {{csrf_token}}
 {
   "doctorId": 2,
   "patientId": 45,
-  "prescriptionsIds": [1, 2, 3],
   "dateAppointment": "2024-01-01 10:00:00",
   "location": "test"
 }
@@ -849,27 +679,6 @@ Content-Type: application/json
   "message": "Patient with ID 45 was not found"
 }
 ```
-
-- **Update an appointment (404 prescriptions dont exist):**
-
-```bash
-PATCH http://localhost:8081/api/appointments/1
-Content-Type: application/json
-Accept: application/json
-Cookie: {{spring_cookie}}
-X-CSRF-TOKEN: {{csrf_token}}
-```
-
-```json
-{
-  "doctorId": 2,
-  "patientId": 2,
-  "prescriptionsIds": [45],
-  "dateAppointment": "2024-01-01 10:00:00",
-  "location": "test"
-}
-```
-
 - _Response:_
 
 ```bash
@@ -913,37 +722,6 @@ Content-Type: application/json
 <Response body is empty>
 ```
 
-- **Update an appointment (OK remove previous prescriptions):**
-
-```bash
-PATCH http://localhost:8081/api/appointments/1
-Content-Type: application/json
-Accept: application/json
-Cookie: {{spring_cookie}}
-X-CSRF-TOKEN: {{csrf_token}}
-```
-
-```json
-{
-  "doctorId": 2,
-  "patientId": 2,
-  "dateAppointment": "2024-01-01 10:00:00",
-  "prescriptionsIds": [],
-  "location": "test"
-}
-```
-
-- _Response:_
-
-```bash
-HTTP/1.1 204
-Content-Type: application/json
-```
-
-```bash
-<Response body is empty>
-```
-
 - **Update an appointment (OK):**
 
 ```bash
@@ -958,7 +736,6 @@ X-CSRF-TOKEN: {{csrf_token}}
 {
   "doctorId": 2,
   "patientId": 2,
-  "prescriptionsIds": [1, 2, 3],
   "dateAppointment": "2024-01-01 10:00:00",
   "location": "test"
 }
@@ -990,7 +767,6 @@ X-CSRF-TOKEN: {{csrf_token}}
 {
   "doctorId": 2,
   "patientId": 2,
-  "prescriptionsIds": [1, 2, 3],
   "dateAppointment": "2024-01-01 10:00:00",
   "location": "test"
 }
@@ -1023,7 +799,6 @@ X-CSRF-TOKEN: {{csrf_token}}
 {
   "doctorId": 2,
   "patientId": 2,
-  "prescriptionsIds": [1, 2, 3],
   "dateAppointment": "2024-01-01 10:00:00",
   "location": "test"
 }
@@ -1056,7 +831,6 @@ X-CSRF-TOKEN: {{csrf_token}}
 {
   "doctorId": 0,
   "patientId": 0,
-  "prescriptionsIds": [0],
   "dateAppointment": "11",
   "location": ""
 }
@@ -1075,7 +849,6 @@ Content-Type: application/json
     "dateAppointment": "Birth date must be in format yyyy-MM-dd HH:mm:ss",
     "doctorId": "doctorId must be greater than 0",
     "patientId": "patientId must be greater than 0",
-    "prescriptionsIds[0]": "Prescription ID must be greater than 0",
     "location": "Gender must not be blank"
   }
 }

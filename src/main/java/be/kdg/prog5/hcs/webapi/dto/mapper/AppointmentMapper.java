@@ -27,32 +27,21 @@ public interface AppointmentMapper {
     @Mapping(source = "patientId", target = "patient", qualifiedByName = "patientIdToPatient")
     @Mapping(target = "dateAppointment", source = "dateAppointment", dateFormat = "yyyy-MM-dd HH:mm:ss")
     @Mapping(target = "id", ignore = true)
-    @Mapping(source = "prescriptionsIds", target = "prescriptions", qualifiedByName = "prescriptionsIdsToPrescriptions")
+    @Mapping(target = "prescriptions", ignore = true)
     Appointment newDtoToAppointment(NewAppointmentDto dto,
                                      @Context DoctorService doctorService,
                                     @Context PatientService patientService,
-                                    @Context PrescriptionService prescriptionService,
                                     @Context UserRole role);
 
     @Mapping(source = "doctorId", target = "doctor", qualifiedByName = "doctorIdToDoctor")
     @Mapping(source = "patientId", target = "patient", qualifiedByName = "patientIdToPatient")
     @Mapping(target = "dateAppointment", source = "dateAppointment", dateFormat = "yyyy-MM-dd HH:mm:ss")
-    @Mapping(source = "prescriptionsIds", target = "prescriptions", qualifiedByName = "prescriptionsIdsToPrescriptions")
     @Mapping(target = "id", ignore = true)
+    @Mapping(target = "prescriptions", ignore = true)
     Appointment patchDtoToAppointment(PatchAppointmentDto patchAppointmentDto,
                                       @Context DoctorService doctorService,
                                       @Context PatientService patientService,
-                                      @Context PrescriptionService prescriptionService,
                                       @Context UserRole role);
-
-    @AfterMapping
-    default void linkPrescriptions(@MappingTarget Appointment appointment) {
-        if (appointment.getPrescriptions() != null) {
-            for (Prescription p : appointment.getPrescriptions()) {
-                p.setAppointment(appointment);
-            }
-        }
-    }
 
     @Named("patientIdToPatient")
     default Patient mapPatient(Integer id, @Context PatientService patientService, @Context UserRole role) {
@@ -62,12 +51,5 @@ public interface AppointmentMapper {
     @Named("doctorIdToDoctor")
     default Doctor mapDoctor(Integer id, @Context DoctorService doctorService, @Context UserRole role) {
         return id == null ? null : doctorService.getDoctorById(id, role);
-    }
-
-    @Named("prescriptionsIdsToPrescriptions")
-    default List<Prescription> mapPrescriptions(List<Integer> ids,
-                                                @Context PrescriptionService prescriptionService,
-                                                @Context UserRole role) {
-        return ids == null ? null : prescriptionService.mapPrescriptionIds(ids, role);
     }
 }

@@ -258,7 +258,6 @@ Cookie: {{spring_cookie}}
 {
   "doctorId": 45,
   "patientId": 1,
-  "prescriptionsIds": [1, 2, 3],
   "dateAppointment": "2024-01-01 10:00:00",
   "location": "test"
 }
@@ -273,55 +272,10 @@ X-CSRF-TOKEN: {{csrf_token}}
 {
   "doctorId": 1,
   "patientId": 45,
-  "prescriptionsIds": [1, 2, 3],
   "dateAppointment": "2024-01-01 10:00:00",
   "location": "test"
 }
 
-### Create an appointment (404 prescription does not exist)
-POST http://localhost:8081/api/appointments
-Content-Type: application/json
-Accept: application/json
-Cookie: {{spring_cookie}}
-X-CSRF-TOKEN: {{csrf_token}}
-
-{
-  "doctorId": 1,
-  "patientId": 1,
-  "prescriptionsIds": [45],
-  "dateAppointment": "2024-01-01 10:00:00",
-  "location": "test"
-}
-
-### Create an appointment (OK with empty prescriptions)
-POST http://localhost:8081/api/appointments
-Content-Type: application/json
-Accept: application/json
-Cookie: {{spring_cookie}}
-X-CSRF-TOKEN: {{csrf_token}}
-
-{
-  "doctorId": 1,
-  "patientId": 1,
-  "prescriptionsIds": [],
-  "dateAppointment": "2024-01-01 10:00:00",
-  "location": "test"
-}
-
-
-### Create an appointment (OK without prescriptions)
-POST http://localhost:8081/api/appointments
-Content-Type: application/json
-Accept: application/json
-Cookie: {{spring_cookie}}
-X-CSRF-TOKEN: {{csrf_token}}
-
-{
-  "doctorId": 1,
-  "patientId": 1,
-  "dateAppointment": "2024-01-01 10:00:00",
-  "location": "test"
-}
 ### Create an appointment (OK)
 POST http://localhost:8081/api/appointments
 Content-Type: application/json
@@ -332,7 +286,6 @@ X-CSRF-TOKEN: {{csrf_token}}
 {
   "doctorId": 1,
   "patientId": 1,
-  "prescriptionsIds": [1, 2, 3],
   "dateAppointment": "2024-01-01 10:00:00",
   "location": "test"
 }
@@ -347,7 +300,6 @@ X-CSRF-TOKEN: {{csrf_token}}
 {
   "doctorId": 1,
   "patientId": 1,
-  "prescriptionsIds": [1, 2, 3],
   "dateAppointment": "2024-01-01 10:00:00",
   "location": "test"
 }
@@ -362,7 +314,6 @@ X-CSRF-TOKEN: {{csrf_token}}
 {
   "doctorId": 0,
   "patientId": 0,
-  "prescriptionsIds": [0],
   "dateAppointment": "19",
   "location": ""
 }
@@ -475,7 +426,6 @@ X-CSRF-TOKEN: {{csrf_token}}
 {
   "doctorId": 45,
   "patientId": 2,
-  "prescriptionsIds": [1, 2, 3],
   "dateAppointment": "2024-01-01 10:00:00",
   "location": "test"
 }
@@ -490,22 +440,6 @@ X-CSRF-TOKEN: {{csrf_token}}
 {
   "doctorId": 2,
   "patientId": 45,
-  "prescriptionsIds": [1, 2, 3],
-  "dateAppointment": "2024-01-01 10:00:00",
-  "location": "test"
-}
-
-### Update an appointment (404 prescriptions dont exist)
-PATCH http://localhost:8081/api/appointments/1
-Content-Type: application/json
-Accept: application/json
-Cookie: {{spring_cookie}}
-X-CSRF-TOKEN: {{csrf_token}}
-
-{
-  "doctorId": 2,
-  "patientId": 2,
-  "prescriptionsIds": [45],
   "dateAppointment": "2024-01-01 10:00:00",
   "location": "test"
 }
@@ -524,21 +458,6 @@ X-CSRF-TOKEN: {{csrf_token}}
   "location": "test"
 }
 
-### Update an appointment (OK remove previous prescriptions)
-PATCH http://localhost:8081/api/appointments/1
-Content-Type: application/json
-Accept: application/json
-Cookie: {{spring_cookie}}
-X-CSRF-TOKEN: {{csrf_token}}
-
-{
-  "doctorId": 2,
-  "patientId": 2,
-  "dateAppointment": "2024-01-01 10:00:00",
-  "prescriptionsIds": [],
-  "location": "test"
-}
-
 ### Update an appointment (403 not allowed)
 // i was logged as emily_johnson (doctor)
 PATCH http://localhost:8081/api/appointments/2
@@ -550,7 +469,6 @@ X-CSRF-TOKEN: {{csrf_token}}
 {
   "doctorId": 2,
   "patientId": 2,
-  "prescriptionsIds": [1, 2, 3],
   "dateAppointment": "2024-01-01 10:00:00",
   "location": "test"
 }
@@ -565,7 +483,6 @@ X-CSRF-TOKEN: {{csrf_token}}
 {
   "doctorId": 2,
   "patientId": 2,
-  "prescriptionsIds": [1, 2, 3],
   "dateAppointment": "2024-01-01 10:00:00",
   "location": "test"
 }
@@ -580,7 +497,6 @@ X-CSRF-TOKEN: {{csrf_token}}
 {
   "doctorId": 2,
   "patientId": 2,
-  "prescriptionsIds": [1, 2, 3],
   "dateAppointment": "2024-01-01 10:00:00",
   "location": "test"
 }
@@ -595,7 +511,6 @@ X-CSRF-TOKEN: {{csrf_token}}
 {
   "doctorId": 2,
   "patientId": 2,
-  "prescriptionsIds": [1, 2, 3],
   "dateAppointment": "2024-01-01 10:00:00",
   "location": "test"
 }
@@ -610,7 +525,6 @@ X-CSRF-TOKEN: {{csrf_token}}
 {
   "doctorId": 0,
   "patientId": 0,
-  "prescriptionsIds": [0],
   "dateAppointment": "11",
   "location": ""
 }

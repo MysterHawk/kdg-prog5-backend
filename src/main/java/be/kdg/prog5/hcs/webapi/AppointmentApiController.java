@@ -27,18 +27,15 @@ public class AppointmentApiController {
     private final AppointmentService appointmentService;
     private final PatientService patientService;
     private final DoctorService doctorService;
-    private final PrescriptionService prescriptionService;
     private final AppointmentMapper appointmentMapper;
 
     public AppointmentApiController(final AppointmentService appointmentService,
                                     final PatientService patientService,
                                     final DoctorService doctorService,
-                                    final PrescriptionService prescriptionService,
                                     final AppointmentMapper appointmentMapper) {
         this.appointmentService = appointmentService;
         this.patientService = patientService;
         this.doctorService = doctorService;
-        this.prescriptionService = prescriptionService;
         this.appointmentMapper = appointmentMapper;
     }
 
@@ -115,7 +112,6 @@ public class AppointmentApiController {
                                         newAppointmentDto,
                                         this.doctorService,
                                         this.patientService,
-                                        this.prescriptionService,
                                         userDetails.getRole()
                                 )
                         )
@@ -142,7 +138,6 @@ public class AppointmentApiController {
                         patchAppointmentDto,
                         this.doctorService,
                         this.patientService,
-                        this.prescriptionService,
                         userDetails.getRole()
                 )
         );

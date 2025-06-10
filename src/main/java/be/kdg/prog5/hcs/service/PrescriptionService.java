@@ -75,21 +75,6 @@ public class PrescriptionService {
         }
     }
 
-    public List<Prescription> mapPrescriptionIds(@NotNull final List<Integer> ids, @NotNull final UserRole role) throws NotFoundException {
-        this.LOGGER.info("Mapping prescription IDs: {}", ids);
-        return ids.stream()
-                .map(id -> {
-                    this.LOGGER.info("Looking up prescription with ID: {}", id);
-                    try {
-                        return this.getPrescriptionById(id, role);
-                    } catch (final NotFoundException e) {
-                        this.LOGGER.error("Prescription not found with ID: {}", id, e);
-                        throw e; // Re-throw to ensure it propagates
-                    }
-                })
-                .collect(Collectors.toList());
-    }
-
     public void deletePrescription(@NotNull final Prescription prescription){
         this.LOGGER.info("Deleting prescription: {}", prescription);
         this.prescriptionRepository.delete(prescription);
