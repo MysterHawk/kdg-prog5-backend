@@ -56,11 +56,12 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Intege
         return searchAppointments(searchTerm, null, null);
     }
 
+    @Query("select a from Appointment a where a.doctor = :doctor and a.patient = :patient and DATE_TRUNC('second', CAST(a.dateAppointment AS timestamp)) = DATE_TRUNC('second', CAST(:dateAppointment AS timestamp)) and a.location = :location")
     Optional<Appointment> findByDoctorAndPatientAndDateAppointmentAndLocation(
-            Doctor doctor,
-            Patient patient,
-            LocalDateTime dateAppointment,
-            String location
+            @Param("doctor") Doctor doctor,
+            @Param("patient") Patient patient,
+            @Param("dateAppointment") LocalDateTime dateAppointment,
+            @Param("location") String location
     );
 
     Optional<Appointment> findByIdAndPatientId(Integer appointmentId, Integer patientId);

@@ -16,8 +16,6 @@ import org.springframework.validation.annotation.Validated;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Consumer;
-import java.util.function.Supplier;
 
 @Service
 @Validated
@@ -32,6 +30,7 @@ public class AppointmentService {
     }
 
     private Optional<Appointment> exist(@NotNull final Appointment appointment) {
+        this.LOGGER.info("Checking if appointment exists: {}", appointment);
         return this.appointmentRepository.findByDoctorAndPatientAndDateAppointmentAndLocation(
                 appointment.getDoctor(),
                 appointment.getPatient(),
@@ -185,12 +184,19 @@ public class AppointmentService {
         return savedAppointment;
     }
 
-    private void checkUpdateAppointmentDuplicate(@NotNull final Appointment updatedAppointment) throws ConflictException {
+    private void checkUpdateAppointmentDuplicate(@NotNull final Appointment updatedAppointment, @NotNull final Integer appointmentId) throws ConflictException {
         this.exist(updatedAppointment).ifPresent(a -> {
-            if (!a.getId().equals(updatedAppointment.getId())) {
+            if (!a.getId().equals(appointmentId)) {
                 throw ConflictException.forAppointment();
             }
         });
+    }
+
+    private boolean checkIfUpdatedAppointmentIsFull(@NotNull final Appointment updatedAppointment){
+        return updatedAppointment.getDateAppointment() != null &&
+                updatedAppointment.getDoctor() != null &&
+                updatedAppointment.getPatient() != null &&
+                updatedAppointment.getLocation() != null;
     }
 
     @Transactional
@@ -198,18 +204,22 @@ public class AppointmentService {
         this.LOGGER.info("Updating appointment with id: {}", oldAppointment.getId());
 
         // check if another appointment with the same data exists already
-        this.checkUpdateAppointmentDuplicate(updatedAppointment);
+        // this problem only occurs if the appointment is full (has all fields filled)
+        if(this.checkIfUpdatedAppointmentIsFull(updatedAppointment))
+            this.checkUpdateAppointmentDuplicate(updatedAppointment, oldAppointment.getId());
 
         // Handle prescriptions separately and properly
         if (updatedAppointment.getPrescriptions() != null) {
             final List<Prescription> newPrescriptions = updatedAppointment.getPrescriptions();
 
-            // remove prescriptions no longer in the updated list
-            oldAppointment.getPrescriptions().removeIf(p -> !newPrescriptions.contains(p));
+            if(oldAppointment.getPrescriptions() != null) {
+                // remove prescriptions no longer in the updated list
+                oldAppointment.getPrescriptions().removeIf(p -> !newPrescriptions.contains(p));
+            }
 
             // add prescriptions that are new
             for (final Prescription p : newPrescriptions) {
-                if (!oldAppointment.getPrescriptions().contains(p)) {
+                if (oldAppointment.getPrescriptions() != null && !oldAppointment.getPrescriptions().contains(p)) {
                     p.setAppointment(oldAppointment);
                     oldAppointment.getPrescriptions().add(p);
                 }
