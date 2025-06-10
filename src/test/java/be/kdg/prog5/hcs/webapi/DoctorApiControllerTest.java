@@ -26,13 +26,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static be.kdg.prog5.hcs.TestHelper.ADMIN_USER;
-import static be.kdg.prog5.hcs.TestHelper.DOCTOR_USER;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.springframework.mock.http.server.reactive.MockServerHttpRequest.patch;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 
@@ -95,9 +92,8 @@ class DoctorApiControllerTest {
     }
 
     @Test
-    // todo add it to appointment tests and patient/prescription tests
     @WithUserDetails(value = ADMIN_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
-    void shouldThrowConflictErrorIfEmailAlreadyExists() throws Exception {
+    void shouldThrowConflictErrorIfEmailAlreadyExistsDuringUpdateDoctor() throws Exception {
         for(final Doctor doctor : this.doctors){
             // arrange
             final Doctor otherDoctor = this.doctors.stream().filter(d -> !d.getId().equals(doctor.getId())).findFirst().orElseThrow();
@@ -164,9 +160,8 @@ class DoctorApiControllerTest {
     }
 
     @Test
-    // todo add it to appointments
     @WithUserDetails(value = ADMIN_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
-    void shouldThrowValidationExceptionForInvalidDoctorData() throws Exception {
+    void shouldThrowValidationExceptionForInvalidDoctorDataDuringUpdate() throws Exception {
         // Arrange
         final Doctor doctor = this.doctors.getFirst();
 
@@ -192,7 +187,6 @@ class DoctorApiControllerTest {
     }
 
     @Test
-    // todo add it to appointments
     @WithUserDetails(value = ADMIN_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldThrowExceptionForNullOrEmptyRequestBodyInUpdateDoctor() throws Exception {
         // arrange
@@ -331,7 +325,7 @@ class DoctorApiControllerTest {
     void shouldThrowAForbiddenExceptionIfNotLoggedInWhenDeleting() throws Exception {
         // arrange
         final Doctor doctor = this.doctors.getFirst();
-        // act & assert
+        // act and assert
         this.mockMvc.perform(
                         MockMvcRequestBuilders
                                 .delete("/api/doctors/{id}", doctor.getId())
