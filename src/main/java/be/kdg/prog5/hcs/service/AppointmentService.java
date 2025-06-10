@@ -208,29 +208,10 @@ public class AppointmentService {
         if(this.checkIfUpdatedAppointmentIsFull(updatedAppointment))
             this.checkUpdateAppointmentDuplicate(updatedAppointment, oldAppointment.getId());
 
-        // Handle prescriptions separately and properly
-        if (updatedAppointment.getPrescriptions() != null) {
-            final List<Prescription> newPrescriptions = updatedAppointment.getPrescriptions();
-
-            if(oldAppointment.getPrescriptions() != null) {
-                // remove prescriptions no longer in the updated list
-                oldAppointment.getPrescriptions().removeIf(p -> !newPrescriptions.contains(p));
-            }
-
-            // add prescriptions that are new
-            for (final Prescription p : newPrescriptions) {
-                if (oldAppointment.getPrescriptions() != null && !oldAppointment.getPrescriptions().contains(p)) {
-                    p.setAppointment(oldAppointment);
-                    oldAppointment.getPrescriptions().add(p);
-                }
-            }
-        }
-
         // compare the new appointment with the old appointment and update the fields that are different
         UpdateUtils.updateIfChanged(oldAppointment::getDoctor, oldAppointment::setDoctor, updatedAppointment.getDoctor());
         UpdateUtils.updateIfChanged(oldAppointment::getPatient, oldAppointment::setPatient, updatedAppointment.getPatient());
         UpdateUtils.updateIfChanged(oldAppointment::getDateAppointment, oldAppointment::setDateAppointment, updatedAppointment.getDateAppointment());
-        UpdateUtils.updateIfChanged(oldAppointment::getPrescriptions, oldAppointment::setPrescriptions, updatedAppointment.getPrescriptions());
         UpdateUtils.updateIfChanged(oldAppointment::getLocation, oldAppointment::setLocation, updatedAppointment.getLocation());
 
         this.appointmentRepository.save(oldAppointment);
