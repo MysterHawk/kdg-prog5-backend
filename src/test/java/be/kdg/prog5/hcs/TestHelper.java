@@ -134,6 +134,11 @@ public class TestHelper {
         return appointments;
     }
 
+    public List<Appointment> createAppointmentsWithPrescriptions(List<Doctor> doctors, List<Patient> patients) {
+        final List<Appointment> appointments = createAppointments(doctors, patients);
+        return this.addPrescriptionsToAppointments(appointments);
+    }
+
     private final ObjectMapper objectMapper = new ObjectMapper()
             .registerModule(new JavaTimeModule())
             .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
@@ -200,6 +205,25 @@ public class TestHelper {
         return prescriptions;
     }
 
+    public List<Appointment> addPrescriptionsToAppointments(final List<Appointment> appointments) {
+        final List<Appointment> updatedAppointments  = new ArrayList<>();
+
+        for (final Appointment appointment : appointments) {
+            final List<Prescription> prescriptionList = new ArrayList<>();
+
+            // Generate 1-5 prescriptions per appointment randomly
+            final int numPrescriptions = this.random.nextInt(1, 6);
+
+            for (int i = 0; i < numPrescriptions; i++) {
+                prescriptionList.add(this.createPrescription(appointment));
+            }
+            appointment.setPrescriptions(prescriptionList);
+            updatedAppointments.add(appointment);
+        }
+
+        return updatedAppointments;
+    }
+
     public CustomUser getLoggedInUser(){
         return (CustomUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
     }
@@ -238,7 +262,7 @@ public class TestHelper {
         );
     }
 
-    public static String formatDateTime(final LocalDateTime dateTime) {
+    private static String formatDateTime(final LocalDateTime dateTime) {
         return dateTime == null ? null : dateTime.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
     }
 
@@ -254,5 +278,4 @@ public class TestHelper {
         dto.setLocation(location);
         return dto;
     }
-
 }
