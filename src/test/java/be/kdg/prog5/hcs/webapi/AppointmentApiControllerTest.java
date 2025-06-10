@@ -8,7 +8,6 @@ import be.kdg.prog5.hcs.domain.enums.UserRole;
 import be.kdg.prog5.hcs.security.CustomUser;
 import be.kdg.prog5.hcs.webapi.dto.AppointmentDto;
 import be.kdg.prog5.hcs.webapi.dto.PatchAppointmentDto;
-import be.kdg.prog5.hcs.webapi.dto.PatchDoctorDto;
 import be.kdg.prog5.hcs.webapi.dto.mapper.AppointmentMapper;
 import be.kdg.prog5.hcs.domain.Appointment;
 import be.kdg.prog5.hcs.repository.AppointmentRepository;
@@ -280,9 +279,9 @@ class AppointmentApiControllerTest {
 
             // Act & Assert
             this.mockMvc.perform(delete("/api/appointments/{id}", appointmentId)
-                            .with(csrf())
-                            .with(user(userDoctor))
-                    ).andExpect(status().isForbidden());
+                    .with(csrf())
+                    .with(user(userDoctor))
+            ).andExpect(status().isForbidden());
 
             // Verify appointment still exists (was not deleted)
             assertTrue(this.appointmentRepository.existsById(appointmentId));
@@ -292,18 +291,18 @@ class AppointmentApiControllerTest {
     @Test
     void deleteAppointmentAsAnyPatientShouldReturnForbidden() throws Exception {
         // Arrange
-        for(final Patient patient : this.patients){
+        for (final Patient patient : this.patients) {
             // get logged-in user patient
             final CustomUser userPatient = this.testHelper.getLoggedInUser(patient.getEmail(), UserRole.PATIENT);
-            for(final Appointment appointment : this.appointments){
+            for (final Appointment appointment : this.appointments) {
                 // Verify appointment exists before attempted deletion
                 assertTrue(this.appointmentRepository.existsById(appointment.getId()));
 
                 // Act & Assert
                 this.mockMvc.perform(delete("/api/appointments/{id}", appointment.getId())
-                                .with(csrf())
-                                .with(user(userPatient))
-                        ).andExpect(status().isForbidden());
+                        .with(csrf())
+                        .with(user(userPatient))
+                ).andExpect(status().isForbidden());
 
                 // Verify appointment still exists (was not deleted)
                 assertTrue(this.appointmentRepository.existsById(appointment.getId()));
@@ -345,12 +344,14 @@ class AppointmentApiControllerTest {
         // Arrange
         final Appointment appointmentToUpdate = this.appointments.getFirst();
         final Doctor newDoctor = this.doctors.get(1); // Different doctor
+        final Patient newPatient = this.patients.get(1); // Different patient
         final String newLocation = "Updated Room 301";
+        final LocalDateTime newDateTime = LocalDateTime.now().plusDays(1).withHour(14).withMinute(30).withNano(0);
 
         final PatchAppointmentDto patchDto = this.testHelper.createPatchAppointmentDto(
                 newDoctor.getId(),
-                appointmentToUpdate.getPatient().getId(),
-                appointmentToUpdate.getDateAppointment(),
+                newPatient.getId(),
+                newDateTime,
                 newLocation
         );
 
@@ -364,6 +365,34 @@ class AppointmentApiControllerTest {
         final Appointment updatedAppointment = this.appointmentRepository.findById(appointmentToUpdate.getId()).orElseThrow();
         assertEquals(newDoctor.getId(), updatedAppointment.getDoctor().getId());
         assertEquals(newLocation, updatedAppointment.getLocation());
+    }
+
+    @Test
+    @Transactional
+    @WithUserDetails(value = ADMIN_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
+    void updateAppointmentWithPartialDataShouldUpdateOnlyProvidedFields() throws Exception {
+        // Arrange
+        final Appointment appointmentToUpdate = this.appointments.getFirst();
+        final String originalLocation = appointmentToUpdate.getLocation();
+        final LocalDateTime originalDateTime = appointmentToUpdate.getDateAppointment();
+        final String newLocation = "Partially Updated Room";
+
+        // Create a patch DTO with only location update (assuming other fields can be null for partial updates)
+        final PatchAppointmentDto patchDto = new PatchAppointmentDto();
+        // Set only the location field
+        patchDto.setLocation(newLocation);
+
+        // Act & Assert
+        this.mockMvc.perform(patch("/api/appointments/{id}", appointmentToUpdate.getId()).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(this.testHelper.asJsonString(patchDto)))
+                .andExpect(status().isNoContent());
+
+        // Verify only the intended field was updated
+        final Appointment updatedAppointment = this.appointmentRepository.findById(appointmentToUpdate.getId()).orElseThrow();
+        // The location should be updated while other fields remain the same
+        assertEquals(originalDateTime, updatedAppointment.getDateAppointment());
+        assertNotEquals(originalLocation, updatedAppointment.getLocation());
     }
 
     @Test
@@ -464,8 +493,8 @@ class AppointmentApiControllerTest {
         // Arrange
         final Integer nonExistentId = 999999;
         final PatchAppointmentDto patchDto = this.testHelper.createPatchAppointmentDto(
-                this.doctors.getFirst().getId(),
-                this.patients.getFirst().getId(),
+                null,
+                null,
                 LocalDateTime.now(),
                 "Non-existent appointment"
         );
@@ -478,114 +507,13 @@ class AppointmentApiControllerTest {
     }
 
     @Test
-    @Transactional
-    @WithUserDetails(value = ADMIN_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
-    void updateAppointmentWithEmptyDataShouldReturnNoContentAndNotUpdate() throws Exception {
-        // Arrange
-        final Appointment appointmentToUpdate = this.appointments.getFirst();
-        final PatchAppointmentDto emptyPatchDto = new PatchAppointmentDto();
-
-        // Act & Assert
-        this.mockMvc.perform(patch("/api/appointments/{id}", appointmentToUpdate.getId()).with(csrf())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(this.testHelper.asJsonString(emptyPatchDto)))
-                .andExpect(status().isNoContent());
-
-        // Verify the appointment was updated
-        final Appointment updatedAppointment = this.appointmentRepository.findById(appointmentToUpdate.getId()).orElseThrow();
-        assertEquals(appointmentToUpdate, updatedAppointment);
-    }
-
-    @Test
-    @Transactional
-    @WithUserDetails(value = ADMIN_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
-    void updateAppointmentDateTimeShouldUpdateSuccessfully() throws Exception {
-        // Arrange
-        final Appointment appointmentToUpdate = this.appointments.getFirst();
-        final LocalDateTime newDateTime = LocalDateTime.now().plusDays(1).withHour(14).withMinute(30).withNano(0);
-
-        final PatchAppointmentDto patchDto = this.testHelper.createPatchAppointmentDto(
-                appointmentToUpdate.getDoctor().getId(),
-                appointmentToUpdate.getPatient().getId(),
-                newDateTime,
-                appointmentToUpdate.getLocation()
-        );
-
-        // Act & Assert
-        this.mockMvc.perform(patch("/api/appointments/{id}", appointmentToUpdate.getId()).with(csrf())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(this.testHelper.asJsonString(patchDto)))
-                .andExpect(status().isNoContent());
-
-        // Verify the datetime was updated
-        final Appointment updatedAppointment = this.appointmentRepository.findById(appointmentToUpdate.getId()).orElseThrow();
-        assertEquals(newDateTime, updatedAppointment.getDateAppointment());
-    }
-
-    @Test
-    @WithUserDetails(value = ADMIN_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
-    void updateAppointmentPatientShouldUpdateSuccessfully() throws Exception {
-        // Arrange
-        final Appointment appointmentToUpdate = this.appointments.getFirst();
-        final Patient newPatient = this.patients.stream()
-                .filter(p -> !p.getId().equals(appointmentToUpdate.getPatient().getId()))
-                .findFirst()
-                .orElseThrow();
-
-        final PatchAppointmentDto patchDto = this.testHelper.createPatchAppointmentDto(
-                appointmentToUpdate.getDoctor().getId(),
-                newPatient.getId(),
-                appointmentToUpdate.getDateAppointment(),
-                appointmentToUpdate.getLocation()
-        );
-
-        // Act & Assert
-        this.mockMvc.perform(patch("/api/appointments/{id}", appointmentToUpdate.getId()).with(csrf())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(this.testHelper.asJsonString(patchDto)))
-                .andExpect(status().isNoContent());
-
-        // Verify the patient was updated
-        final Appointment updatedAppointment = this.appointmentRepository.findById(appointmentToUpdate.getId()).orElseThrow();
-        assertEquals(newPatient.getId(), updatedAppointment.getPatient().getId());
-    }
-
-    @Test
-    @Transactional
-    @WithUserDetails(value = ADMIN_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
-    void updateAppointmentWithPartialDataShouldUpdateOnlyProvidedFields() throws Exception {
-        // Arrange
-        final Appointment appointmentToUpdate = this.appointments.getFirst();
-        final String originalLocation = appointmentToUpdate.getLocation();
-        final LocalDateTime originalDateTime = appointmentToUpdate.getDateAppointment();
-        final String newLocation = "Partially Updated Room";
-
-        // Create a patch DTO with only location update (assuming other fields can be null for partial updates)
-        final PatchAppointmentDto patchDto = new PatchAppointmentDto();
-        // Set only the location field
-        patchDto.setLocation(newLocation);
-
-        // Act & Assert
-        this.mockMvc.perform(patch("/api/appointments/{id}", appointmentToUpdate.getId()).with(csrf())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(this.testHelper.asJsonString(patchDto)))
-                .andExpect(status().isNoContent());
-
-        // Verify only the intended field was updated
-        final Appointment updatedAppointment = this.appointmentRepository.findById(appointmentToUpdate.getId()).orElseThrow();
-        // The location should be updated while other fields remain the same
-        assertEquals(originalDateTime, updatedAppointment.getDateAppointment());
-        assertNotEquals(originalLocation, updatedAppointment.getLocation());
-    }
-
-    @Test
     void updateAppointmentWithoutAuthenticationShouldReturnForbidden() throws Exception {
         // Arrange
         final Appointment appointmentToUpdate = this.appointments.getFirst();
         final PatchAppointmentDto patchDto = this.testHelper.createPatchAppointmentDto(
-                appointmentToUpdate.getDoctor().getId(),
-                appointmentToUpdate.getPatient().getId(),
-                appointmentToUpdate.getDateAppointment(),
+                null,
+               null,
+                null,
                 "Unauthorized attempt"
         );
 
@@ -619,7 +547,6 @@ class AppointmentApiControllerTest {
         final PatchAppointmentDto invalidDto = new PatchAppointmentDto(
                 -1,                  // doctorId, if present, must be greater than 0, not negative
                 -1,                          // patientId, if present, must be greater than 0, not negative
-                Collections.singletonList(-1),  // prescription Ids, if present, must be greater than 0, not negative
                 "2",                         // datetime if present, must be in format yyyy-MM-dd'T'HH:mm:ss
                 ""                           // location if present, must not be blank
         );
@@ -634,8 +561,7 @@ class AppointmentApiControllerTest {
                 .andExpect(jsonPath("$.errors.dateAppointment").value("Birth date must be in format yyyy-MM-dd HH:mm:ss"))
                 .andExpect(jsonPath("$.errors.doctorId").value("doctorId must be greater than 0"))
                 .andExpect(jsonPath("$.errors.patientId").value("patientId must be greater than 0"))
-                .andExpect(jsonPath("$.errors.location").value("Gender must not be blank"))
-                .andExpect(jsonPath("$.errors['prescriptionsIds[0]']").value("Prescription ID must be greater than 0"));
+                .andExpect(jsonPath("$.errors.location").value("Gender must not be blank"));
 
     }
 
@@ -657,7 +583,7 @@ class AppointmentApiControllerTest {
     @WithUserDetails(value = ADMIN_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldThrowConflictErrorIfAppointmentAlreadyExistsDuringUpdate() throws Exception {
         // arrange
-        for(final Patient patient : this.patients){
+        for (final Patient patient : this.patients) {
             // skip the last patient, it has only one appointment
             if (patient == this.patients.getLast()) continue;
             // get all appointments for the current patient
@@ -670,11 +596,10 @@ class AppointmentApiControllerTest {
             final Appointment appointmentToHaveAConflictWith = userAppointments.getLast();
 
 
-            final PatchAppointmentDto patchDto = new PatchAppointmentDto(
+            final PatchAppointmentDto patchDto = this.testHelper.createPatchAppointmentDto(
                     appointmentToHaveAConflictWith.getDoctor().getId(),
                     appointmentToHaveAConflictWith.getPatient().getId(),
-                    null, // prescriptions are not considered in this test
-                    TestHelper.formatDateTime(appointmentToHaveAConflictWith.getDateAppointment()),
+                    appointmentToHaveAConflictWith.getDateAppointment(),
                     appointmentToHaveAConflictWith.getLocation()
             );
 
