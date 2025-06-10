@@ -7,15 +7,7 @@ import java.util.Collection;
 import java.util.List;
 
 public enum UserRole {
-    ADMIN, DOCTOR, PATIENT;
-
-    public Collection<? extends GrantedAuthority> getAuthorities() {
-        return switch (this) {
-            case ADMIN -> List.of(new SimpleGrantedAuthority("ROLE_ADMIN"));
-            case DOCTOR -> List.of(new SimpleGrantedAuthority("ROLE_DOCTOR"));
-            case PATIENT -> List.of(new SimpleGrantedAuthority("ROLE_PATIENT"));
-        };
-    }
+    ADMIN, DOCTOR, PATIENT, GUEST;
 
     public boolean isAdmin() {
         return this == ADMIN;
@@ -27,5 +19,9 @@ public enum UserRole {
 
     public boolean isPatient() {
         return this == PATIENT;
+    }
+
+    public boolean isGuest() {
+        return this == GUEST;
     }
 }

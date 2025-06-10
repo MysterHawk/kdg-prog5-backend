@@ -171,17 +171,8 @@ public class AppointmentService {
         this.LOGGER.info("Creating appointment: {}", newAppointment);
         // check if another appointment with the same data exists already
         this.checkNewAppointmentDuplicate(newAppointment);
-
         // save the appointment
-        final Appointment savedAppointment = this.appointmentRepository.save(newAppointment);
-
-        // link all prescriptions to the appointment
-        for (final Prescription p : newAppointment.getPrescriptions()) {
-            p.setAppointment(savedAppointment);
-            this.prescriptionRepository.save(p);
-        }
-
-        return savedAppointment;
+        return this.appointmentRepository.save(newAppointment);
     }
 
     private void checkUpdateAppointmentDuplicate(@NotNull final Appointment updatedAppointment, @NotNull final Integer appointmentId) throws ConflictException {

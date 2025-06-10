@@ -96,7 +96,7 @@ public class PatientController {
 
 
     @RequestMapping("edit/{id}")
-    @PreAuthorize("authorizationService.canAccessEditPagePatient(principal, #id)")
+    @PreAuthorize("@authorizationService.canAccessEditPagePatient(principal, #id)")
     public ModelAndView editProfile(@PathVariable("id") final Integer id) {
         final ModelAndView modelAndView = new ModelAndView("update_patient");
 

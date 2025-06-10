@@ -175,7 +175,7 @@ public class AuthorizationService {
         // check if patient exists, else return 404
         this.getPatientById(patientId);
 
-        final boolean canAccessEditPage = user.isAdmin();
+        final boolean canAccessEditPage = user.isAdmin() || user.isDoctor();
         LOGGER.debug("User {} canAccessEditPagePatient: {}", user.getUsername(), canAccessEditPage);
         return canAccessEditPage;
     }
@@ -302,7 +302,7 @@ public class AuthorizationService {
     public boolean canReadAllPatients(final CustomUser user) {
         if (!this.isValidUser(user)) return false;
 
-        final boolean canRead = user.isAdmin() || user.isDoctor();
+        final boolean canRead = user.isAdmin() || user.isDoctor() || user.isPatient();
         LOGGER.debug("User {} canReadAllPatients: {}", user.getUsername(), canRead);
         return canRead;
     }
@@ -310,7 +310,7 @@ public class AuthorizationService {
     public boolean canReadAllDoctors(final CustomUser user) {
         if (!this.isValidUser(user)) return false;
 
-        final boolean canRead = user.isAdmin() || user.isPatient();
+        final boolean canRead = user.isAdmin() || user.isPatient() || user.isDoctor();
         LOGGER.debug("User {} canReadAllDoctors: {}", user.getUsername(), canRead);
         return canRead;
     }

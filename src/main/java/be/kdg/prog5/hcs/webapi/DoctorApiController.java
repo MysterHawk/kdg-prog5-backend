@@ -1,5 +1,6 @@
 package be.kdg.prog5.hcs.webapi;
 
+import be.kdg.prog5.hcs.domain.enums.UserRole;
 import be.kdg.prog5.hcs.security.CustomUser;
 import be.kdg.prog5.hcs.webapi.dto.DoctorDto;
 import be.kdg.prog5.hcs.webapi.dto.PatchDoctorDto;
@@ -33,10 +34,21 @@ public class DoctorApiController {
     public ResponseEntity<List<DoctorDto>> getDoctors(@AuthenticationPrincipal final CustomUser userDetails) {
         this.LOGGER.info("GET /api/doctors");
 
+        final UserRole role;
+        final Integer doctorId;
+
+        if (userDetails == null) {
+            role = UserRole.GUEST;
+            doctorId = null;
+        } else {
+            role = userDetails.getRole();
+            doctorId = userDetails.getDoctor_id();
+        }
+
         final List<DoctorDto> doctors = this.doctorService
                 .getAllDoctors(
-                        userDetails.getRole(),
-                        userDetails.getDoctor_id()
+                        role,
+                        doctorId
                 ).stream()
                 .map(this.doctorMapper::toDoctorDto)
                 .toList();

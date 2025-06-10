@@ -33,7 +33,7 @@ public class DoctorService {
         return this.doctorRepository.findByEmail(email);
     }
 
-    public List<Doctor> getAllDoctors(@NotNull final UserRole role, final Integer doctorId) {
+    public List<Doctor> getAllDoctors(final UserRole role, final Integer doctorId) {
         this.LOGGER.info("Getting all doctors");
         final List<Doctor> doctors = this.getDoctorsByRole(role, doctorId);
 

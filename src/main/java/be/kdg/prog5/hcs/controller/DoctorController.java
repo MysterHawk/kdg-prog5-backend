@@ -2,6 +2,7 @@ package be.kdg.prog5.hcs.controller;
 
 import be.kdg.prog5.hcs.domain.Doctor;
 import be.kdg.prog5.hcs.domain.Patient;
+import be.kdg.prog5.hcs.domain.enums.UserRole;
 import be.kdg.prog5.hcs.security.CustomUser;
 import be.kdg.prog5.hcs.service.AppointmentService;
 import be.kdg.prog5.hcs.service.DoctorService;
@@ -51,7 +52,18 @@ public class DoctorController {
     public ModelAndView getAllDoctorsPage(@AuthenticationPrincipal final CustomUser userDetails){
         this.LOGGER.info("Getting all doctors page");
 
-        final List<Doctor> doctors = this.doctorService.getAllDoctors(userDetails.getRole(), userDetails.getDoctor_id());
+        final UserRole role;
+        final Integer doctorId;
+
+        if (userDetails == null) {
+            role = UserRole.GUEST;
+            doctorId = null;
+        } else {
+            role = userDetails.getRole();
+            doctorId = userDetails.getDoctor_id();
+        }
+
+        final List<Doctor> doctors = this.doctorService.getAllDoctors(role, doctorId);
 
         this.LOGGER.debug("Doctors: {}", doctors);
 
