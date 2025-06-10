@@ -307,6 +307,14 @@ public class AuthorizationService {
         return canRead;
     }
 
+    public boolean canReadAllPatientsPage(final CustomUser user) {
+        if (!this.isValidUser(user)) return false;
+
+        final boolean canRead = user.isAdmin() || user.isDoctor();
+        LOGGER.debug("User {} canReadAllPatients: {}", user.getUsername(), canRead);
+        return canRead;
+    }
+
     public boolean canReadAllDoctors(final CustomUser user) {
         if (!this.isValidUser(user)) return false;
 

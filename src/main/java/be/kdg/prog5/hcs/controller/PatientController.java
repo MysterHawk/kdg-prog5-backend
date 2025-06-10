@@ -52,7 +52,7 @@ public class PatientController {
     }
 
     @GetMapping
-    @PreAuthorize("@authorizationService.canReadAllPatients(principal)")
+    @PreAuthorize("@authorizationService.canReadAllPatientsPage(principal)")
     public ModelAndView getAllPatientsPage(@AuthenticationPrincipal final CustomUser userDetails) {
         this.LOGGER.info("Getting all patients page");
 
