@@ -3,10 +3,12 @@ package be.kdg.prog5.hcs.webapi;
 import be.kdg.prog5.hcs.TestHelper;
 import be.kdg.prog5.hcs.domain.Doctor;
 import be.kdg.prog5.hcs.domain.Patient;
+import be.kdg.prog5.hcs.domain.Prescription;
 import be.kdg.prog5.hcs.domain.enums.UserRole;
 import be.kdg.prog5.hcs.security.CustomUser;
 import be.kdg.prog5.hcs.webapi.dto.AppointmentDto;
 import be.kdg.prog5.hcs.webapi.dto.PatchAppointmentDto;
+import be.kdg.prog5.hcs.webapi.dto.PatchDoctorDto;
 import be.kdg.prog5.hcs.webapi.dto.mapper.AppointmentMapper;
 import be.kdg.prog5.hcs.domain.Appointment;
 import be.kdg.prog5.hcs.repository.AppointmentRepository;
@@ -22,11 +24,10 @@ import org.springframework.security.test.context.support.TestExecutionEvent;
 import org.springframework.security.test.context.support.WithUserDetails;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
+import java.util.*;
 
 import static be.kdg.prog5.hcs.TestHelper.*;
 import static be.kdg.prog5.hcs.constants.AppointmentTestConstants.*;
@@ -607,5 +608,88 @@ class AppointmentApiControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(malformedJson))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @WithUserDetails(value = ADMIN_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
+    void shouldThrowValidationExceptionForInvalidAppointmentDataDuringUpdate() throws Exception {
+        // Arrange
+        final Appointment appointment = this.appointments.getFirst();
+
+        final PatchAppointmentDto invalidDto = new PatchAppointmentDto(
+                -1,                  // doctorId, if present, must be greater than 0, not negative
+                -1,                          // patientId, if present, must be greater than 0, not negative
+                Collections.singletonList(-1),  // prescription Ids, if present, must be greater than 0, not negative
+                "2",                         // datetime if present, must be in format yyyy-MM-dd'T'HH:mm:ss
+                ""                           // location if present, must not be blank
+        );
+
+        // Act & Assert
+        this.mockMvc.perform(MockMvcRequestBuilders.patch("/api/appointments/{id}", appointment.getId())
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .accept(MediaType.APPLICATION_JSON)
+                        .content(this.testHelper.asJsonString(invalidDto)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.dateAppointment").value("Birth date must be in format yyyy-MM-dd HH:mm:ss"))
+                .andExpect(jsonPath("$.errors.doctorId").value("doctorId must be greater than 0"))
+                .andExpect(jsonPath("$.errors.patientId").value("patientId must be greater than 0"))
+                .andExpect(jsonPath("$.errors.location").value("Gender must not be blank"))
+                .andExpect(jsonPath("$.errors['prescriptionsIds[0]']").value("Prescription ID must be greater than 0"));
+
+    }
+
+    @Test
+    @WithUserDetails(value = ADMIN_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
+    void shouldThrowExceptionForNullOrEmptyRequestBodyInUpdateAppointment() throws Exception {
+        // arrange
+        final Appointment appointment = this.appointments.getFirst();
+        // act & assert
+        this.mockMvc.perform(
+                        MockMvcRequestBuilders
+                                .patch("/api/appointments/{id}", appointment.getId()).with(csrf())
+                                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @Transactional
+    @WithUserDetails(value = ADMIN_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
+    void shouldThrowConflictErrorIfAppointmentAlreadyExistsDuringUpdate() throws Exception {
+        // arrange
+        for(final Patient patient : this.patients){
+            // skip the last patient, it has only one appointment
+            if (patient == this.patients.getLast()) continue;
+            // get all appointments for the current patient
+            final List<Appointment> userAppointments = this.appointments
+                    .stream()
+                    .filter(appointment -> appointment.getPatient().getId().equals(patient.getId())).toList();
+
+            // get the first appointment to update and the second appointment to have a conflict with
+            final Appointment appointmentToUpdate = userAppointments.getFirst();
+            final Appointment appointmentToHaveAConflictWith = userAppointments.getLast();
+
+
+            final PatchAppointmentDto patchDto = new PatchAppointmentDto(
+                    appointmentToHaveAConflictWith.getDoctor().getId(),
+                    appointmentToHaveAConflictWith.getPatient().getId(),
+                    null, // prescriptions are not considered in this test
+                    TestHelper.formatDateTime(appointmentToHaveAConflictWith.getDateAppointment()),
+                    appointmentToHaveAConflictWith.getLocation()
+            );
+
+            // act
+            this.mockMvc.perform(
+                            MockMvcRequestBuilders
+                                    .patch("/api/appointments/{id}", appointmentToUpdate.getId()).with(csrf())
+                                    .contentType(MediaType.APPLICATION_JSON)
+                                    .content(this.testHelper.asJsonString(patchDto)))
+                    .andExpect(status().isConflict());
+
+            // assert
+            final Appointment updatedAppointment = this.appointmentRepository.findById(appointmentToUpdate.getId()).orElseThrow();
+            // assert that the appointment has not been updated
+            assertEquals(appointmentToUpdate, updatedAppointment);
+        }
     }
 }

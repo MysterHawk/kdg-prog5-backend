@@ -238,7 +238,7 @@ public class TestHelper {
         );
     }
 
-    private static String formatDateTime(final LocalDateTime dateTime) {
+    public static String formatDateTime(final LocalDateTime dateTime) {
         return dateTime == null ? null : dateTime.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
     }
 
