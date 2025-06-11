@@ -23,7 +23,7 @@ import java.util.Optional;
 @Service
 @Validated
 public class DoctorService {
-    private final Logger LOGGER = LoggerFactory.getLogger(DoctorService.class);
+    private final Logger logger = LoggerFactory.getLogger(DoctorService.class);
     private final DoctorRepository doctorRepository;
     private final UserService userService;
 
@@ -54,11 +54,11 @@ public class DoctorService {
      * @return The doctor with the given id.
      */
     public List<Doctor> getAllDoctors(final UserRole role, final Integer doctorId) {
-        this.LOGGER.info("Getting all doctors");
+        this.logger.info("Getting all doctors");
         final List<Doctor> doctors = this.getDoctorsByRole(role, doctorId);
 
-        this.LOGGER.info("Found {} doctors", doctors.size());
-        this.LOGGER.debug("Found doctors: {}", doctors);
+        this.logger.info("Found {} doctors", doctors.size());
+        this.logger.debug("Found doctors: {}", doctors);
 
         return doctors;
     }
@@ -91,9 +91,9 @@ public class DoctorService {
      * @return The doctor with the given id.
      */
     public Doctor getDoctorById(@NotNull final Integer id, @NotNull final UserRole role) {
-        this.LOGGER.info("Getting doctor with id {}", id);
+        this.logger.info("Getting doctor with id {}", id);
         final Doctor doctor = this.getDoctorByRole(id, role);
-        this.LOGGER.debug("Found doctor {}", doctor);
+        this.logger.debug("Found doctor {}", doctor);
         return doctor;
     }
 
@@ -134,7 +134,7 @@ public class DoctorService {
      * @return The created doctor.
      */
     public Doctor createDoctor(@NotNull final Doctor doctor){
-        this.LOGGER.info("Creating doctor {}", doctor);
+        this.logger.info("Creating doctor {}", doctor);
 
         // Check if the email is already in use in case throw an error
         this.checkEmailConflictNewDoctor(doctor.getEmail());
@@ -166,7 +166,7 @@ public class DoctorService {
      * @throws AccessDeniedException - If the doctor is not found.
      */
     public void updateDoctor(@NotNull final Doctor oldDoctor, @NotNull final Doctor updatedDoctor) throws AccessDeniedException {
-        this.LOGGER.info("Updating doctor with id {}", oldDoctor.getId());
+        this.logger.info("Updating doctor with id {}", oldDoctor.getId());
 
         // Check if the email is already in use in case throw an error
         this.checkEmailConflictExistingDoctor(oldDoctor.getId(), updatedDoctor.getEmail());
@@ -188,7 +188,7 @@ public class DoctorService {
      */
     // admin only other users can't touch this
     public void deleteDoctor(@NotNull final Doctor doctor){
-        this.LOGGER.info("Deleting doctor {}", doctor);
+        this.logger.info("Deleting doctor {}", doctor);
 
         // Delete the associated user if it exists
         this.userService.deleteDoctor(doctor);

@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 @Controller
 @RequestMapping("/")
 public class HomeController {
-    private final Logger LOGGER = LoggerFactory.getLogger(HomeController.class);
+    private final Logger logger = LoggerFactory.getLogger(HomeController.class);
 
     /**
      * Getter for the home page.
@@ -23,7 +23,7 @@ public class HomeController {
     // Method to handle the root URL ("/")
     @GetMapping
     public String index() {
-        this.LOGGER.info("Homepage requested");
+        this.logger.info("Homepage requested");
         return "index";
     }
 }

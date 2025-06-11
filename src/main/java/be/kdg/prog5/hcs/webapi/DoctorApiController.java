@@ -23,7 +23,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/doctors")
 public class DoctorApiController {
-    private final Logger LOGGER = LoggerFactory.getLogger(DoctorApiController.class);
+    private final Logger logger = LoggerFactory.getLogger(DoctorApiController.class);
     private final DoctorService doctorService;
     private final DoctorMapper doctorMapper;
 
@@ -45,7 +45,7 @@ public class DoctorApiController {
     @GetMapping
     @PreAuthorize("@authorizationService.canReadAllDoctors(principal)")
     public ResponseEntity<List<DoctorDto>> getDoctors(@AuthenticationPrincipal final CustomUser userDetails) {
-        this.LOGGER.info("GET /api/doctors");
+        this.logger.info("GET /api/doctors");
 
         final UserRole role;
         final Integer doctorId;
@@ -83,7 +83,7 @@ public class DoctorApiController {
     @GetMapping("{id}")
     @PreAuthorize("@authorizationService.canReadDoctor(principal, #id)")
     public ResponseEntity<DoctorDto> getDoctor(@PathVariable final Integer id, @AuthenticationPrincipal final CustomUser userDetails) {
-        this.LOGGER.info("GET /api/doctor");
+        this.logger.info("GET /api/doctor");
         return ResponseEntity.ok(
                 this.doctorMapper.toDoctorDto(
                         this.doctorService.getDoctorById(id, userDetails.getRole())
@@ -100,7 +100,7 @@ public class DoctorApiController {
     @PostMapping
     @PreAuthorize("@authorizationService.canCreateDoctor(principal)")
     public ResponseEntity<DoctorDto> createDoctor(@RequestBody @Valid final DoctorDto doctorDto) {
-        this.LOGGER.info("POST /api/doctor");
+        this.logger.info("POST /api/doctor");
         return ResponseEntity.status(HttpStatus.CREATED).body(
                 this.doctorMapper.toDoctorDto(
                         this.doctorService.createDoctor(
@@ -123,7 +123,7 @@ public class DoctorApiController {
     public ResponseEntity<Void> updateDoctor(@PathVariable final Integer id,
                                              @RequestBody @Valid final PatchDoctorDto patchDoctorDto,
                                              @AuthenticationPrincipal final CustomUser userDetails) {
-        this.LOGGER.info("PATCH /api/doctor");
+        this.logger.info("PATCH /api/doctor");
 
         this.doctorService.updateDoctor(
                 this.doctorService.getDoctorById(id, userDetails.getRole()),
@@ -143,7 +143,7 @@ public class DoctorApiController {
     @DeleteMapping("{id}")
     @PreAuthorize("@authorizationService.canDeleteDoctor(principal, #id)")
     public ResponseEntity<Void> deleteDoctor(@PathVariable final Integer id, @AuthenticationPrincipal final CustomUser userDetails) {
-        this.LOGGER.info("DELETE /api/doctor");
+        this.logger.info("DELETE /api/doctor");
 
         this.doctorService.deleteDoctor(
                 this.doctorService.getDoctorById(id, userDetails.getRole()

@@ -20,7 +20,7 @@ import org.springframework.web.servlet.ModelAndView;
 @Controller
 @RequestMapping("appointments")
 public class AppointmentController {
-    private final Logger LOGGER = LoggerFactory.getLogger(AppointmentController.class);
+    private final Logger logger = LoggerFactory.getLogger(AppointmentController.class);
     private final AppointmentService appointmentService;
 
     /**
@@ -42,7 +42,7 @@ public class AppointmentController {
     public ModelAndView getAppointmentPage(
             @PathVariable("id") final int id,
             @AuthenticationPrincipal final CustomUser userDetails) {
-        this.LOGGER.info("Called appointment page with id {}", id);
+        this.logger.info("Called appointment page with id {}", id);
 
         final Appointment appointment = this.appointmentService.getAppointmentById(
                 id,
@@ -51,7 +51,7 @@ public class AppointmentController {
                 userDetails.getPatient_id()
         );
 
-        this.LOGGER.debug("appointment: {}", appointment);
+        this.logger.debug("appointment: {}", appointment);
 
         final ModelAndView model = new ModelAndView("appointment");
         model.addObject("appointment", appointment);
@@ -67,7 +67,7 @@ public class AppointmentController {
     @GetMapping
     @PreAuthorize("@authorizationService.canReadAllAppointments(principal)")
     public String getAppointmentsPage() {
-        this.LOGGER.info("Called appointments page");
+        this.logger.info("Called appointments page");
         return "all_appointments";
     }
 
@@ -79,7 +79,7 @@ public class AppointmentController {
     @GetMapping("new")
     @PreAuthorize("@authorizationService.canCreateAppointment(principal)")
     public String getNewAppointmentPage() {
-        this.LOGGER.info("Called new appointment page");
+        this.logger.info("Called new appointment page");
         return "create_appointment";
     }
 
@@ -92,7 +92,7 @@ public class AppointmentController {
     @GetMapping("edit/{id}")
     @PreAuthorize("@authorizationService.canUpdateAppointment(principal, #id)")
     public ModelAndView getEditAppointmentPage(@PathVariable("id") final int id) {
-        this.LOGGER.info("Called edit appointment page with id {}", id);
+        this.logger.info("Called edit appointment page with id {}", id);
 
         final ModelAndView model = new ModelAndView("update_appointment");
         model.addObject("appointment_id", id);

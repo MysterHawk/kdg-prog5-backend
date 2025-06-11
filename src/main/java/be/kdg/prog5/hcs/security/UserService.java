@@ -26,7 +26,7 @@ public class UserService {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
-    private final Logger LOGGER = LoggerFactory.getLogger(UserService.class);
+    private final Logger logger = LoggerFactory.getLogger(UserService.class);
     private final UserRepository userRepository;
     private final PatientRepository patientRepository;
     private final DoctorRepository doctorRepository;
@@ -65,7 +65,7 @@ public class UserService {
                               final Gender gender,
                               final LocalDate birth_date,
                               final UserRole role) throws ConflictException, IllegalArgumentException {
-        this.LOGGER.info("Creating new user with username: {}", username);
+        this.logger.info("Creating new user with username: {}", username);
 
         // Check if the username already exists in case throws an exception
         this.checkForUsernameUniqueness(username);
@@ -79,7 +79,7 @@ public class UserService {
         switch (role) {
             case PATIENT -> patient = this.createPatient(name, surname, email, gender, birth_date);
             case DOCTOR -> doctor = this.createDoctor(name, surname, email, gender, birth_date);
-            case ADMIN -> this.LOGGER.info("Creating new admin for user: {}", username);
+            case ADMIN -> this.logger.info("Creating new admin for user: {}", username);
             default -> throw new IllegalArgumentException("Unsupported role: " + role);
         }
 
@@ -109,7 +109,7 @@ public class UserService {
      * @throws ConflictException if the email already exists for a doctor
      */
     private Doctor createDoctor(final String name, final String surname, final String email, final Gender gender, final LocalDate birthDate) throws ConflictException {
-        this.LOGGER.info("Creating new doctor with email: {}", email);
+        this.logger.info("Creating new doctor with email: {}", email);
         return this.doctorRepository.save(new Doctor(null, name, surname, email, gender, birthDate, null));
     }
 
@@ -125,7 +125,7 @@ public class UserService {
      * @throws ConflictException if the email already exists for a patient
      */
     private Patient createPatient(final String name, final String surname, final String email, final Gender gender, final LocalDate birthDate) throws ConflictException {
-        this.LOGGER.info("Creating new patient with email: {}", email);
+        this.logger.info("Creating new patient with email: {}", email);
         return this.patientRepository.save(new Patient(null, name, surname, email, gender, birthDate, null));
     }
 
@@ -137,7 +137,7 @@ public class UserService {
      */
     private void checkForUsernameUniqueness(final String username) throws ConflictException {
         if (this.userRepository.findByUsername(username).isPresent()) {
-            this.LOGGER.error("Username already exists: {}", username);
+            this.logger.error("Username already exists: {}", username);
             throw ConflictException.forUser(username);
         }
     }
@@ -161,7 +161,7 @@ public class UserService {
             }
             case ADMIN -> {
                 // No uniqueness check needed for ADMIN
-                this.LOGGER.info("No email uniqueness check needed for ADMIN role");
+                this.logger.info("No email uniqueness check needed for ADMIN role");
             }
             default -> throw new IllegalArgumentException("Unsupported role for email uniqueness check: " + role);
         }
@@ -173,7 +173,7 @@ public class UserService {
      * @param doctor the doctor to delete
      */
     public void deleteDoctor(final Doctor doctor) {
-        this.LOGGER.info("Deleting doctor with ID from user repository: {}", doctor.getId());
+        this.logger.info("Deleting doctor with ID from user repository: {}", doctor.getId());
         // I don't check for exceptions if not found because some doctors might not have an account
         this.userRepository.findByDoctorId(doctor.getId()).ifPresent(this.userRepository::delete);
     }
@@ -184,7 +184,7 @@ public class UserService {
      * @param patient the patient to delete
      */
     public void deletePatient(final Patient patient) {
-        this.LOGGER.info("Deleting patient with ID from user repository: {}", patient.getId());
+        this.logger.info("Deleting patient with ID from user repository: {}", patient.getId());
         // I don't check for exceptions if not found because some patients might not have an account
         this.userRepository.findByPatientId(patient.getId()).ifPresent(this.userRepository::delete);
     }

@@ -1,7 +1,6 @@
 package be.kdg.prog5.hcs.service;
 
 import be.kdg.prog5.hcs.domain.enums.UserRole;
-import be.kdg.prog5.hcs.security.CustomUser;
 import be.kdg.prog5.hcs.domain.Patient;
 import be.kdg.prog5.hcs.domain.exception.ConflictException;
 import be.kdg.prog5.hcs.domain.exception.NotFoundException;
@@ -11,14 +10,11 @@ import be.kdg.prog5.hcs.utils.UpdateUtils;
 import jakarta.validation.constraints.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Consumer;
-import java.util.function.Supplier;
 
 /**
  * Service class for managing patients.
@@ -26,7 +22,7 @@ import java.util.function.Supplier;
 @Service
 @Validated
 public class PatientService {
-    private final Logger LOGGER = LoggerFactory.getLogger(PatientService.class);
+    private final Logger logger = LoggerFactory.getLogger(PatientService.class);
     private final PatientRepository patientRepository;
     private final UserService userService;
 
@@ -57,12 +53,12 @@ public class PatientService {
      * @return A list of all patients.
      */
     public List<Patient> getAllPatients(@NotNull final UserRole role, final Integer patientId){
-        this.LOGGER.info("Getting all patients");
+        this.logger.info("Getting all patients");
 
         final List<Patient> allPatients = this.getPatientsByRole(role, patientId);
 
-        this.LOGGER.info("Found {} patients", allPatients.size());
-        this.LOGGER.debug("Found {} patients", allPatients);
+        this.logger.info("Found {} patients", allPatients.size());
+        this.logger.debug("Found {} patients", allPatients);
         return allPatients;
     }
 
@@ -99,9 +95,9 @@ public class PatientService {
      * @return The patient with the given id.
      */
     public Patient getPatientById(@NotNull final Integer id, @NotNull final UserRole role){
-        this.LOGGER.info("Getting patient with id {}", id);
+        this.logger.info("Getting patient with id {}", id);
         final Patient patient = this.getPatientByRole(id, role);
-        this.LOGGER.debug("Found patient {}", patient);
+        this.logger.debug("Found patient {}", patient);
         return patient;
     }
 
@@ -142,7 +138,7 @@ public class PatientService {
      * @throws ConflictException - If the email is already in use.
      */
     public Patient createPatient(@NotNull final Patient newPatient) throws ConflictException {
-        this.LOGGER.info("Saving patient {}", newPatient);
+        this.logger.info("Saving patient {}", newPatient);
 
         // Check if the email is already in use in case throw an error
         this.checkEmailConflictNewPatient(newPatient.getEmail());
@@ -174,7 +170,7 @@ public class PatientService {
      */
     // update a patient using a patch method
     public void updatePatient(@NotNull final Patient oldPatient, @NotNull final Patient updatedPatient){
-        this.LOGGER.info("Updating patient with id {}", oldPatient.getId());
+        this.logger.info("Updating patient with id {}", oldPatient.getId());
 
         // Check if the email is already in use in case throw an error
         this.checkEmailConflictExistingPatient(oldPatient.getId(), updatedPatient.getEmail());
@@ -196,7 +192,7 @@ public class PatientService {
      * @param patient - The patient to delete.
      */
     public void deletePatient(@NotNull final Patient patient) {
-        this.LOGGER.info("Deleting patient {}", patient);
+        this.logger.info("Deleting patient {}", patient);
 
         // Delete the associated user if it exists
         this.userService.deletePatient(patient);

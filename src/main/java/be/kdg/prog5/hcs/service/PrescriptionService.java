@@ -8,17 +8,12 @@ import be.kdg.prog5.hcs.domain.exception.NotFoundException;
 import be.kdg.prog5.hcs.repository.AppointmentRepository;
 import be.kdg.prog5.hcs.repository.PrescriptionRepository;
 import jakarta.validation.constraints.NotNull;
-import org.mapstruct.Named;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 /**
  *  Service class for managing prescriptions.
@@ -26,7 +21,7 @@ import java.util.stream.Collectors;
 @Service
 @Validated
 public class PrescriptionService {
-    private final Logger LOGGER = LoggerFactory.getLogger(PrescriptionService.class);
+    private final Logger logger = LoggerFactory.getLogger(PrescriptionService.class);
     private final PrescriptionRepository prescriptionRepository;
     private final AppointmentRepository appointmentRepository;
 
@@ -74,7 +69,7 @@ public class PrescriptionService {
      * @return created prescription
      */
     public Prescription createPrescription(@NotNull final Prescription prescription) {
-        this.LOGGER.info("Adding prescription: {}", prescription);
+        this.logger.info("Adding prescription: {}", prescription);
 
         // check if the prescription already exists for the same appointment
         this.checkDuplicateNewPrescription(prescription);
@@ -90,7 +85,7 @@ public class PrescriptionService {
      * @return prescription with the given id
      */
     public Prescription getPrescriptionById(@NotNull final Integer id, @NotNull final UserRole role){
-        this.LOGGER.info("Getting prescription by id: {}", id);
+        this.logger.info("Getting prescription by id: {}", id);
         return this.getPrescriptionByRole(id, role);
     }
 
@@ -107,11 +102,11 @@ public class PrescriptionService {
         if (role.isAdmin() || role.isDoctor() || role.isPatient()) {
             return this.prescriptionRepository.findById(id)
                     .orElseThrow(() -> {
-                        this.LOGGER.error("Prescription not found with id: {}", id);
+                        this.logger.error("Prescription not found with id: {}", id);
                         return NotFoundException.forPrescription(id);
                     });
         } else {
-            this.LOGGER.error("User role is not authorized to get prescription by id: {}", id);
+            this.logger.error("User role is not authorized to get prescription by id: {}", id);
             throw new IllegalArgumentException("User role is not authorized");
         }
     }
@@ -122,7 +117,7 @@ public class PrescriptionService {
      * @param prescription - prescription to delete
      */
     public void deletePrescription(@NotNull final Prescription prescription){
-        this.LOGGER.info("Deleting prescription: {}", prescription);
+        this.logger.info("Deleting prescription: {}", prescription);
         this.prescriptionRepository.delete(prescription);
     }
 
@@ -146,7 +141,7 @@ public class PrescriptionService {
      * @param updatedPrescription - updated prescription data
      */
     public void updatePrescription(@NotNull final Prescription oldPrescription, @NotNull final Prescription updatedPrescription) {
-        this.LOGGER.info("Updating prescription: {}", updatedPrescription);
+        this.logger.info("Updating prescription: {}", updatedPrescription);
 
         // check if another prescription with the same data already exists
         this.checkDuplicateExistingPrescription(updatedPrescription);

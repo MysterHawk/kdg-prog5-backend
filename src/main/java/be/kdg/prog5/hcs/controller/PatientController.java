@@ -23,7 +23,7 @@ import java.util.List;
 @Controller
 @RequestMapping("/patients")
 public class PatientController {
-    private final Logger LOGGER = LoggerFactory.getLogger(PatientController.class);
+    private final Logger logger = LoggerFactory.getLogger(PatientController.class);
     private final PatientService patientService;
     private final AppointmentService appointmentService;
     private final PatientMapper patientMapper;
@@ -52,13 +52,13 @@ public class PatientController {
             @PathVariable final int id,
             @AuthenticationPrincipal final CustomUser userDetails
     ) {
-        this.LOGGER.info("Getting patient page for patient with id {}", id);
+        this.logger.info("Getting patient page for patient with id {}", id);
 
         final Patient patient = this.patientService.getPatientById(id, userDetails.getRole());
         final List<Appointment> appointments = this.appointmentService.getAllAppointmentForPatient(patient);
 
-        this.LOGGER.info("Found patient {} with {} appointments", patient, appointments.size());
-        this.LOGGER.debug("Appointments: {}", appointments);
+        this.logger.info("Found patient {} with {} appointments", patient, appointments.size());
+        this.logger.debug("Appointments: {}", appointments);
 
         final ModelAndView model = new ModelAndView("patient");
         model.addObject("patient", patient);
@@ -75,12 +75,12 @@ public class PatientController {
     @GetMapping
     @PreAuthorize("@authorizationService.canReadAllPatientsPage(principal)")
     public ModelAndView getAllPatientsPage(@AuthenticationPrincipal final CustomUser userDetails) {
-        this.LOGGER.info("Getting all patients page");
+        this.logger.info("Getting all patients page");
 
         final List<Patient> patients = this.patientService.getAllPatients(userDetails.getRole(), userDetails.getPatient_id());
 
-        this.LOGGER.info("Found {} patients", patients.size());
-        this.LOGGER.debug("Patients: {}", patients);
+        this.logger.info("Found {} patients", patients.size());
+        this.logger.debug("Patients: {}", patients);
 
         final ModelAndView model = new ModelAndView("all_patients");
         model.addObject("patients", patients);
@@ -95,7 +95,7 @@ public class PatientController {
     @GetMapping("/new")
     @PreAuthorize("@authorizationService.canCreatePatient(principal)")
     public ModelAndView showCreatePatientForm() {
-        this.LOGGER.info("Showing create patient page");
+        this.logger.info("Showing create patient page");
 
         final ModelAndView modelAndView = new ModelAndView("create_patient");
         modelAndView.addObject("patient", new Patient());
@@ -111,7 +111,7 @@ public class PatientController {
     @PostMapping
     @PreAuthorize("@authorizationService.canCreatePatient(principal)")
     public String createPatient(@ModelAttribute final PatientDto patient) {
-        this.LOGGER.info("Creating patient: {}", patient);
+        this.logger.info("Creating patient: {}", patient);
         this.patientService.createPatient(this.patientMapper.toPatient(patient));
         return "redirect:/patients"; // or wherever you want after saving
     }

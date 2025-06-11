@@ -3,7 +3,6 @@ package be.kdg.prog5.hcs.webapi;
 import be.kdg.prog5.hcs.security.CustomUser;
 import be.kdg.prog5.hcs.service.DoctorService;
 import be.kdg.prog5.hcs.service.PatientService;
-import be.kdg.prog5.hcs.service.PrescriptionService;
 import be.kdg.prog5.hcs.webapi.dto.AppointmentDto;
 import be.kdg.prog5.hcs.webapi.dto.PatchAppointmentDto;
 import be.kdg.prog5.hcs.webapi.dto.NewAppointmentDto;
@@ -26,7 +25,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/appointments")
 public class AppointmentApiController {
-    private final Logger LOGGER = LoggerFactory.getLogger(AppointmentApiController.class);
+    private final Logger logger = LoggerFactory.getLogger(AppointmentApiController.class);
     private final AppointmentService appointmentService;
     private final PatientService patientService;
     private final DoctorService doctorService;
@@ -61,7 +60,7 @@ public class AppointmentApiController {
     public ResponseEntity<List<AppointmentDto>> getAllAppointments(
             @RequestParam(value = "searchTerm", required = false, defaultValue = "") final String searchTerm,
             @AuthenticationPrincipal final CustomUser userDetails) {
-        this.LOGGER.info("Called restApi to fetch all appointments");
+        this.logger.info("Called restApi to fetch all appointments");
 
         final List<AppointmentDto> appointments = this.appointmentService
                 .searchAppointments(
@@ -73,8 +72,8 @@ public class AppointmentApiController {
                 .map(this.appointmentMapper::toAppointmentDto)
                 .toList();
 
-        this.LOGGER.info("Found {} appointments", appointments.size());
-        this.LOGGER.debug("Appointments {}", appointments);
+        this.logger.info("Found {} appointments", appointments.size());
+        this.logger.debug("Appointments {}", appointments);
 
         if (appointments.isEmpty()) {
             return ResponseEntity.noContent().build(); // 204 No Content
@@ -93,7 +92,7 @@ public class AppointmentApiController {
     @GetMapping("/{id}")
     @PreAuthorize("@authorizationService.canReadAppointment(principal, #id)")
     public ResponseEntity<AppointmentDto> getAppointmentById(@PathVariable("id") final Integer id, @AuthenticationPrincipal final CustomUser userDetails) {
-        this.LOGGER.info("Called restApi to fetch appointment with id {}", id);
+        this.logger.info("Called restApi to fetch appointment with id {}", id);
         return ResponseEntity.ok(
                 this.appointmentMapper.toAppointmentDto(
                         this.appointmentService.getAppointmentById(
@@ -117,7 +116,7 @@ public class AppointmentApiController {
     @PreAuthorize("@authorizationService.canDeleteAppointment(principal, #id)")
     public ResponseEntity<Void> deleteAppointment(@PathVariable("id") final Integer id,
                                                   @AuthenticationPrincipal final CustomUser userDetails) {
-        this.LOGGER.info("Called restApi to delete appointment with id {}", id);
+        this.logger.info("Called restApi to delete appointment with id {}", id);
         this.appointmentService.deleteAppointment(
                 this.appointmentService.getAppointmentById(
                         id,
@@ -141,7 +140,7 @@ public class AppointmentApiController {
     public ResponseEntity<AppointmentDto> createAppointment(
             @RequestBody @Valid final NewAppointmentDto newAppointmentDto,
             @AuthenticationPrincipal final CustomUser userDetails) {
-        this.LOGGER.info("Called restApi to create appointment {}", newAppointmentDto);
+        this.logger.info("Called restApi to create appointment {}", newAppointmentDto);
         return ResponseEntity.status(HttpStatus.CREATED).body(
                 this.appointmentMapper.toAppointmentDto(
                         this.appointmentService.createAppointment(
@@ -170,7 +169,7 @@ public class AppointmentApiController {
             @PathVariable("id") final Integer id,
             @RequestBody @Valid final PatchAppointmentDto patchAppointmentDto,
             @AuthenticationPrincipal final CustomUser userDetails) {
-        this.LOGGER.info("Called restApi to update appointment with id {} and data {}", id, patchAppointmentDto);
+        this.logger.info("Called restApi to update appointment with id {} and data {}", id, patchAppointmentDto);
 
         this.appointmentService.updateAppointment(
                 this.appointmentService.getAppointmentById(

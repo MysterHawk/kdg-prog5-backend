@@ -22,7 +22,7 @@ import java.util.Optional;
 @Service
 @Validated
 public class AppointmentService {
-    private final Logger LOGGER = LoggerFactory.getLogger(AppointmentService.class);
+    private final Logger logger = LoggerFactory.getLogger(AppointmentService.class);
     private final AppointmentRepository appointmentRepository;
 
     /**
@@ -39,7 +39,7 @@ public class AppointmentService {
      * @return the appointment if it exists
      */
     private Optional<Appointment> exist(@NotNull final Appointment appointment) {
-        this.LOGGER.info("Checking if appointment exists: {}", appointment);
+        this.logger.info("Checking if appointment exists: {}", appointment);
         return this.appointmentRepository.findByDoctorAndPatientAndDateAppointmentAndLocation(
                 appointment.getDoctor(),
                 appointment.getPatient(),
@@ -55,10 +55,10 @@ public class AppointmentService {
      * @return a list of appointments for the given patient
      */
     public List<Appointment> getAllAppointmentForPatient(@NotNull final Patient patient) {
-        this.LOGGER.info("Getting all appointments for patient: {}", patient.getId());
+        this.logger.info("Getting all appointments for patient: {}", patient.getId());
         final List<Appointment> allByPatient = this.appointmentRepository.findAllByPatient(patient);
-        this.LOGGER.info("Found {} appointments", allByPatient.size());
-        this.LOGGER.debug("Appointments: {}", allByPatient);
+        this.logger.info("Found {} appointments", allByPatient.size());
+        this.logger.debug("Appointments: {}", allByPatient);
         return allByPatient;
     }
 
@@ -69,10 +69,10 @@ public class AppointmentService {
      * @return a list of patients for the given doctor
      */
     public List<Patient> getAllPatientsForDoctor(@NotNull final Doctor doctor) {
-        this.LOGGER.info("Getting all patients for doctor: {}", doctor.getId());
+        this.logger.info("Getting all patients for doctor: {}", doctor.getId());
         final List<Patient> allByDoctor = this.appointmentRepository.findAllByDoctor(doctor);
-        this.LOGGER.info("Found {} patients", allByDoctor.size());
-        this.LOGGER.debug("Patients: {}", allByDoctor);
+        this.logger.info("Found {} patients", allByDoctor.size());
+        this.logger.debug("Patients: {}", allByDoctor);
         return allByDoctor;
     }
 
@@ -91,16 +91,16 @@ public class AppointmentService {
                                           final Integer doctorId,
                                           final Integer patientId
     ) {
-        this.LOGGER.info("Getting appointment with id: {}", appointmentId);
+        this.logger.info("Getting appointment with id: {}", appointmentId);
 
         final Appointment appointment = this.findAppointmentByUserRole(appointmentId, role, doctorId, patientId);
 
         // Force the loading of the prescriptions collection while the session is still open
         if(appointment.getPrescriptions() != null) { // Avoid NPE
-            this.LOGGER.info("Appointment prescriptions size {}", appointment.getPrescriptions().size());
+            this.logger.info("Appointment prescriptions size {}", appointment.getPrescriptions().size());
         }
 
-        this.LOGGER.debug("Appointment: {}", appointment);
+        this.logger.debug("Appointment: {}", appointment);
         return appointment;
     }
 
@@ -122,7 +122,7 @@ public class AppointmentService {
     ) throws IllegalArgumentException, NotFoundException {
 
         if (role.isAdmin()) {
-            this.LOGGER.info("User is an admin, he can see all appointments");
+            this.logger.info("User is an admin, he can see all appointments");
             return this.appointmentRepository
                     .findById(appointmentId)
                     .orElseThrow(() -> NotFoundException.forAppointment(appointmentId));
@@ -160,7 +160,7 @@ public class AppointmentService {
                                                 final Integer doctorId,
                                                 final Integer patientId
     ) {
-        this.LOGGER.info("searching all appointments");
+        this.logger.info("searching all appointments");
 
         // If the search term is empty, we use a wildcard to remove the filters
         final String searchParameter = searchTerm.isEmpty() ? "%" : searchTerm;
@@ -172,9 +172,9 @@ public class AppointmentService {
                 patientId
         );
 
-        this.LOGGER.info("Searching appointments with term: {}", searchParameter);
-        this.LOGGER.info("Found n.{} appointments", appointments.size());
-        this.LOGGER.debug("Appointments {}", appointments);
+        this.logger.info("Searching appointments with term: {}", searchParameter);
+        this.logger.info("Found n.{} appointments", appointments.size());
+        this.logger.debug("Appointments {}", appointments);
         return appointments;
     }
 
@@ -195,16 +195,16 @@ public class AppointmentService {
     ) throws IllegalArgumentException {
 
         if (role.isAdmin()) {
-            this.LOGGER.info("User is admin - fetching all appointments");
+            this.logger.info("User is admin - fetching all appointments");
             return this.appointmentRepository.searchAllAppointments(searchParameter);
         } else if (role.isDoctor()) {
-            this.LOGGER.info("User is doctor - doctor id: {}", doctorId);
+            this.logger.info("User is doctor - doctor id: {}", doctorId);
             if (doctorId == null)
                 throw new IllegalArgumentException("Doctor id cannot be null");
 
             return this.appointmentRepository.searchAllAppointmentsForDoctor(searchParameter, doctorId);
         } else if (role.isPatient()) {
-            this.LOGGER.info("User is patient - patient id: {}", patientId);
+            this.logger.info("User is patient - patient id: {}", patientId);
             if (patientId == null)
                 throw new IllegalArgumentException("Patient id cannot be null");
 
@@ -222,7 +222,7 @@ public class AppointmentService {
      */
     @Transactional
     public void deleteAppointment(@NotNull final Appointment appointment) {
-        this.LOGGER.info("Deleting appointment: {}", appointment);
+        this.logger.info("Deleting appointment: {}", appointment);
         this.appointmentRepository.delete(appointment);
     }
 
@@ -245,7 +245,7 @@ public class AppointmentService {
      * @return the created appointment
      */
     public Appointment createAppointment(@NotNull final Appointment newAppointment) {
-        this.LOGGER.info("Creating appointment: {}", newAppointment);
+        this.logger.info("Creating appointment: {}", newAppointment);
         // check if another appointment with the same data exists already
         this.checkNewAppointmentDuplicate(newAppointment);
         // save the appointment
@@ -288,7 +288,7 @@ public class AppointmentService {
      */
     @Transactional
     public void updateAppointment(@NotNull final Appointment oldAppointment, @NotNull final Appointment updatedAppointment) {
-        this.LOGGER.info("Updating appointment with id: {}", oldAppointment.getId());
+        this.logger.info("Updating appointment with id: {}", oldAppointment.getId());
 
         // check if another appointment with the same data exists already
         // this problem only occurs if the appointment is full (has all fields filled)

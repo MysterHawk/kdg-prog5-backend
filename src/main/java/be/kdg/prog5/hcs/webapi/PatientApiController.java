@@ -22,7 +22,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/patients")
 public class PatientApiController {
-    private final Logger LOGGER = LoggerFactory.getLogger(PatientApiController.class);
+    private final Logger logger = LoggerFactory.getLogger(PatientApiController.class);
     private final PatientService patientService;
     private final PatientMapper patientMapper;
 
@@ -49,7 +49,7 @@ public class PatientApiController {
             @PathVariable final Integer id,
             @RequestBody @Valid final PatchPatientDto patientDto,
             @AuthenticationPrincipal final CustomUser userDetails) {
-        this.LOGGER.info("updatePatient api called");
+        this.logger.info("updatePatient api called");
 
         this.patientService.updatePatient(
                 this.patientService.getPatientById(id, userDetails.getRole()),
@@ -68,7 +68,7 @@ public class PatientApiController {
     @GetMapping
     @PreAuthorize("@authorizationService.canReadAllPatients(principal)")
     public ResponseEntity<List<PatientDto>> getAllPatients(@AuthenticationPrincipal final CustomUser userDetails) {
-        this.LOGGER.info("getAllPatients api called");
+        this.logger.info("getAllPatients api called");
 
         final List<PatientDto> patients = this.patientService
                 .getAllPatients(
@@ -95,7 +95,7 @@ public class PatientApiController {
     @GetMapping("/{id}")
     @PreAuthorize("@authorizationService.canReadPatient(principal, #id)")
     public ResponseEntity<PatientDto> getPatientById(@PathVariable final Integer id, @AuthenticationPrincipal final CustomUser userDetails) {
-        this.LOGGER.info("getPatientById api called");
+        this.logger.info("getPatientById api called");
         return ResponseEntity.ok(
                 this.patientMapper.toPatientDto(
                         this.patientService.getPatientById(id, userDetails.getRole())
@@ -113,7 +113,7 @@ public class PatientApiController {
     @DeleteMapping("/{id}")
     @PreAuthorize("@authorizationService.canDeletePatient(principal, #id)")
     public ResponseEntity<Void> deletePatient(@PathVariable final Integer id, @AuthenticationPrincipal final CustomUser userDetails) {
-        this.LOGGER.info("deletePatient api called");
+        this.logger.info("deletePatient api called");
 
         this.patientService.deletePatient(
                 this.patientService.getPatientById(id, userDetails.getRole())
@@ -131,7 +131,7 @@ public class PatientApiController {
     @PostMapping
     @PreAuthorize("@authorizationService.canCreatePatient(principal)")
     public ResponseEntity<PatientDto> createPatient(@RequestBody @Valid final PatientDto patientDto) {
-        this.LOGGER.info("createPatient api called");
+        this.logger.info("createPatient api called");
         return ResponseEntity.status(HttpStatus.CREATED).body(
                 this.patientMapper.toPatientDto(
                         this.patientService.createPatient(

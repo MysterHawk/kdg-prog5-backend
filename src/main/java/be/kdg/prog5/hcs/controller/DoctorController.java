@@ -24,7 +24,7 @@ import java.util.List;
 @Controller
 @RequestMapping("/doctors")
 public class DoctorController {
-    private final Logger LOGGER = LoggerFactory.getLogger(DoctorController.class);
+    private final Logger logger = LoggerFactory.getLogger(DoctorController.class);
     private final DoctorService doctorService;
     private final AppointmentService appointmentService;
 
@@ -47,13 +47,13 @@ public class DoctorController {
     @GetMapping("{id}")
     // anyone can see the doctor page
     public ModelAndView getDoctorPage(@PathVariable final int id, @AuthenticationPrincipal final CustomUser userDetails){
-        this.LOGGER.info("Getting doctor page for doctor with id: {}", id);
+        this.logger.info("Getting doctor page for doctor with id: {}", id);
 
         final Doctor doctor = this.doctorService.getDoctorById(id, userDetails.getRole());
         final List<Patient> patients = this.appointmentService.getAllPatientsForDoctor(doctor);
 
-        this.LOGGER.debug("Doctor: {}", doctor);
-        this.LOGGER.debug("Patients: {}", patients);
+        this.logger.debug("Doctor: {}", doctor);
+        this.logger.debug("Patients: {}", patients);
 
         final ModelAndView model = new ModelAndView("doctor");
         model.addObject("doctor", doctor);
@@ -70,7 +70,7 @@ public class DoctorController {
     @GetMapping
     // anyone can see the doctors page
     public ModelAndView getAllDoctorsPage(@AuthenticationPrincipal final CustomUser userDetails){
-        this.LOGGER.info("Getting all doctors page");
+        this.logger.info("Getting all doctors page");
 
         final UserRole role;
         final Integer doctorId;
@@ -85,7 +85,7 @@ public class DoctorController {
 
         final List<Doctor> doctors = this.doctorService.getAllDoctors(role, doctorId);
 
-        this.LOGGER.debug("Doctors: {}", doctors);
+        this.logger.debug("Doctors: {}", doctors);
 
         final ModelAndView model = new ModelAndView("all_doctors");
         model.addObject("doctors", doctors);
@@ -100,7 +100,7 @@ public class DoctorController {
     @GetMapping("/new")
     @PreAuthorize("@authorizationService.canCreateDoctor(principal)")
     public String getNewDoctorPage(){
-        this.LOGGER.info("Getting new doctor page");
+        this.logger.info("Getting new doctor page");
         return "create_doctor";
     }
 
