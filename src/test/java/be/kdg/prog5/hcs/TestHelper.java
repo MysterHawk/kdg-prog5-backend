@@ -192,8 +192,8 @@ public class TestHelper {
         for (final Appointment appointment : appointments) {
             final List<Prescription> prescriptionList = new ArrayList<>();
 
-            // Generate 1-5 prescriptions per appointment randomly
-            final int numPrescriptions = this.random.nextInt(1, 6);
+            // Generate 2-5 prescriptions per appointment randomly
+            final int numPrescriptions = this.random.nextInt(2, 6);
 
             for (int i = 0; i < numPrescriptions; i++) {
                 prescriptionList.add(this.createPrescription(appointment));
