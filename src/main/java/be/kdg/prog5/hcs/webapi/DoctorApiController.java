@@ -17,6 +17,9 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/**
+ *  Controller for the Doctor API REST endpoints.
+ */
 @RestController
 @RequestMapping("/api/doctors")
 public class DoctorApiController {
@@ -24,11 +27,21 @@ public class DoctorApiController {
     private final DoctorService doctorService;
     private final DoctorMapper doctorMapper;
 
+    /**
+     * @param doctorService The service to use for doctor related operations.
+     * @param doctorMapper  The mapper to use for mapping between DTOs and domain objects.
+     */
     public DoctorApiController(final DoctorService doctorService, final DoctorMapper doctorMapper) {
         this.doctorService = doctorService;
         this.doctorMapper = doctorMapper;
     }
 
+    /**
+     * GET /api/doctors
+     *
+     * @param userDetails The user details of the authenticated user.
+     * @return A list of all doctors.
+     */
     @GetMapping
     @PreAuthorize("@authorizationService.canReadAllDoctors(principal)")
     public ResponseEntity<List<DoctorDto>> getDoctors(@AuthenticationPrincipal final CustomUser userDetails) {
@@ -60,6 +73,13 @@ public class DoctorApiController {
         return ResponseEntity.ok(doctors); // 200 OK
     }
 
+    /**
+     * GET /api/doctor/{id}
+     *
+     * @param id The id of the doctor to get.
+     * @param userDetails The user details of the authenticated user.
+     * @return The doctor with the given id.
+     */
     @GetMapping("{id}")
     @PreAuthorize("@authorizationService.canReadDoctor(principal, #id)")
     public ResponseEntity<DoctorDto> getDoctor(@PathVariable final Integer id, @AuthenticationPrincipal final CustomUser userDetails) {
@@ -71,6 +91,12 @@ public class DoctorApiController {
         );
     }
 
+    /**
+     * POST /api/doctor
+     *
+     * @param doctorDto The doctor to create.
+     * @return The created doctor.
+     */
     @PostMapping
     @PreAuthorize("@authorizationService.canCreateDoctor(principal)")
     public ResponseEntity<DoctorDto> createDoctor(@RequestBody @Valid final DoctorDto doctorDto) {
@@ -84,6 +110,14 @@ public class DoctorApiController {
         );
     }
 
+    /**
+     * PATCH /api/doctor/{id}
+     *
+     * @param id The id of the doctor to update.
+     * @param patchDoctorDto The doctor to update.
+     * @param userDetails The user details of the authenticated user.
+     * @return No content.
+     */
     @PatchMapping("{id}")
     @PreAuthorize("@authorizationService.canUpdateDoctor(principal, #id)")
     public ResponseEntity<Void> updateDoctor(@PathVariable final Integer id,
@@ -99,6 +133,13 @@ public class DoctorApiController {
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * DELETE /api/doctor/{id}
+     *
+     * @param id The id of the doctor to delete.
+     * @param userDetails The user details of the authenticated user.
+     * @return No content.
+     */
     @DeleteMapping("{id}")
     @PreAuthorize("@authorizationService.canDeleteDoctor(principal, #id)")
     public ResponseEntity<Void> deleteDoctor(@PathVariable final Integer id, @AuthenticationPrincipal final CustomUser userDetails) {

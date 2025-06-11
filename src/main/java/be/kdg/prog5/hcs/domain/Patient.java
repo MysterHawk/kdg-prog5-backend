@@ -9,6 +9,9 @@ import java.time.LocalDate;
 import java.util.Date;
 import java.util.List;
 
+/**
+ * The patient class represents a patient in the hospital.
+ */
 @Entity
 @Getter
 @Setter

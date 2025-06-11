@@ -20,6 +20,9 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/**
+ * Controller for the appointments API REST endpoints.
+ */
 @RestController
 @RequestMapping("/api/appointments")
 public class AppointmentApiController {
@@ -29,6 +32,12 @@ public class AppointmentApiController {
     private final DoctorService doctorService;
     private final AppointmentMapper appointmentMapper;
 
+    /**
+     * @param appointmentService the service for appointments
+     * @param patientService the service for patients
+     * @param doctorService the service for doctors
+     * @param appointmentMapper the mapper for appointments
+     */
     public AppointmentApiController(final AppointmentService appointmentService,
                                     final PatientService patientService,
                                     final DoctorService doctorService,
@@ -40,6 +49,13 @@ public class AppointmentApiController {
     }
 
 
+    /**
+     * GET /api/appointments
+     *
+     * @param searchTerm the search term to filter the appointments
+     * @param userDetails the user details of the authenticated user
+     * @return the list of appointments
+     */
     @GetMapping
     @PreAuthorize("@authorizationService.canReadAllAppointments(principal)")
     public ResponseEntity<List<AppointmentDto>> getAllAppointments(
@@ -67,6 +83,13 @@ public class AppointmentApiController {
         return ResponseEntity.ok(appointments); // 200 OK
     }
 
+    /**
+     * GET /api/appointments/{id}
+     *
+     * @param id the id of the appointment to fetch
+     * @param userDetails the user details of the authenticated user
+     * @return the appointment with the given id
+     */
     @GetMapping("/{id}")
     @PreAuthorize("@authorizationService.canReadAppointment(principal, #id)")
     public ResponseEntity<AppointmentDto> getAppointmentById(@PathVariable("id") final Integer id, @AuthenticationPrincipal final CustomUser userDetails) {
@@ -83,6 +106,13 @@ public class AppointmentApiController {
         ); // 200 OK
     }
 
+    /**
+     * DELETE /api/appointments/{id}
+     *
+     * @param id the id of the appointment to delete
+     * @param userDetails the user details of the authenticated user
+     * @return a response entity with no content
+     */
     @DeleteMapping("/{id}")
     @PreAuthorize("@authorizationService.canDeleteAppointment(principal, #id)")
     public ResponseEntity<Void> deleteAppointment(@PathVariable("id") final Integer id,
@@ -99,6 +129,13 @@ public class AppointmentApiController {
         return ResponseEntity.noContent().build(); // 204 No Content
     }
 
+    /**
+     * POST /api/appointments
+     *
+     * @param newAppointmentDto the new appointment to create
+     * @param userDetails the user details of the authenticated user
+     * @return a response entity with the created appointment
+     */
     @PostMapping
     @PreAuthorize("@authorizationService.canCreateAppointment(principal)")
     public ResponseEntity<AppointmentDto> createAppointment(
@@ -119,6 +156,14 @@ public class AppointmentApiController {
         ); // 201 Created
     }
 
+    /**
+     * PATCH /api/appointments/{id}
+     *
+     * @param id the id of the appointment to update
+     * @param patchAppointmentDto the appointment to update
+     * @param userDetails the user details of the authenticated user
+     * @return a response entity with no content
+     */
     @PatchMapping("/{id}")
     @PreAuthorize("@authorizationService.canUpdateAppointment(principal, #id)")
     public ResponseEntity<Void> updateAppointment(

@@ -8,6 +8,9 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+/**
+ *  Doctor DTO for patching a doctor
+ */
 @Data
 @AllArgsConstructor
 @NoArgsConstructor

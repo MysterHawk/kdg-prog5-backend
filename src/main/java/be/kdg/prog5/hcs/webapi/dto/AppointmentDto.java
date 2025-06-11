@@ -10,6 +10,9 @@ import lombok.NoArgsConstructor;
 
 import java.util.List;
 
+/**
+ *  Appointment DTO to represent the appointment data during the responses.
+ */
 @Data
 @AllArgsConstructor
 @NoArgsConstructor

@@ -16,6 +16,9 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/**
+ * Controller for the patient API REST endpoints
+ */
 @RestController
 @RequestMapping("/api/patients")
 public class PatientApiController {
@@ -23,11 +26,23 @@ public class PatientApiController {
     private final PatientService patientService;
     private final PatientMapper patientMapper;
 
+    /**
+     * @param patientService the service to use for patient operations
+     * @param patientMapper the mapper to use for patient DTOs
+     */
     public PatientApiController(final PatientService patientService, final PatientMapper patientMapper) {
         this.patientService = patientService;
         this.patientMapper = patientMapper;
     }
 
+    /**
+     * PATCH /api/patients/{id}
+     *
+     * @param id the id of the patient to update
+     * @param patientDto the patient data to update
+     * @param userDetails the user details of the authenticated user
+     * @return a response entity with no content
+     */
     @PatchMapping("{id}")
     @PreAuthorize("@authorizationService.canUpdatePatient(principal, #id)")
     public ResponseEntity<Void> updatePatient(
@@ -44,6 +59,12 @@ public class PatientApiController {
         return ResponseEntity.noContent().build(); // 204 No Content
     }
 
+    /**
+     * GET /api/patients
+     *
+     * @param userDetails the user details of the authenticated user
+     * @return a response entity with a list of patient DTOs
+     */
     @GetMapping
     @PreAuthorize("@authorizationService.canReadAllPatients(principal)")
     public ResponseEntity<List<PatientDto>> getAllPatients(@AuthenticationPrincipal final CustomUser userDetails) {
@@ -64,6 +85,13 @@ public class PatientApiController {
         return ResponseEntity.ok(patients); // 200 OK
     }
 
+    /**
+     * GET /api/patients/{id}
+     *
+     * @param id the id of the patient to be retrieved
+     * @param userDetails the user details of the authenticated user
+     * @return a response entity with a patient DTO
+     */
     @GetMapping("/{id}")
     @PreAuthorize("@authorizationService.canReadPatient(principal, #id)")
     public ResponseEntity<PatientDto> getPatientById(@PathVariable final Integer id, @AuthenticationPrincipal final CustomUser userDetails) {
@@ -75,6 +103,13 @@ public class PatientApiController {
         ); // 200 OK
     }
 
+    /**
+     * DELETE /api/patients/{id}
+     *
+     * @param id the id of the patient to be deleted
+     * @param userDetails the user details of the authenticated user
+     * @return a response entity with no content
+     */
     @DeleteMapping("/{id}")
     @PreAuthorize("@authorizationService.canDeletePatient(principal, #id)")
     public ResponseEntity<Void> deletePatient(@PathVariable final Integer id, @AuthenticationPrincipal final CustomUser userDetails) {
@@ -87,6 +122,12 @@ public class PatientApiController {
         return ResponseEntity.noContent().build(); // 204 No Content
     }
 
+    /**
+     * POST /api/patients
+     *
+     * @param patientDto the patient DTO to be created
+     * @return a response entity with a patient DTO
+     */
     @PostMapping
     @PreAuthorize("@authorizationService.canCreatePatient(principal)")
     public ResponseEntity<PatientDto> createPatient(@RequestBody @Valid final PatientDto patientDto) {

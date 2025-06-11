@@ -16,11 +16,22 @@ import org.springframework.security.web.SecurityFilterChain;
 import static org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher;
 import static org.springframework.security.web.util.matcher.RegexRequestMatcher.regexMatcher;
 
+/**
+ *  This class is used to configure the security of the application.
+ *  It is used to configure the security filter chain.
+ */
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
 public class SecurityConfig {
 
+    /**
+     * Filter chain method to configure the security of the application.
+     *
+     * @param http the http security object
+     * @return the security filter chain
+     * @throws Exception if an error occurs
+     */
     @Bean
     public SecurityFilterChain filterChain(final HttpSecurity http)
             throws Exception {
@@ -58,6 +69,12 @@ public class SecurityConfig {
         return http.build();
     }
 
+    /**
+     * Password encoder bean.
+     *
+     * @return the password encoder
+     * @see BCryptPasswordEncoder
+     */
     @Bean
     public BCryptPasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();

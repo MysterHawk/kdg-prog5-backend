@@ -14,6 +14,9 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * This class is the controller for the Prescription API REST endpoints.
+ */
 @RestController
 @RequestMapping("/api/prescriptions")
 public class PrescriptionApiController {
@@ -22,6 +25,11 @@ public class PrescriptionApiController {
     private final AppointmentService appointmentService;
     private final PrescriptionMapper prescriptionMapper;
 
+    /**
+     * @param prescriptionService the service that handles the business logic for prescriptions
+     * @param appointmentService the service that handles the business logic for appointments
+     * @param prescriptionMapper the mapper that maps between Prescription and PrescriptionDto
+     */
     public PrescriptionApiController(final PrescriptionService prescriptionService, final AppointmentService appointmentService, final PrescriptionMapper prescriptionMapper) {
         this.prescriptionService = prescriptionService;
         this.appointmentService = appointmentService;
@@ -31,6 +39,13 @@ public class PrescriptionApiController {
     // I have not implemented GET all prescriptions or GET(id) prescriptions because they are not needed for the frontend.
     // usually they come bundled with appointment when needed.
 
+    /**
+     * POST /api/prescriptions
+     *
+     * @param prescriptionDto the prescription to create
+     * @param userDetails the user that is creating the prescription
+     * @return the created prescription
+     */
     @PostMapping
     @PreAuthorize("@authorizationService.canCreatePrescription(principal)")
     public ResponseEntity<PrescriptionDto> createPrescription(@RequestBody @Valid final PrescriptionDto prescriptionDto, @AuthenticationPrincipal final CustomUser userDetails) {
@@ -45,6 +60,14 @@ public class PrescriptionApiController {
 
     }
 
+    /**
+     * PUT /api/prescriptions/{id}
+     *
+     * @param id the id of the prescription to update
+     * @param prescriptionDto the prescription to update
+     * @param userDetails the user that is updating the prescription
+     * @return no content
+     */
     @PutMapping("/{id}")
     @PreAuthorize("@authorizationService.canUpdatePrescription(principal, #id)")
     public ResponseEntity<Void> updatePrescription(@PathVariable final Integer id,
@@ -60,6 +83,13 @@ public class PrescriptionApiController {
         return ResponseEntity.noContent().build(); // 204 No Content
     }
 
+    /**
+     *  DELETE /api/prescriptions/{id}
+     *
+     * @param id the id of the prescription to delete
+     * @param userDetails the user that is deleting the prescription
+     * @return no content
+     */
     @DeleteMapping("/{id}")
     @PreAuthorize("@authorizationService.canDeletePrescription(principal, #id)")
     public ResponseEntity<Void> deletePrescription(@PathVariable final Integer id, @AuthenticationPrincipal final CustomUser userDetails) {

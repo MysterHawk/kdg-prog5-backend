@@ -7,6 +7,9 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+/**
+ * ViewModel for creating a new user.
+ */
 @Data
 @AllArgsConstructor
 @NoArgsConstructor

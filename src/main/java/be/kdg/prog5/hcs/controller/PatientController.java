@@ -17,6 +17,9 @@ import org.springframework.web.servlet.ModelAndView;
 
 import java.util.List;
 
+/**
+ * Controller for the patient pages.
+ */
 @Controller
 @RequestMapping("/patients")
 public class PatientController {
@@ -25,12 +28,24 @@ public class PatientController {
     private final AppointmentService appointmentService;
     private final PatientMapper patientMapper;
 
+    /**
+     * @param patientService patient service
+     * @param appointmentService appointment service
+     * @param patientMapper patient mapper
+     */
     public PatientController(final PatientService patientService, final AppointmentService appointmentService, final PatientMapper patientMapper) {
         this.patientService = patientService;
         this.appointmentService = appointmentService;
         this.patientMapper = patientMapper;
     }
 
+    /**
+     *  Getter for the patient page.
+     *
+     * @param id id of the patient
+     * @param userDetails user details of the logged in user
+     * @return model and view for the patient page
+     */
     @GetMapping("{id}")
     @PreAuthorize("@authorizationService.canReadPatient(principal, #id)")
     public ModelAndView getPatientPage(
@@ -51,6 +66,12 @@ public class PatientController {
         return model;
     }
 
+    /**
+     * Getter for the all patients page.
+     *
+     * @param userDetails user details of the logged in user
+     * @return model and view for the all patients page
+     */
     @GetMapping
     @PreAuthorize("@authorizationService.canReadAllPatientsPage(principal)")
     public ModelAndView getAllPatientsPage(@AuthenticationPrincipal final CustomUser userDetails) {
@@ -66,6 +87,11 @@ public class PatientController {
         return model;
     }
 
+    /**
+     * Getter for the create patient page.
+     *
+     * @return model and view for the create patient page
+     */
     @GetMapping("/new")
     @PreAuthorize("@authorizationService.canCreatePatient(principal)")
     public ModelAndView showCreatePatientForm() {
@@ -76,6 +102,12 @@ public class PatientController {
         return modelAndView;
     }
 
+    /**
+     * Post mapping for the create patient page.
+     *
+     * @param patient patient to be created
+     * @return redirect to the all patients page
+     */
     @PostMapping
     @PreAuthorize("@authorizationService.canCreatePatient(principal)")
     public String createPatient(@ModelAttribute final PatientDto patient) {
@@ -84,6 +116,12 @@ public class PatientController {
         return "redirect:/patients"; // or wherever you want after saving
     }
 
+    /**
+     * Getter for the update patient page.
+     *
+     * @param userDetails user details of the logged in user
+     * @return model and view for the update patient page
+     */
     @RequestMapping("update")
     @PreAuthorize("@authorizationService.canUpdateProfilePatient(principal)")
     public ModelAndView updateProfile(@AuthenticationPrincipal final CustomUser userDetails) {
@@ -95,6 +133,12 @@ public class PatientController {
     }
 
 
+    /**
+     * Getter for the edit patient page.
+     *
+     * @param id id of the patient to be edited
+     * @return model and view for the update patient page
+     */
     @RequestMapping("edit/{id}")
     @PreAuthorize("@authorizationService.canAccessEditPagePatient(principal, #id)")
     public ModelAndView editProfile(@PathVariable("id") final Integer id) {

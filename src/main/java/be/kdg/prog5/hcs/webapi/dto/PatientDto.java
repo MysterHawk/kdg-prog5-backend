@@ -13,6 +13,9 @@ import org.springframework.format.annotation.DateTimeFormat;
 import java.time.LocalDate;
 import java.util.Date;
 
+/**
+ *  Patient DTO to represent the patient data during the request (POST) and responses.
+ */
 @Data
 @AllArgsConstructor
 @NoArgsConstructor

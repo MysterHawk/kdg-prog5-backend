@@ -5,6 +5,9 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+/**
+ *  Patient DTO for patching a patient
+ */
 @Data
 @AllArgsConstructor
 @NoArgsConstructor

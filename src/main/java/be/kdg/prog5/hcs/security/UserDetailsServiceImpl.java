@@ -22,6 +22,9 @@ import org.springframework.stereotype.Service;
 
 import java.util.*;
 
+/**
+ * This class is used by spring security to authenticate and authorize users.
+ */
 @Service
 public class UserDetailsServiceImpl implements UserDetailsService {
 
@@ -32,10 +35,20 @@ public class UserDetailsServiceImpl implements UserDetailsService {
 
     private final Logger LOGGER = LoggerFactory.getLogger(UserDetailsServiceImpl.class);
 
+    /**
+     * @param userRepository the user repository
+     */
     public UserDetailsServiceImpl(final UserRepository userRepository) {
         this.userRepository = userRepository;
     }
 
+    /**
+     * Logins a user and returns a fully populated user record.
+     *
+     * @param username the username identifying the user whose data is required.
+     * @return a fully populated user record
+     * @throws UsernameNotFoundException if the user could not be found
+     */
     @Override
     public UserDetails loadUserByUsername(final String username) throws UsernameNotFoundException {
         this.LOGGER.info("Loading user by username: {}", username);

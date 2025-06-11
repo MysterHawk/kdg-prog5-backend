@@ -1,5 +1,9 @@
 package be.kdg.prog5.hcs.constants;
 
+/**
+ * This class contains constants for the AppointmentTest class.
+ * Used for the generation of test data.
+ */
 public class PrescriptionTestData {
     public static final String[] PRESCRIPTION_NAMES = {
             "Amoxicillin", "Ibuprofen", "Lisinopril", "Metformin", "Atorvastatin",

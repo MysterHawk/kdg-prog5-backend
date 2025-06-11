@@ -8,6 +8,9 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ *  Appointment DTO for creating a new appointment
+ */
 @Data
 @AllArgsConstructor
 @NoArgsConstructor

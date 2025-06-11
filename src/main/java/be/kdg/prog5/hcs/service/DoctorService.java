@@ -17,6 +17,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Service class for managing doctors.
+ */
 @Service
 @Validated
 public class DoctorService {
@@ -24,15 +27,32 @@ public class DoctorService {
     private final DoctorRepository doctorRepository;
     private final UserService userService;
 
+    /**
+     * @param doctorRepository - The repository for doctors.
+     * @param userService - The service for users.
+     */
     public DoctorService(final DoctorRepository doctorRepository, final UserService userService) {
         this.doctorRepository = doctorRepository;
         this.userService = userService;
     }
 
+    /**
+     * Finds a doctor by email.
+     *
+     * @param email - The email of the doctor.
+     * @return The doctor with the given email.
+     */
     private Optional<Doctor> getDoctorByEmail(@NotNull final String email) {
         return this.doctorRepository.findByEmail(email);
     }
 
+    /**
+     * Gets all doctors.
+     *
+     * @param role - The role of the current user.
+     * @param doctorId - The id of the doctor.
+     * @return The doctor with the given id.
+     */
     public List<Doctor> getAllDoctors(final UserRole role, final Integer doctorId) {
         this.LOGGER.info("Getting all doctors");
         final List<Doctor> doctors = this.getDoctorsByRole(role, doctorId);
@@ -43,6 +63,14 @@ public class DoctorService {
         return doctors;
     }
 
+    /**
+     * Gets all doctors by role.
+     *
+     * @param role - The role of the current user.
+     * @param doctorId - The id of the doctor.
+     * @return The doctor with the given id.
+     * @throws IllegalArgumentException - If the role is a doctor and the doctorId is null.
+     */
     private List<Doctor> getDoctorsByRole(final UserRole role, final Integer doctorId) throws IllegalArgumentException {
         if (role != null && role.isDoctor()) {
             if (doctorId == null)
@@ -55,6 +83,13 @@ public class DoctorService {
         }
     }
 
+    /**
+     *  Gets a doctor by id.
+     *
+     * @param id - The id of the doctor.
+     * @param role - The role of the current user.
+     * @return The doctor with the given id.
+     */
     public Doctor getDoctorById(@NotNull final Integer id, @NotNull final UserRole role) {
         this.LOGGER.info("Getting doctor with id {}", id);
         final Doctor doctor = this.getDoctorByRole(id, role);
@@ -62,6 +97,15 @@ public class DoctorService {
         return doctor;
     }
 
+    /**
+     * Gets a doctor by role.
+     *
+     * @param id - The id of the doctor.
+     * @param role - The role of the current user.
+     * @return The doctor with the given id.
+     * @throws NotFoundException - If the doctor with the given id does not exist.
+     * @throws IllegalArgumentException - If the role is not a doctor, patient or admin.
+     */
     private Doctor getDoctorByRole(@NotNull final Integer id, @NotNull final UserRole role) throws NotFoundException, IllegalArgumentException {
         if (role.isPatient() || role.isDoctor() || role.isAdmin()) {
             return this.doctorRepository.findById(id).orElseThrow(() -> NotFoundException.forPatient(id));
@@ -70,6 +114,12 @@ public class DoctorService {
         }
     }
 
+    /**
+     * Checks if the email is already in use (for a new doctor).
+     *
+     * @param email - The email of the doctor.
+     * @throws ConflictException - If the email is already in use.
+     */
     private void checkEmailConflictNewDoctor(@NotNull final String email) throws ConflictException {
          // Check if the email is already in use in case throw an error
         this.getDoctorByEmail(email).ifPresent(d -> {
@@ -77,6 +127,12 @@ public class DoctorService {
         });
     }
 
+    /**
+     * Creates a new doctor.
+     *
+     * @param doctor - The doctor to create.
+     * @return The created doctor.
+     */
     public Doctor createDoctor(@NotNull final Doctor doctor){
         this.LOGGER.info("Creating doctor {}", doctor);
 
@@ -86,6 +142,13 @@ public class DoctorService {
         return this.doctorRepository.save(doctor);
     }
 
+    /**
+     * Checks if the email is already in use (for an existing doctor).
+     *
+     * @param id - The id of the doctor.
+     * @param email - The email of the doctor.
+     * @throws ConflictException - If the email is already in use.
+     */
     private void checkEmailConflictExistingDoctor(@NotNull final Integer id, @NotNull final String email) throws ConflictException {
         // Check if the email is already in use in case throw an error
         this.getDoctorByEmail(email).ifPresent(d -> {
@@ -95,6 +158,13 @@ public class DoctorService {
         });
     }
 
+    /**
+     * Updates a doctor.
+     *
+     * @param oldDoctor - The doctor to update.
+     * @param updatedDoctor - The updated doctor.
+     * @throws AccessDeniedException - If the doctor is not found.
+     */
     public void updateDoctor(@NotNull final Doctor oldDoctor, @NotNull final Doctor updatedDoctor) throws AccessDeniedException {
         this.LOGGER.info("Updating doctor with id {}", oldDoctor.getId());
 
@@ -112,6 +182,10 @@ public class DoctorService {
 
     }
 
+    /**
+     * Deletes a doctor.
+     * @param doctor - The doctor to delete.
+     */
     // admin only other users can't touch this
     public void deleteDoctor(@NotNull final Doctor doctor){
         this.LOGGER.info("Deleting doctor {}", doctor);

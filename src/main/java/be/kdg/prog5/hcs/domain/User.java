@@ -7,6 +7,10 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * This class represents a logged-in user in the system.
+ * It is used to authenticate and authorize users.
+ */
 @Entity
 @Getter
 @Setter
@@ -26,7 +30,7 @@ public class User {
     private String password;
 
     @Enumerated(EnumType.STRING)
-    private UserRole role; // e.g. "DOCTOR", "PATIENT", "ADMIN"
+    private UserRole role; // e.g. "DOCTOR", "PATIENT", "ADMIN", "GUEST
 
     @OneToOne
     @JoinColumn(name = "doctor_id")

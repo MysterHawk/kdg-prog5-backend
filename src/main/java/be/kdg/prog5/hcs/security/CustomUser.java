@@ -7,6 +7,9 @@ import org.springframework.security.core.userdetails.User;
 
 import java.util.Collection;
 
+/**
+ * Custom user class to store additional information in the authentication token
+ */
 @Getter
 public class CustomUser extends User {
     private final Integer id;
@@ -14,6 +17,15 @@ public class CustomUser extends User {
     private final Integer doctor_id;
     private final UserRole role;
 
+    /**
+     * @param id - user id
+     * @param username - username
+     * @param password - password
+     * @param authorities - authorities
+     * @param patient_id - patient id
+     * @param doctor_id - doctor id
+     * @param role - role
+     */
     public CustomUser(final Integer id,
                       final String username,
                       final String password,
@@ -28,15 +40,29 @@ public class CustomUser extends User {
         this.role = role;
     }
 
-    // helper functions to make life easier in the authentication service
+    /**
+     * Helper function to check if the user is a patient
+     *
+     * @return true if the user is a patient
+     */
     public boolean isPatient() {
         return this.role.isPatient();
     }
 
+    /**
+     * Helper function to check if the user is a doctor
+     *
+     * @return true if the user is a doctor
+     */
     public boolean isDoctor() {
         return this.role.isDoctor();
     }
 
+    /**
+     * Helper function to check if the user is an admin
+     *
+     * @return true if the user is an admin
+     */
     public boolean isAdmin() {
         return this.role.isAdmin();
     }

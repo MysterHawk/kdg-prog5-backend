@@ -18,11 +18,25 @@ import java.util.List;
 
 import static org.mapstruct.MappingConstants.ComponentModel.SPRING;
 
+/**
+ *  Mapper for Appointment dto
+ */
 @Mapper(componentModel = SPRING, uses = {DoctorMapper.class, PatientMapper.class, PrescriptionMapper.class})
 public interface AppointmentMapper {
+    /**
+     * @param appointment appointment to map
+     * @return appointmentDto
+     */
     @Mapping(target = "dateAppointment", source = "dateAppointment", dateFormat = "yyyy-MM-dd HH:mm:ss")
     AppointmentDto toAppointmentDto(Appointment appointment);
 
+    /**
+     * @param dto appointmentDto to map
+     * @param doctorService doctorService to get doctor
+     * @param patientService patientService to get patient
+     * @param role role of the user
+     * @return appointment
+     */
     @Mapping(source = "doctorId", target = "doctor", qualifiedByName = "doctorIdToDoctor")
     @Mapping(source = "patientId", target = "patient", qualifiedByName = "patientIdToPatient")
     @Mapping(target = "dateAppointment", source = "dateAppointment", dateFormat = "yyyy-MM-dd HH:mm:ss")
@@ -33,6 +47,13 @@ public interface AppointmentMapper {
                                     @Context PatientService patientService,
                                     @Context UserRole role);
 
+    /**
+     * @param patchAppointmentDto appointmentDto to map
+     * @param doctorService doctorService to get doctor
+     * @param patientService patientService to get patient
+     * @param role role of the user
+     * @return appointment
+     */
     @Mapping(source = "doctorId", target = "doctor", qualifiedByName = "doctorIdToDoctor")
     @Mapping(source = "patientId", target = "patient", qualifiedByName = "patientIdToPatient")
     @Mapping(target = "dateAppointment", source = "dateAppointment", dateFormat = "yyyy-MM-dd HH:mm:ss")
@@ -43,11 +64,23 @@ public interface AppointmentMapper {
                                       @Context PatientService patientService,
                                       @Context UserRole role);
 
+    /**
+     * @param id id of the patient
+     * @param patientService patientService to get patient
+     * @param role role of the user
+     * @return patient
+     */
     @Named("patientIdToPatient")
     default Patient mapPatient(Integer id, @Context PatientService patientService, @Context UserRole role) {
         return id == null ? null : patientService.getPatientById(id, role);
     }
 
+    /**
+     * @param id id of the doctor
+     * @param doctorService doctorService to get doctor
+     * @param role role of the user
+     * @return doctor
+     */
     @Named("doctorIdToDoctor")
     default Doctor mapDoctor(Integer id, @Context DoctorService doctorService, @Context UserRole role) {
         return id == null ? null : doctorService.getDoctorById(id, role);

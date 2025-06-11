@@ -5,6 +5,9 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 
+/**
+ *  The Prescription class represents a prescription entity in the system.
+ */
 @Entity
 @Getter
 @Setter

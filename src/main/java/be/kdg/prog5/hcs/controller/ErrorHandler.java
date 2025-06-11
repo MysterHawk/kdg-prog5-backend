@@ -21,8 +21,18 @@ import java.io.StringWriter;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * This class handles all exceptions that are thrown in the application.
+ */
 @ControllerAdvice
 public class ErrorHandler {
+    /**
+     * Handles NotFoundException.
+     *
+     * @param e the NotFoundException that was thrown
+     * @param request the request that was made
+     * @return a ModelAndView with the error page or a ResponseEntity with the error message
+     */
     @ExceptionHandler(NotFoundException.class)
     public Object handleNotFound(final NotFoundException e,
                                  final HttpServletRequest request) {
@@ -36,6 +46,12 @@ public class ErrorHandler {
         return modelAndView;
     }
 
+    /**
+     * Handles MethodArgumentNotValidException.
+     *
+     * @param ex the MethodArgumentNotValidException that was thrown
+     * @return a ResponseEntity with the error message
+     */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ValidationErrorDto> handleValidationException(final MethodArgumentNotValidException ex) {
         final ValidationErrorDto errorDto = new ValidationErrorDto();
@@ -45,6 +61,12 @@ public class ErrorHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorDto);
     }
 
+    /**
+     * Handles ConflictException.
+     *
+     * @param ex the ConflictException that was thrown
+     * @return a ResponseEntity with the error message
+     */
     @ExceptionHandler(ConflictException.class)
     public ResponseEntity<ErrorDto> handleConflictException(final ConflictException ex) {
         return ResponseEntity
@@ -52,15 +74,32 @@ public class ErrorHandler {
                 .body(new ErrorDto(ex.getMessage()));
     }
 
+    /**
+     * @param message the error message
+     */
     public record ErrorDto(String message) {
     }
 
+    /**
+     * Handles AccessDeniedException.
+     *
+     * @param ex the AccessDeniedException that was thrown
+     * @param request the HttpServletRequest that was made
+     * @return a ModelAndView with the error page or a ResponseEntity with the error message
+     */
     // Handle Spring Security 6+ AuthorizationDeniedException
     @ExceptionHandler(AuthorizationDeniedException.class)
     public Object handleAuthorizationDeniedException(final AuthorizationDeniedException ex, final HttpServletRequest request) {
         return this.handleAccessDenied(ex, request);
     }
 
+    /**
+     * Handles AccessDeniedException.
+     *
+     * @param ex the AccessDeniedException that was thrown
+     * @param request the HttpServletRequest that was made
+     * @return a ModelAndView with the error page or a ResponseEntity with the error message
+     */
     // Handle legacy AccessDeniedException
     @ExceptionHandler(AccessDeniedException.class)
     public Object handleAccessDeniedException(final AccessDeniedException ex, final HttpServletRequest request) {
@@ -83,6 +122,13 @@ public class ErrorHandler {
         return modelAndView;
     }
 
+    /**
+     *  Handles SpelEvaluationException.
+     *
+     * @param ex the SpelEvaluationException that was thrown
+     * @param request the HttpServletRequest that was made
+     * @return a ModelAndView with the error page or a ResponseEntity with the error message
+     */
     // Handle SpEL evaluation exceptions (like those from @PreAuthorize)
     @ExceptionHandler(SpelEvaluationException.class)
     public Object handleSpelEvaluationException(final SpelEvaluationException ex, final HttpServletRequest request) {
@@ -120,6 +166,13 @@ public class ErrorHandler {
         return modelAndView;
     }
 
+    /**
+     *  Handle IllegalArgumentException.
+     *
+     * @param ex The IllegalArgumentException that was thrown.
+     * @param request The request that was made.
+     * @return a ModelAndView with the error page or a ResponseEntity with the error message
+     */
     @ExceptionHandler(IllegalArgumentException.class)
     public Object handleIllegalArgumentException(final IllegalArgumentException ex, final HttpServletRequest request) {
         final boolean isApi = request.getRequestURI().startsWith("/api");
@@ -175,6 +228,13 @@ public class ErrorHandler {
         return modelAndView;
     }
 
+    /**
+     * Handle general errors.
+     *
+     * @param e the general exception
+     * @param request the request
+     * @return a ModelAndView with the error page or a ResponseEntity with the error message
+     */
     @ExceptionHandler(Exception.class)
     public Object handleGeneralError(final Exception e, final HttpServletRequest request) {
         final boolean isApi = request.getRequestURI().startsWith("/api");
@@ -223,6 +283,13 @@ public class ErrorHandler {
         return modelAndView;
     }
 
+    /**
+     * Handles HttpMessageNotReadableExceptions.
+     *
+     * @param ex The HttpMessageNotReadableException that was thrown.
+     * @param request The HttpServletRequest that was being processed when the exception was thrown.
+     * @return A ResponseEntity containing an ErrorDto with the error message, or a ModelAndView with the error view.
+     */
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public Object handleHttpMessageNotReadableException(final HttpMessageNotReadableException ex, final HttpServletRequest request) {
         final boolean isApi = request.getRequestURI().startsWith("/api");
@@ -248,6 +315,9 @@ public class ErrorHandler {
         return modelAndView;
     }
 
+    /**
+     * A DTO for validation errors.
+     */
     @Getter
     public static class ValidationErrorDto {
         private final Map<String, String> errors = new HashMap<>();

@@ -14,6 +14,9 @@ import org.springframework.format.annotation.DateTimeFormat;
 import java.time.LocalDate;
 import java.util.Date;
 
+/**
+ *  Doctor dto used for representing a doctor for the request (POST) and response.
+ */
 @Data
 @AllArgsConstructor
 @NoArgsConstructor

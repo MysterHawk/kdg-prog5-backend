@@ -9,13 +9,25 @@ import org.mapstruct.Mappings;
 
 import static org.mapstruct.MappingConstants.ComponentModel.SPRING;
 
+/**
+ *  Mapper for Patient dto
+ */
 @Mapper(componentModel = SPRING)
 public interface PatientMapper {
+    /**
+     * @param patient Patient object
+     * @return PatientDto object
+     */
     @Mappings({
             @Mapping(target = "birthDate", source = "birthDate", dateFormat = "yyyy-MM-dd"),
             @Mapping(target = "gender", source = "gender")
     })
     PatientDto toPatientDto(Patient patient);
+
+    /**
+     * @param patientDto PatientDto object
+     * @return Patient object
+     */
     @Mappings({
             @Mapping(target = "birthDate", source = "birthDate", dateFormat = "yyyy-MM-dd"),
             @Mapping(target = "gender", source = "gender"),
@@ -23,6 +35,10 @@ public interface PatientMapper {
     })
     Patient toPatient(PatientDto patientDto);
 
+    /**
+     * @param patchPatientDto PatchPatientDto object
+     * @return Patient object
+     */
     @Mappings({
             @Mapping(target = "birthDate", source = "birthDate", dateFormat = "yyyy-MM-dd"),
             @Mapping(target = "gender", source = "gender"),

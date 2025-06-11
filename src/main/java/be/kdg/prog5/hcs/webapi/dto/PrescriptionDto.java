@@ -10,6 +10,9 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+/**
+ * Prescription DTO to represent the prescription data during the request (POST) and response.
+ */
 @Data
 @AllArgsConstructor
 @NoArgsConstructor

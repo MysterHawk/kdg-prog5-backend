@@ -5,7 +5,6 @@ import be.kdg.prog5.hcs.domain.enums.UserRole;
 import be.kdg.prog5.hcs.domain.exception.ConflictException;
 import be.kdg.prog5.hcs.domain.exception.NotFoundException;
 import be.kdg.prog5.hcs.repository.AppointmentRepository;
-import be.kdg.prog5.hcs.repository.PrescriptionRepository;
 import be.kdg.prog5.hcs.utils.UpdateUtils;
 import jakarta.transaction.Transactional;
 import jakarta.validation.constraints.NotNull;
@@ -17,18 +16,28 @@ import org.springframework.validation.annotation.Validated;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Service class that handles the business logic for appointments.
+ */
 @Service
 @Validated
 public class AppointmentService {
     private final Logger LOGGER = LoggerFactory.getLogger(AppointmentService.class);
     private final AppointmentRepository appointmentRepository;
-    private final PrescriptionRepository prescriptionRepository;
 
-    public AppointmentService(final AppointmentRepository appointmentRepository, final PrescriptionRepository prescriptionRepository) {
+    /**
+     * @param appointmentRepository the appointment repository
+     */
+    public AppointmentService(final AppointmentRepository appointmentRepository) {
         this.appointmentRepository = appointmentRepository;
-        this.prescriptionRepository = prescriptionRepository;
     }
 
+    /**
+     * Function to check if an appointment already exists in the database.
+     *
+     * @param appointment the appointment to check
+     * @return the appointment if it exists
+     */
     private Optional<Appointment> exist(@NotNull final Appointment appointment) {
         this.LOGGER.info("Checking if appointment exists: {}", appointment);
         return this.appointmentRepository.findByDoctorAndPatientAndDateAppointmentAndLocation(
@@ -39,6 +48,12 @@ public class AppointmentService {
         );
     }
 
+    /**
+     *  Function to get all appointments for a given patient.
+     *
+     * @param patient the patient
+     * @return a list of appointments for the given patient
+     */
     public List<Appointment> getAllAppointmentForPatient(@NotNull final Patient patient) {
         this.LOGGER.info("Getting all appointments for patient: {}", patient.getId());
         final List<Appointment> allByPatient = this.appointmentRepository.findAllByPatient(patient);
@@ -47,6 +62,12 @@ public class AppointmentService {
         return allByPatient;
     }
 
+    /**
+     *  Function to get all patients for a given doctor.
+     *
+     * @param doctor the doctor
+     * @return a list of patients for the given doctor
+     */
     public List<Patient> getAllPatientsForDoctor(@NotNull final Doctor doctor) {
         this.LOGGER.info("Getting all patients for doctor: {}", doctor.getId());
         final List<Patient> allByDoctor = this.appointmentRepository.findAllByDoctor(doctor);
@@ -55,6 +76,15 @@ public class AppointmentService {
         return allByDoctor;
     }
 
+    /**
+     * Function to get an appointment by id.
+     *
+     * @param appointmentId - the appointment id
+     * @param role - the user role
+     * @param doctorId - the doctor id
+     * @param patientId - the patient id
+     * @return the appointment with the given id
+     */
     @Transactional
     public Appointment getAppointmentById(@NotNull final Integer appointmentId,
                                           @NotNull final UserRole role,
@@ -74,6 +104,17 @@ public class AppointmentService {
         return appointment;
     }
 
+    /**
+     * Function to find an appointment by user role.
+     *
+     * @param appointmentId - the appointment id
+     * @param role - the user role
+     * @param doctorId - the doctor id
+     * @param patientId - the patient id
+     * @return the appointment with the given id
+     * @throws IllegalArgumentException - if the user role is not valid
+     * @throws NotFoundException - if the appointment is not found
+     */
     private Appointment findAppointmentByUserRole(@NotNull final Integer appointmentId,
                                                   @NotNull final UserRole role,
                                                   final Integer doctorId,
@@ -104,6 +145,15 @@ public class AppointmentService {
         }
     }
 
+    /**
+     * Finds all appointments by the given search term and user role
+     *
+     * @param searchTerm the search term
+     * @param role - the role of the user
+     * @param doctorId - the doctor id
+     * @param patientId - the patient id
+     * @return the list of appointments
+     */
     @Transactional
     public List<Appointment> searchAppointments(@NotNull final String searchTerm,
                                                 @NotNull final UserRole role,
@@ -128,6 +178,16 @@ public class AppointmentService {
         return appointments;
     }
 
+    /**
+     * Finds all appointments by the given search term and user role (contains the logic for the search)
+     *
+     * @param searchParameter the search parameter
+     * @param role the role of the user
+     * @param doctorId the doctor id
+     * @param patientId the patient id
+     * @return the list of appointments
+     * @throws IllegalArgumentException if the doctor id or patient id is null
+     */
     private List<Appointment> searchAppointmentsByRole(@NotNull final String searchParameter,
                                                        @NotNull final UserRole role,
                                                        final Integer doctorId,
@@ -155,18 +215,35 @@ public class AppointmentService {
     }
 
 
+    /**
+     * Function to delete an appointment from the database
+     *
+     * @param appointment the appointment to delete
+     */
     @Transactional
     public void deleteAppointment(@NotNull final Appointment appointment) {
         this.LOGGER.info("Deleting appointment: {}", appointment);
         this.appointmentRepository.delete(appointment);
     }
 
+    /**
+     *  Function to check if another appointment with the same data exists already (for create)
+     *
+     * @param newAppointment the appointment to check
+     * @throws ConflictException if another appointment with the same data exists already
+     */
     private void checkNewAppointmentDuplicate(@NotNull final Appointment newAppointment) throws ConflictException {
         this.exist(newAppointment).ifPresent(a -> {
             throw ConflictException.forAppointment();
         });
     }
 
+    /**
+     * Function to create a new appointment
+     *
+     * @param newAppointment the appointment to create
+     * @return the created appointment
+     */
     public Appointment createAppointment(@NotNull final Appointment newAppointment) {
         this.LOGGER.info("Creating appointment: {}", newAppointment);
         // check if another appointment with the same data exists already
@@ -175,6 +252,13 @@ public class AppointmentService {
         return this.appointmentRepository.save(newAppointment);
     }
 
+    /**
+     * Function to check if another appointment with the same data exists already (for update)
+     *
+     * @param updatedAppointment the appointment with the new data
+     * @param appointmentId the id of the appointment to update
+     * @throws ConflictException if another appointment with the same data exists already
+     */
     private void checkUpdateAppointmentDuplicate(@NotNull final Appointment updatedAppointment, @NotNull final Integer appointmentId) throws ConflictException {
         this.exist(updatedAppointment).ifPresent(a -> {
             if (!a.getId().equals(appointmentId)) {
@@ -183,6 +267,12 @@ public class AppointmentService {
         });
     }
 
+    /**
+     * Function to check if the appointment is full (has all fields filled)
+     *
+     * @param updatedAppointment the appointment with the new data
+     * @return true if the appointment is full, false otherwise
+     */
     private boolean checkIfUpdatedAppointmentIsFull(@NotNull final Appointment updatedAppointment){
         return updatedAppointment.getDateAppointment() != null &&
                 updatedAppointment.getDoctor() != null &&
@@ -190,6 +280,12 @@ public class AppointmentService {
                 updatedAppointment.getLocation() != null;
     }
 
+    /**
+     * Function to update an appointment
+     *
+     * @param oldAppointment the appointment to update
+     * @param updatedAppointment the appointment with the new data
+     */
     @Transactional
     public void updateAppointment(@NotNull final Appointment oldAppointment, @NotNull final Appointment updatedAppointment) {
         this.LOGGER.info("Updating appointment with id: {}", oldAppointment.getId());

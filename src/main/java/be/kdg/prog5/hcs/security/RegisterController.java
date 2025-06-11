@@ -14,15 +14,29 @@ import org.springframework.web.bind.annotation.PostMapping;
 
 import java.time.LocalDate;
 
+/**
+ *  Controller for the registration of new users.
+ */
 @Controller
 public class RegisterController {
     private final Logger LOGGER = LoggerFactory.getLogger(RegisterController.class);
     private final UserService userService;
 
+    /**
+     * @param userService the user service to use
+     */
     public RegisterController(final UserService userService) {
         this.userService = userService;
     }
 
+    /**
+     * Post mapping for the registration of new users.
+     *
+     * @param userViewModel the user view model to use
+     * @param request - the request to use
+     * @return the redirect to the home page
+     * @throws ServletException - if the user could not be registered
+     */
     @PostMapping("/register")
     public String registerNewUser(
             @Valid final NewUserViewModel userViewModel,
@@ -44,6 +58,11 @@ public class RegisterController {
         return "redirect:/";
     }
 
+    /**
+     * Getter for the register page.
+     *
+     * @return the register page
+     */
     @GetMapping("/register")
     public String showRegister() {
         return "register";

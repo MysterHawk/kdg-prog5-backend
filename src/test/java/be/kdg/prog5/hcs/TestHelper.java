@@ -32,10 +32,22 @@ import java.util.*;
 import static be.kdg.prog5.hcs.constants.PrescriptionTestData.PRESCRIPTION_DESCRIPTIONS;
 import static be.kdg.prog5.hcs.constants.PrescriptionTestData.PRESCRIPTION_NAMES;
 
+/**
+ *  Class that contains helper methods for the tests.
+ */
 @Component
 public class TestHelper {
+    /**
+     * The admin user that is used in the tests.
+     */
     public static final String ADMIN_USER = "sarah_connor";
+    /**
+     * The doctor user that is used in the tests.
+     */
     public static final String DOCTOR_USER = "greg_house";
+    /**
+     * The patient user that is used in the tests.
+     */
     public static final String PATIENT_USER = "john_doe";
 
     // used in the generation of prescriptions
@@ -54,6 +66,9 @@ public class TestHelper {
     @Autowired
     private UserRepository userRepository;
 
+    /**
+     * Cleans up the database.
+     */
     public void cleanUp() {
         this.prescriptionRepository.deleteAll();
         this.appointmentRepository.deleteAll();
@@ -62,6 +77,15 @@ public class TestHelper {
         this.doctorRepository.deleteAll();
     }
 
+    /**
+     * Helper method to create a user
+     *
+     * @param name name of the user
+     * @param surname surname of the user
+     * @param gender gender of the user
+     * @param role role of the user
+     * @return the created user
+     */
     private User createUser(final String name, final String surname, final Gender gender, final UserRole role) {
         return this.userService.createNewUser(
                 name + "_" + surname,
@@ -75,6 +99,11 @@ public class TestHelper {
         );
     }
 
+    /**
+     * Helper method to create patients
+     *
+     * @return the created patients
+     */
     public List<Patient> createPatients() {
         final List<Patient> patients = new ArrayList<>();
 
@@ -85,6 +114,11 @@ public class TestHelper {
         return patients;
     }
 
+    /**
+     * Helper method to create doctors
+     *
+     * @return the created doctors
+     */
     public List<Doctor> createDoctors() {
         final List<Doctor> doctors = new ArrayList<>();
 
@@ -96,6 +130,9 @@ public class TestHelper {
         return doctors;
     }
 
+    /**
+     * Helper method to create an admin
+     */
     public void createUserAdmin() {
         this.createUser("sarah", "connor", Gender.FEMALE, UserRole.ADMIN);
     }
@@ -112,6 +149,13 @@ public class TestHelper {
         );
     }
 
+    /**
+     * Helper method to create appointments
+     *
+     * @param doctors list of doctors
+     * @param patients list of patients
+     * @return the created appointments
+     */
     public List<Appointment> createAppointments(final List<Doctor> doctors, final List<Patient> patients) {
         final List<Appointment> appointments = new ArrayList<>();
 
@@ -134,6 +178,13 @@ public class TestHelper {
         return appointments;
     }
 
+    /**
+     * Helper method to create appointments with prescriptions
+     *
+     * @param doctors list of doctors
+     * @param patients list of patients
+     * @return the created appointments with prescriptions
+     */
     public List<Appointment> createAppointmentsWithPrescriptions(List<Doctor> doctors, List<Patient> patients) {
         final List<Appointment> appointments = createAppointments(doctors, patients);
         return this.addPrescriptionsToAppointments(appointments);
@@ -143,6 +194,12 @@ public class TestHelper {
             .registerModule(new JavaTimeModule())
             .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
 
+    /**
+     * Helper method to convert object to JSON string
+     *
+     * @param obj object to convert to JSON string
+     * @return JSON string
+     */
     // Convert object to JSON string
     public String asJsonString(final Object obj) {
         try {
@@ -152,25 +209,53 @@ public class TestHelper {
         }
     }
 
+    /**
+     * Helper method to convert JSON string to list of AppointmentDto
+     *
+     * @param jsonResponse JSON string to convert to list of AppointmentDto
+     * @return list of AppointmentDto
+     * @throws JsonProcessingException if JSON string is not valid or cannot be converted to list of AppointmentDto
+     */
     // Convert JSON string to List of AppointmentDto
     public List<AppointmentDto> convertJsonToAppointmentDto(final String jsonResponse) throws JsonProcessingException {
         return this.objectMapper.readValue(jsonResponse, new TypeReference<List<AppointmentDto>>() {});
     }
 
+    /**
+     * Helper method to get current date
+     *
+     * @return current date in format dd-MM-yyyy
+     */
     public String getCurrentDate() {
         final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
         return LocalDate.now().format(formatter);
     }
 
+    /**
+     * Helper method to get current year
+     *
+     * @return current year in format yyyy
+     */
     public String getCurrentYear() {
         return String.valueOf(LocalDate.now().getYear());
     }
 
+    /**
+     * Helper method to get current time
+     *
+     * @return current time in format HH:mm
+     */
     public String getCurrentTime() {
         final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm");
         return LocalTime.now().format(formatter);
     }
 
+    /**
+     * Helper method to generate random prescription for appointment
+     *
+     * @param appointment appointment to create prescription for
+     * @return prescription created for appointment
+     */
     private Prescription createPrescription(final Appointment appointment) {
         final String randomName = PRESCRIPTION_NAMES[this.random.nextInt(PRESCRIPTION_NAMES.length)];
         final String randomDescription = PRESCRIPTION_DESCRIPTIONS[this.random.nextInt(PRESCRIPTION_DESCRIPTIONS.length)];
@@ -186,6 +271,12 @@ public class TestHelper {
         );
     }
 
+    /**
+     * Helper method to create prescriptions for appointments
+     *
+     * @param appointments appointments to create prescriptions for
+     * @return list of prescriptions created for appointments
+     */
     public List<List<Prescription>> createPrescriptions(final List<Appointment> appointments) {
         final List<List<Prescription>> prescriptions = new ArrayList<>();
 
@@ -205,6 +296,12 @@ public class TestHelper {
         return prescriptions;
     }
 
+    /**
+     * Helper method to add prescriptions to appointments
+     *
+     * @param appointments appointments to add prescriptions to
+     * @return list of appointments with prescriptions added
+     */
     public List<Appointment> addPrescriptionsToAppointments(final List<Appointment> appointments) {
         final List<Appointment> updatedAppointments  = new ArrayList<>();
 
@@ -224,10 +321,23 @@ public class TestHelper {
         return updatedAppointments;
     }
 
+    /**
+     * Helper method to get logged in user from security context holder
+     *
+     * @return logged in user
+     */
     public CustomUser getLoggedInUser(){
         return (CustomUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
     }
 
+    /**
+     * Helper method to get logged in user from email and role
+     *
+     * @param email email of user
+     * @param role role of user
+     * @return logged in user
+     * @throws IllegalArgumentException if role is not supported
+     */
     public CustomUser getLoggedInUser(final String email, final UserRole role) throws IllegalArgumentException{
         final User user;
 
@@ -262,11 +372,25 @@ public class TestHelper {
         );
     }
 
+    /**
+     * Helper method to format date time
+     *
+     * @param dateTime date time to format
+     * @return formatted date time
+     */
     private static String formatDateTime(final LocalDateTime dateTime) {
         return dateTime == null ? null : dateTime.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
     }
 
-    // Helper method to create PatchAppointmentDto
+    /**
+     * Helper method to create PatchAppointmentDto
+     *
+     * @param doctorId doctor id
+     * @param patientId patient id
+     * @param dateTime date time
+     * @param location location
+     * @return patch appointment dto
+     */
     public PatchAppointmentDto createPatchAppointmentDto(final Integer doctorId, final Integer patientId,
                                                          final LocalDateTime dateTime, final String location) {
         final PatchAppointmentDto dto = new PatchAppointmentDto();

@@ -7,6 +7,9 @@ import lombok.NoArgsConstructor;
 
 import java.util.List;
 
+/**
+ *  Appointment DTO for patching an appointment
+ */
 @Data
 @AllArgsConstructor
 @NoArgsConstructor

@@ -18,6 +18,9 @@ import org.springframework.web.servlet.ModelAndView;
 
 import java.util.List;
 
+/**
+ * Controller for the doctor pages
+ */
 @Controller
 @RequestMapping("/doctors")
 public class DoctorController {
@@ -25,11 +28,22 @@ public class DoctorController {
     private final DoctorService doctorService;
     private final AppointmentService appointmentService;
 
+    /**
+     * @param doctorService the doctor service
+     * @param appointmentService the appointment service
+     */
     public DoctorController(final DoctorService doctorService, final AppointmentService appointmentService) {
         this.doctorService = doctorService;
         this.appointmentService = appointmentService;
     }
 
+    /**
+     * Getter for the doctor page
+     *
+     * @param id the id of the doctor
+     * @param userDetails the user details of the logged in user
+     * @return the doctor page
+     */
     @GetMapping("{id}")
     // anyone can see the doctor page
     public ModelAndView getDoctorPage(@PathVariable final int id, @AuthenticationPrincipal final CustomUser userDetails){
@@ -47,6 +61,12 @@ public class DoctorController {
         return model;
     }
 
+    /**
+     *  Getter for the doctors page
+     *
+     * @param userDetails the user details of the logged in user
+     * @return the doctors page
+     */
     @GetMapping
     // anyone can see the doctors page
     public ModelAndView getAllDoctorsPage(@AuthenticationPrincipal final CustomUser userDetails){
@@ -72,6 +92,11 @@ public class DoctorController {
         return model;
     }
 
+    /**
+     * Getter for the new doctor page
+     *
+     * @return the new doctor page
+     */
     @GetMapping("/new")
     @PreAuthorize("@authorizationService.canCreateDoctor(principal)")
     public String getNewDoctorPage(){
@@ -80,6 +105,12 @@ public class DoctorController {
     }
 
 
+    /**
+     * Getter for the update doctor page
+     *
+     * @param userDetails the user details of the logged in user
+     * @return the update doctor page
+     */
     @RequestMapping("update")
     @PreAuthorize("@authorizationService.canUpdateProfileDoctor(principal)")
     public ModelAndView updateProfile(@AuthenticationPrincipal final CustomUser userDetails) {
@@ -90,6 +121,12 @@ public class DoctorController {
         return modelAndView;
     }
 
+    /**
+     * Getter for the update doctor page
+     *
+     * @param id the id of the doctor to edit
+     * @return the update doctor page
+     */
     @RequestMapping("edit/{id}")
     @PreAuthorize("@authorizationService.canAccessEditPageDoctor(principal, #id)")
     public ModelAndView editProfile(@PathVariable("id") final Integer id) {

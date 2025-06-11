@@ -4,9 +4,18 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
+/**
+ * Controller for the access denied page.
+ * This controller handles the request for the access denied page.
+ */
 @Controller
 @RequestMapping("/access-denied")
 public class AccessDeniedController {
+    /**
+     * Getter for the access denied page.
+     *
+     * @return the page name of the access denied page.
+     */
     @GetMapping
     public String getAccessDeniedPage() {
         return "access-denied";

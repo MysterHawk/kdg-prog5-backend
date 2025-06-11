@@ -14,16 +14,29 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.ModelAndView;
 
 
+/**
+ * Controller for the appointment pages
+ */
 @Controller
 @RequestMapping("appointments")
 public class AppointmentController {
     private final Logger LOGGER = LoggerFactory.getLogger(AppointmentController.class);
     private final AppointmentService appointmentService;
 
+    /**
+     * @param appointmentService the service for appointments
+     */
     public AppointmentController(final AppointmentService appointmentService) {
         this.appointmentService = appointmentService;
     }
 
+    /**
+     *  Getter for the appointment page
+     *
+     * @param id the id of the appointment
+     * @param userDetails the user details of the logged-in user
+     * @return the appointment page
+     */
     @GetMapping("{id}")
     @PreAuthorize("@authorizationService.canReadAppointment(principal, #id)")
     public ModelAndView getAppointmentPage(
@@ -46,6 +59,11 @@ public class AppointmentController {
         return model;
     }
 
+    /**
+     * Getter for the appointments' page
+     *
+     * @return the appointments' page
+     */
     @GetMapping
     @PreAuthorize("@authorizationService.canReadAllAppointments(principal)")
     public String getAppointmentsPage() {
@@ -53,6 +71,11 @@ public class AppointmentController {
         return "all_appointments";
     }
 
+    /**
+     * Getter for the new appointment page
+     *
+     * @return the new appointment page
+     */
     @GetMapping("new")
     @PreAuthorize("@authorizationService.canCreateAppointment(principal)")
     public String getNewAppointmentPage() {
@@ -60,6 +83,12 @@ public class AppointmentController {
         return "create_appointment";
     }
 
+    /**
+     * Getter for the edit appointment page
+     *
+     * @param id the id of the appointment
+     * @return the edit appointment page
+     */
     @GetMapping("edit/{id}")
     @PreAuthorize("@authorizationService.canUpdateAppointment(principal, #id)")
     public ModelAndView getEditAppointmentPage(@PathVariable("id") final int id) {

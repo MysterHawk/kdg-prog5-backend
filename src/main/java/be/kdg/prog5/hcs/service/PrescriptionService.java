@@ -20,6 +20,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+/**
+ *  Service class for managing prescriptions.
+ */
 @Service
 @Validated
 public class PrescriptionService {
@@ -27,11 +30,21 @@ public class PrescriptionService {
     private final PrescriptionRepository prescriptionRepository;
     private final AppointmentRepository appointmentRepository;
 
+    /**
+     * @param prescriptionRepository - repository for prescriptions
+     * @param appointmentRepository - repository for appointments
+     */
     public PrescriptionService(final PrescriptionRepository prescriptionRepository, final AppointmentRepository appointmentRepository) {
         this.prescriptionRepository = prescriptionRepository;
         this.appointmentRepository = appointmentRepository;
     }
 
+    /**
+     * Checks if a prescription already exists in the database.
+     *
+     * @param prescription - prescription to check
+     * @return optional prescription if it exists
+     */
     private Optional<Prescription> exists(@NotNull final Prescription prescription){
         return this.prescriptionRepository.findByAppointmentAndPrescriptionTypeAndQuantityAndNameAndDescription(
                 prescription.getAppointment(),
@@ -42,12 +55,24 @@ public class PrescriptionService {
         );
     }
 
+    /**
+     * Checks if a prescription already exists in the database (for a new prescription).
+     *
+     * @param prescription - prescription to check
+     * @throws ConflictException - if the prescription already exists
+     */
     private void checkDuplicateNewPrescription(@NotNull final Prescription prescription) throws ConflictException{
         this.exists(prescription).ifPresent(d -> {
             throw ConflictException.forPrescription();
         });
     }
 
+    /**
+     * Creates a new prescription.
+     *
+     * @param prescription - prescription to create
+     * @return created prescription
+     */
     public Prescription createPrescription(@NotNull final Prescription prescription) {
         this.LOGGER.info("Adding prescription: {}", prescription);
 
@@ -57,11 +82,27 @@ public class PrescriptionService {
         return this.prescriptionRepository.save(prescription);
     }
 
+    /**
+     * Gets a prescription by id.
+     *
+     * @param id - id of the prescription to get
+     * @param role - role of the user requesting the prescription
+     * @return prescription with the given id
+     */
     public Prescription getPrescriptionById(@NotNull final Integer id, @NotNull final UserRole role){
         this.LOGGER.info("Getting prescription by id: {}", id);
         return this.getPrescriptionByRole(id, role);
     }
 
+    /**
+     * Gets a prescription by id and role.
+     *
+     * @param id - id of the prescription to get
+     * @param role - role of the user requesting the prescription
+     * @return prescription with the given id
+     * @throws NotFoundException - if the prescription is not found
+     * @throws IllegalArgumentException - if the user role is not authorized to get the prescription
+     */
     private Prescription getPrescriptionByRole(@NotNull final Integer id, @NotNull final UserRole role) throws NotFoundException, IllegalArgumentException {
         if (role.isAdmin() || role.isDoctor() || role.isPatient()) {
             return this.prescriptionRepository.findById(id)
@@ -75,11 +116,22 @@ public class PrescriptionService {
         }
     }
 
+    /**
+     * Deletes a prescription.
+     *
+     * @param prescription - prescription to delete
+     */
     public void deletePrescription(@NotNull final Prescription prescription){
         this.LOGGER.info("Deleting prescription: {}", prescription);
         this.prescriptionRepository.delete(prescription);
     }
 
+    /**
+     * Checks if a prescription with the same data already exists (update prescription).
+     *
+     * @param prescription - prescription to check for duplicates
+     * @throws ConflictException - if a prescription with the same data already exists
+     */
     private void checkDuplicateExistingPrescription(@NotNull final Prescription prescription) throws ConflictException {
         this.exists(prescription).ifPresent(p -> {
             if (!p.getId().equals(prescription.getId())) {
@@ -88,6 +140,11 @@ public class PrescriptionService {
         });
     }
 
+    /**
+     * Updates a prescription.
+     * @param oldPrescription - prescription to update
+     * @param updatedPrescription - updated prescription data
+     */
     public void updatePrescription(@NotNull final Prescription oldPrescription, @NotNull final Prescription updatedPrescription) {
         this.LOGGER.info("Updating prescription: {}", updatedPrescription);
 

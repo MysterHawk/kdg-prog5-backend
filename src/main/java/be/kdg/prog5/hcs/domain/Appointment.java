@@ -7,6 +7,12 @@ import javax.print.Doc;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * Represents an appointment in the system.
+ * An appointment is a meeting between a doctor and a patient at a specific date and time.
+ * It is associated with a location and can have multiple prescriptions.
+ * The appointment is scheduled by a doctor and attended by a patient.
+ */
 @Entity
 @Getter
 @Setter

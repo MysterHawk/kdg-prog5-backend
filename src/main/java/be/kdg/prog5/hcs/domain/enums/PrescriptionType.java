@@ -1,11 +1,35 @@
 package be.kdg.prog5.hcs.domain.enums;
 
+/**
+ * Enumeration representing different types of prescriptions.
+ */
 public enum PrescriptionType {
-    MEDICATION,   // For prescribed medicines
-    THERAPY,      // For therapy-related prescriptions (e.g., physical therapy, counseling)
-    DIET,         // For dietary prescriptions or recommendations
-    LAB_TEST,     // For lab tests or diagnostics
-    REFILL,       // For refilling an existing prescription
-    MEDICAL_LEAVE, // For sick leave or medical leave recommendations,
-    OTHER         // For other types of prescriptions not covered above
+    /**
+     * Represents a prescription for medication.
+     */
+    MEDICATION,
+    /**
+     * Represents a prescription for therapy (e.g., physical therapy, counseling)
+     */
+    THERAPY,
+    /**
+     * Represents a prescription for dietary recommendations.
+     */
+    DIET,
+    /**
+     * Represents a prescription for lab tests or diagnostics.
+     */
+    LAB_TEST,
+    /**
+     * Represents a prescription for refilling an existing prescription.
+     */
+    REFILL,
+    /**
+     * Represents a prescription for medical leave or sick leave recommendations.
+     */
+    MEDICAL_LEAVE,
+    /**
+     * Represents other types of prescriptions not covered above.
+     */
+    OTHER
 }
