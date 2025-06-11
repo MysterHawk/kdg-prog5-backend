@@ -23,7 +23,7 @@ public final class UpdateUtils {
      */
     public static <T> void updateIfChanged(@NotNull final Supplier<T> getter,
                                            @NotNull final Consumer<T> setter,
-                                           @NotNull final T newValue) {
+                                           final T newValue) {
         if (newValue != null && !newValue.equals(getter.get())) {
             setter.accept(newValue);
         }
