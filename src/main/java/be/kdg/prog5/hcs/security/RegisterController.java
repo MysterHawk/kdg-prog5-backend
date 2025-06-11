@@ -19,7 +19,7 @@ import java.time.LocalDate;
  */
 @Controller
 public class RegisterController {
-    private final Logger logger = LoggerFactory.getLogger(RegisterController.class);
+    private final Logger LOGGER = LoggerFactory.getLogger(RegisterController.class);
     private final UserService userService;
 
     /**
@@ -41,7 +41,7 @@ public class RegisterController {
     public String registerNewUser(
             @Valid final NewUserViewModel userViewModel,
             final HttpServletRequest request) throws ServletException {
-        this.logger.info("Registering new user: {}", userViewModel.getUsername());
+        this.LOGGER.info("Registering new user: {}", userViewModel.getUsername());
         this.userService.createNewUser(
                 userViewModel.getUsername(),
                 userViewModel.getPassword(),
