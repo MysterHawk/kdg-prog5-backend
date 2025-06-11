@@ -80,7 +80,7 @@ public class DoctorController {
             doctorId = null;
         } else {
             role = userDetails.getRole();
-            doctorId = userDetails.getDoctor_id();
+            doctorId = userDetails.getDoctorId();
         }
 
         final List<Doctor> doctors = this.doctorService.getAllDoctors(role, doctorId);
@@ -116,7 +116,7 @@ public class DoctorController {
     public ModelAndView updateProfile(@AuthenticationPrincipal final CustomUser userDetails) {
         final ModelAndView modelAndView = new ModelAndView("update_doctor");
 
-        modelAndView.addObject("doctor_id", userDetails.getDoctor_id());
+        modelAndView.addObject("doctor_id", userDetails.getDoctorId());
 
         return modelAndView;
     }

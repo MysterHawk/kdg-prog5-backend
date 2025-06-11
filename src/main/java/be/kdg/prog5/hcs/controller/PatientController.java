@@ -77,7 +77,7 @@ public class PatientController {
     public ModelAndView getAllPatientsPage(@AuthenticationPrincipal final CustomUser userDetails) {
         this.logger.info("Getting all patients page");
 
-        final List<Patient> patients = this.patientService.getAllPatients(userDetails.getRole(), userDetails.getPatient_id());
+        final List<Patient> patients = this.patientService.getAllPatients(userDetails.getRole(), userDetails.getPatientId());
 
         this.logger.info("Found {} patients", patients.size());
         this.logger.debug("Patients: {}", patients);
@@ -127,7 +127,7 @@ public class PatientController {
     public ModelAndView updateProfile(@AuthenticationPrincipal final CustomUser userDetails) {
         final ModelAndView modelAndView = new ModelAndView("update_patient");
 
-        modelAndView.addObject("patient_id", userDetails.getPatient_id());
+        modelAndView.addObject("patient_id", userDetails.getPatientId());
 
         return modelAndView;
     }

@@ -122,7 +122,7 @@ public class AuthorizationService {
      * @return boolean - true if user is a doctor and owner of the doctor, false otherwise
      */
     private boolean isDoctorOwner(@NotNull final CustomUser user, @NotNull final Doctor doctor) {
-        return user.isDoctor() && doctor.getId().equals(user.getDoctor_id());
+        return user.isDoctor() && doctor.getId().equals(user.getDoctorId());
     }
 
     /**
@@ -131,7 +131,7 @@ public class AuthorizationService {
      * @return boolean - true if user is a patient and owner of the patient, false otherwise
      */
     private boolean isPatientOwner(@NotNull final CustomUser user, @NotNull final Patient patient) {
-        return user.isPatient() && patient.getId().equals(user.getPatient_id());
+        return user.isPatient() && patient.getId().equals(user.getPatientId());
     }
 
     /**
@@ -140,7 +140,7 @@ public class AuthorizationService {
      * @return boolean - true if user is a doctor and owner of the appointment, false otherwise
      */
     private boolean isAppointmentDoctorOwner(@NotNull final CustomUser user, @NotNull final Appointment appointment) {
-        return user.isDoctor() && appointment.getDoctor().getId().equals(user.getDoctor_id());
+        return user.isDoctor() && appointment.getDoctor().getId().equals(user.getDoctorId());
     }
 
     /**
@@ -149,7 +149,7 @@ public class AuthorizationService {
      * @return boolean - true if user is a patient and owner of the appointment, false otherwise
      */
     private boolean isAppointmentPatientOwner(@NotNull final CustomUser user, @NotNull final Appointment appointment) {
-        return user.isPatient() && appointment.getPatient().getId().equals(user.getPatient_id());
+        return user.isPatient() && appointment.getPatient().getId().equals(user.getPatientId());
     }
 
     /**
@@ -158,7 +158,7 @@ public class AuthorizationService {
      * @return boolean - true if user is a doctor and owner of the prescription, false otherwise
      */
     private boolean isPrescriptionDoctorOwner(@NotNull final CustomUser user, @NotNull final Prescription prescription) {
-        return user.isDoctor() && prescription.getAppointment().getDoctor().getId().equals(user.getDoctor_id());
+        return user.isDoctor() && prescription.getAppointment().getDoctor().getId().equals(user.getDoctorId());
     }
 
     /**
@@ -167,7 +167,7 @@ public class AuthorizationService {
      * @return boolean - true if user is a patient and owner of the prescription, false otherwise
      */
     private boolean isPrescriptionPatientOwner(@NotNull final CustomUser user, @NotNull final Prescription prescription) {
-        return user.isPatient() && prescription.getAppointment().getPatient().getId().equals(user.getPatient_id());
+        return user.isPatient() && prescription.getAppointment().getPatient().getId().equals(user.getPatientId());
     }
 
     // -- Core authorization logic

@@ -55,7 +55,7 @@ public class DoctorApiController {
             doctorId = null;
         } else {
             role = userDetails.getRole();
-            doctorId = userDetails.getDoctor_id();
+            doctorId = userDetails.getDoctorId();
         }
 
         final List<DoctorDto> doctors = this.doctorService

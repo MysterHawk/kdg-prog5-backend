@@ -12,7 +12,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.test.context.support.TestExecutionEvent;
 import org.springframework.security.test.context.support.WithUserDetails;
@@ -62,8 +61,8 @@ class AppointmentServiceTest {
         return this.appointmentService.searchAppointments(
                 searchTerm,
                 userDetails.getRole(),
-                userDetails.getDoctor_id(),
-                userDetails.getPatient_id()
+                userDetails.getDoctorId(),
+                userDetails.getPatientId()
         );
     }
 
@@ -73,8 +72,8 @@ class AppointmentServiceTest {
         return this.appointmentService.getAppointmentById(
                 appointmentId,
                 userDetails.getRole(),
-                userDetails.getDoctor_id(),
-                userDetails.getPatient_id()
+                userDetails.getDoctorId(),
+                userDetails.getPatientId()
         );
     }
 

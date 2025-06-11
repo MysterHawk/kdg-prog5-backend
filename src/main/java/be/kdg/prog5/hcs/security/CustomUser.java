@@ -1,6 +1,7 @@
 package be.kdg.prog5.hcs.security;
 
 import be.kdg.prog5.hcs.domain.enums.UserRole;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.User;
@@ -13,8 +14,8 @@ import java.util.Collection;
 @Getter
 public class CustomUser extends User {
     private final Integer id;
-    private final Integer patient_id;
-    private final Integer doctor_id;
+    private final Integer patientId;
+    private final Integer doctorId;
     private final UserRole role;
 
     /**
@@ -22,21 +23,21 @@ public class CustomUser extends User {
      * @param username - username
      * @param password - password
      * @param authorities - authorities
-     * @param patient_id - patient id
-     * @param doctor_id - doctor id
+     * @param patientId - patient id
+     * @param doctorId - doctor id
      * @param role - role
      */
     public CustomUser(final Integer id,
                       final String username,
                       final String password,
                       final Collection<? extends GrantedAuthority> authorities,
-                      final Integer patient_id,
-                      final Integer doctor_id,
+                      final Integer patientId,
+                      final Integer doctorId,
                       final UserRole role) {
         super(username, password, authorities);
         this.id = id;
-        this.patient_id = patient_id;
-        this.doctor_id = doctor_id;
+        this.patientId = patientId;
+        this.doctorId = doctorId;
         this.role = role;
     }
 

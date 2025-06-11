@@ -73,7 +73,7 @@ public class PatientApiController {
         final List<PatientDto> patients = this.patientService
                 .getAllPatients(
                         userDetails.getRole(),
-                        userDetails.getPatient_id()
+                        userDetails.getPatientId()
                 ).stream()
                 .map(this.patientMapper::toPatientDto)
                 .toList();

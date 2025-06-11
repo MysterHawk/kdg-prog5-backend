@@ -66,8 +66,8 @@ public class AppointmentApiController {
                 .searchAppointments(
                         searchTerm,
                         userDetails.getRole(),
-                        userDetails.getDoctor_id(),
-                        userDetails.getPatient_id()
+                        userDetails.getDoctorId(),
+                        userDetails.getPatientId()
                 ).stream()
                 .map(this.appointmentMapper::toAppointmentDto)
                 .toList();
@@ -98,8 +98,8 @@ public class AppointmentApiController {
                         this.appointmentService.getAppointmentById(
                                 id,
                                 userDetails.getRole(),
-                                userDetails.getDoctor_id(),
-                                userDetails.getPatient_id()
+                                userDetails.getDoctorId(),
+                                userDetails.getPatientId()
                         )
                 )
         ); // 200 OK
@@ -121,8 +121,8 @@ public class AppointmentApiController {
                 this.appointmentService.getAppointmentById(
                         id,
                         userDetails.getRole(),
-                        userDetails.getDoctor_id(),
-                        userDetails.getPatient_id()
+                        userDetails.getDoctorId(),
+                        userDetails.getPatientId()
                 )
         );
         return ResponseEntity.noContent().build(); // 204 No Content
@@ -175,8 +175,8 @@ public class AppointmentApiController {
                 this.appointmentService.getAppointmentById(
                         id,
                         userDetails.getRole(),
-                        userDetails.getDoctor_id(),
-                        userDetails.getPatient_id()
+                        userDetails.getDoctorId(),
+                        userDetails.getPatientId()
                 ),
                 this.appointmentMapper.patchDtoToAppointment(
                         patchAppointmentDto,

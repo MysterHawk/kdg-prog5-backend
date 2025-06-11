@@ -47,8 +47,8 @@ public class AppointmentController {
         final Appointment appointment = this.appointmentService.getAppointmentById(
                 id,
                 userDetails.getRole(),
-                userDetails.getDoctor_id(),
-                userDetails.getPatient_id()
+                userDetails.getDoctorId(),
+                userDetails.getPatientId()
         );
 
         this.logger.debug("appointment: {}", appointment);
