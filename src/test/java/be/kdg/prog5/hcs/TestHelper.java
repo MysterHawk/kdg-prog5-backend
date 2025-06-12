@@ -34,6 +34,7 @@ import static be.kdg.prog5.hcs.constants.PrescriptionTestData.PRESCRIPTION_NAMES
  * Class that contains helper methods for the tests.
  */
 @Component
+@SuppressWarnings("PMD.TestClassWithoutTestCases")
 public class TestHelper {
     /**
      * The admin user that is used in the tests.
