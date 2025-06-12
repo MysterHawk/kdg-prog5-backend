@@ -16,7 +16,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -26,14 +25,13 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
-import java.time.temporal.ChronoUnit;
 import java.util.*;
 
 import static be.kdg.prog5.hcs.constants.PrescriptionTestData.PRESCRIPTION_DESCRIPTIONS;
 import static be.kdg.prog5.hcs.constants.PrescriptionTestData.PRESCRIPTION_NAMES;
 
 /**
- *  Class that contains helper methods for the tests.
+ * Class that contains helper methods for the tests.
  */
 @Component
 public class TestHelper {
@@ -80,10 +78,10 @@ public class TestHelper {
     /**
      * Helper method to create a user
      *
-     * @param name name of the user
+     * @param name    name of the user
      * @param surname surname of the user
-     * @param gender gender of the user
-     * @param role role of the user
+     * @param gender  gender of the user
+     * @param role    role of the user
      * @return the created user
      */
     private User createUser(final String name, final String surname, final Gender gender, final UserRole role) {
@@ -152,7 +150,7 @@ public class TestHelper {
     /**
      * Helper method to create appointments
      *
-     * @param doctors list of doctors
+     * @param doctors  list of doctors
      * @param patients list of patients
      * @return the created appointments
      */
@@ -181,7 +179,7 @@ public class TestHelper {
     /**
      * Helper method to create appointments with prescriptions
      *
-     * @param doctors list of doctors
+     * @param doctors  list of doctors
      * @param patients list of patients
      * @return the created appointments with prescriptions
      */
@@ -218,7 +216,8 @@ public class TestHelper {
      */
     // Convert JSON string to List of AppointmentDto
     public List<AppointmentDto> convertJsonToAppointmentDto(final String jsonResponse) throws JsonProcessingException {
-        return this.objectMapper.readValue(jsonResponse, new TypeReference<List<AppointmentDto>>() {});
+        return this.objectMapper.readValue(jsonResponse, new TypeReference<List<AppointmentDto>>() {
+        });
     }
 
     /**
@@ -303,7 +302,7 @@ public class TestHelper {
      * @return list of appointments with prescriptions added
      */
     public List<Appointment> addPrescriptionsToAppointments(final List<Appointment> appointments) {
-        final List<Appointment> updatedAppointments  = new ArrayList<>();
+        final List<Appointment> updatedAppointments = new ArrayList<>();
 
         for (final Appointment appointment : appointments) {
             final List<Prescription> prescriptionList = new ArrayList<>();
@@ -326,7 +325,7 @@ public class TestHelper {
      *
      * @return logged in user
      */
-    public CustomUser getLoggedInUser(){
+    public CustomUser getLoggedInUser() {
         return (CustomUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
     }
 
@@ -334,14 +333,14 @@ public class TestHelper {
      * Helper method to get logged in user from email and role
      *
      * @param email email of user
-     * @param role role of user
+     * @param role  role of user
      * @return logged in user
      * @throws IllegalArgumentException if role is not supported
      */
-    public CustomUser getLoggedInUser(final String email, final UserRole role) throws IllegalArgumentException{
+    public CustomUser getLoggedInUser(final String email, final UserRole role) throws IllegalArgumentException {
         final User user;
 
-        if(role.isPatient())
+        if (role.isPatient())
             user = this.userRepository.findByPatientEmail(email).orElseThrow(
                     () -> NotFoundException.forPatient(email)
             );
@@ -349,8 +348,7 @@ public class TestHelper {
             user = this.userRepository.findByDoctorEmail(email).orElseThrow(
                     () -> NotFoundException.forDoctor(email)
             );
-        }
-        else{
+        } else {
             throw new IllegalArgumentException("Admin/other role is not supported");
         }
 
@@ -385,10 +383,10 @@ public class TestHelper {
     /**
      * Helper method to create PatchAppointmentDto
      *
-     * @param doctorId doctor id
+     * @param doctorId  doctor id
      * @param patientId patient id
-     * @param dateTime date time
-     * @param location location
+     * @param dateTime  date time
+     * @param location  location
      * @return patch appointment dto
      */
     public PatchAppointmentDto createPatchAppointmentDto(final Integer doctorId, final Integer patientId,

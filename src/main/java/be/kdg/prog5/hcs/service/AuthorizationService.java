@@ -31,10 +31,10 @@ public class AuthorizationService {
     private final DoctorRepository doctorRepository;
 
     /**
-     * @param patientRepository - the patient repository
+     * @param patientRepository      - the patient repository
      * @param prescriptionRepository - the prescription repository
-     * @param appointmentRepository - the appointment repository
-     * @param doctorRepository - the doctor repository
+     * @param appointmentRepository  - the appointment repository
+     * @param doctorRepository       - the doctor repository
      */
     public AuthorizationService(final PatientRepository patientRepository, final PrescriptionRepository prescriptionRepository,
                                 final AppointmentRepository appointmentRepository, final DoctorRepository doctorRepository) {
@@ -117,54 +117,54 @@ public class AuthorizationService {
     // -- Ownership check helpers
 
     /**
-     * @param user - the user to check
+     * @param user   - the user to check
      * @param doctor - the doctor to check
-     * @return boolean - true if user is a doctor and owner of the doctor, false otherwise
+     * @return boolean - true if the user is a doctor and owner of the doctor, false otherwise
      */
     private boolean isDoctorOwner(@NotNull final CustomUser user, @NotNull final Doctor doctor) {
         return user.isDoctor() && doctor.getId().equals(user.getDoctorId());
     }
 
     /**
-     * @param user - the user to check
+     * @param user    - the user to check
      * @param patient - the patient to check
-     * @return boolean - true if user is a patient and owner of the patient, false otherwise
+     * @return boolean - true if the user is a patient and owner of the patient, false otherwise
      */
     private boolean isPatientOwner(@NotNull final CustomUser user, @NotNull final Patient patient) {
         return user.isPatient() && patient.getId().equals(user.getPatientId());
     }
 
     /**
-     * @param user - the user to check
+     * @param user        - the user to check
      * @param appointment - the appointment to check
-     * @return boolean - true if user is a doctor and owner of the appointment, false otherwise
+     * @return boolean - true if the user is a doctor and owner of the appointment, false otherwise
      */
     private boolean isAppointmentDoctorOwner(@NotNull final CustomUser user, @NotNull final Appointment appointment) {
         return user.isDoctor() && appointment.getDoctor().getId().equals(user.getDoctorId());
     }
 
     /**
-     * @param user - the user to check
+     * @param user        - the user to check
      * @param appointment - the appointment to check
-     * @return boolean - true if user is a patient and owner of the appointment, false otherwise
+     * @return boolean - true if the user is a patient and owner of the appointment, false otherwise
      */
     private boolean isAppointmentPatientOwner(@NotNull final CustomUser user, @NotNull final Appointment appointment) {
         return user.isPatient() && appointment.getPatient().getId().equals(user.getPatientId());
     }
 
     /**
-     * @param user - the user to check
+     * @param user         - the user to check
      * @param prescription - the prescription to check
-     * @return boolean - true if user is a doctor and owner of the prescription, false otherwise
+     * @return boolean - true if the user is a doctor and owner of the prescription, false otherwise
      */
     private boolean isPrescriptionDoctorOwner(@NotNull final CustomUser user, @NotNull final Prescription prescription) {
         return user.isDoctor() && prescription.getAppointment().getDoctor().getId().equals(user.getDoctorId());
     }
 
     /**
-     * @param user - the user to check
+     * @param user         - the user to check
      * @param prescription - the prescription to check
-     * @return boolean - true if user is a patient and owner of the prescription, false otherwise
+     * @return boolean - true if the user is a patient and owner of the prescription, false otherwise
      */
     private boolean isPrescriptionPatientOwner(@NotNull final CustomUser user, @NotNull final Prescription prescription) {
         return user.isPatient() && prescription.getAppointment().getPatient().getId().equals(user.getPatientId());
@@ -173,9 +173,9 @@ public class AuthorizationService {
     // -- Core authorization logic
 
     /**
-     * @param user - the user to check
+     * @param user        - the user to check
      * @param appointment - the appointment to check
-     * @return boolean - true if user can update or delete the appointment, false otherwise
+     * @return boolean - true if the user can update or delete the appointment, false otherwise
      */
     private boolean canUpdateOrDeleteAppointment(@NotNull final CustomUser user, final Appointment appointment) {
         if (!this.isValidEntity(appointment)) return false;
@@ -187,9 +187,9 @@ public class AuthorizationService {
     }
 
     /**
-     * @param user - the user to check
+     * @param user         - the user to check
      * @param prescription - the prescription to check
-     * @return boolean - true if user can update or delete the prescription, false otherwise
+     * @return boolean - true if the user can update or delete the prescription, false otherwise
      */
     private boolean canUpdateOrDeletePrescription(@NotNull final CustomUser user, final Prescription prescription) {
         if (!this.isValidEntity(prescription)) return false;
@@ -201,9 +201,9 @@ public class AuthorizationService {
     }
 
     /**
-     * @param user - the user to check
+     * @param user   - the user to check
      * @param doctor - the doctor to check
-     * @return boolean - true if user can update the doctor, false otherwise
+     * @return boolean - true if the user can update the doctor, false otherwise
      */
     private boolean canUpdateDoctor(@NotNull final CustomUser user, final Doctor doctor) {
         if (!this.isValidEntity(doctor)) return false;
@@ -215,9 +215,9 @@ public class AuthorizationService {
     }
 
     /**
-     * @param user - the user to check
+     * @param user    - the user to check
      * @param patient - the patient to check
-     * @return boolean - true if user can update the patient, false otherwise
+     * @return boolean - true if the user can update the patient, false otherwise
      */
     private boolean canUpdatePatient(@NotNull final CustomUser user, final Patient patient) {
         if (!this.isValidEntity(patient)) return false;
@@ -231,8 +231,9 @@ public class AuthorizationService {
 
 
     // -- Delete authorization (admin only)
+
     /**
-     * @param user - the user to check
+     * @param user   - the user to check
      * @param doctor - the doctor to check
      * @return true if the user is an admin and the doctor is valid
      */
@@ -241,7 +242,7 @@ public class AuthorizationService {
     }
 
     /**
-     * @param user - the user to check
+     * @param user    - the user to check
      * @param patient - the patient to check
      * @return true if the user is an admin and the patient is valid
      */
@@ -255,8 +256,8 @@ public class AuthorizationService {
      * @param user - the user to check
      * @return true if the user is a doctor
      */
-    public boolean canUpdateProfileDoctor(final CustomUser user){
-        if(!this.isValidUser(user)) return false;
+    public boolean canUpdateProfileDoctor(final CustomUser user) {
+        if (!this.isValidUser(user)) return false;
 
         final boolean canUpdateProfile = user.isDoctor();
         logger.debug("User {} canUpdateProfileDoctor: {}", user.getUsername(), canUpdateProfile);
@@ -267,8 +268,8 @@ public class AuthorizationService {
      * @param user - the user to check
      * @return true if the user is a patient
      */
-    public boolean canUpdateProfilePatient(final CustomUser user){
-        if(!this.isValidUser(user)) return false;
+    public boolean canUpdateProfilePatient(final CustomUser user) {
+        if (!this.isValidUser(user)) return false;
 
         final boolean canUpdateProfile = user.isPatient();
         logger.debug("User {} canUpdateProfilePatient: {}", user.getUsername(), canUpdateProfile);
@@ -276,14 +277,14 @@ public class AuthorizationService {
     }
 
     /**
-     * @param user - the user to check
+     * @param user     - the user to check
      * @param doctorId - the doctor to check
      * @return true if the user is an admin
      */
-    public boolean canAccessEditPageDoctor(final CustomUser user, @NotNull final Integer doctorId){
-        if(!this.isValidUser(user)) return false;
+    public boolean canAccessEditPageDoctor(final CustomUser user, @NotNull final Integer doctorId) {
+        if (!this.isValidUser(user)) return false;
 
-        // check if doctor exists, else return 404
+        // check if the doctor exists, else return 404
         this.getDoctorById(doctorId);
 
         final boolean canAccessEditPage = user.isAdmin();
@@ -292,14 +293,14 @@ public class AuthorizationService {
     }
 
     /**
-     * @param user - the user to check
+     * @param user      - the user to check
      * @param patientId - the patient to check
      * @return true if the user is an admin or a doctor
      */
-    public boolean canAccessEditPagePatient(final CustomUser user, @NotNull final Integer patientId){
-        if(!this.isValidUser(user)) return false;
+    public boolean canAccessEditPagePatient(final CustomUser user, @NotNull final Integer patientId) {
+        if (!this.isValidUser(user)) return false;
 
-        // check if patient exists, else return 404
+        // check if the patient exists, else return 404
         this.getPatientById(patientId);
 
         final boolean canAccessEditPage = user.isAdmin() || user.isDoctor();
@@ -358,7 +359,7 @@ public class AuthorizationService {
     // -- Read authorization
 
     /**
-     * @param user - the user to check
+     * @param user     - the user to check
      * @param doctorId - the doctor id to check
      * @return true if the user is an admin or a patient or the doctor owner
      */
@@ -382,7 +383,7 @@ public class AuthorizationService {
     }
 
     /**
-     * @param user - the user to check
+     * @param user      - the user to check
      * @param patientId - the patient id to check
      * @return true if the user is an admin or a doctor or the patient owner
      */
@@ -406,7 +407,7 @@ public class AuthorizationService {
     }
 
     /**
-     * @param user - the user to check
+     * @param user          - the user to check
      * @param appointmentId - the appointment id to check
      * @return true if the user is an admin or a doctor owner or the patient owner
      */
@@ -435,7 +436,7 @@ public class AuthorizationService {
     }
 
     /**
-     * @param user - the user to check
+     * @param user           - the user to check
      * @param prescriptionId - the prescription to check
      * @return true if the user is an admin or a doctor owner or the patient owner
      */
@@ -483,7 +484,7 @@ public class AuthorizationService {
         if (!this.isValidUser(user)) return false;
 
         final boolean canRead = user.isAdmin() || user.isDoctor();
-        logger.debug("User {} canReadAllPatients: {}", user.getUsername(), canRead);
+        logger.debug("User {} canReadAllPatientsPage: {}", user.getUsername(), canRead);
         return canRead;
     }
 
@@ -514,7 +515,7 @@ public class AuthorizationService {
     // -- Update authorization by ID
 
     /**
-     * @param user - the user to check
+     * @param user     - the user to check
      * @param doctorId - the doctor to check
      * @return true if the user can update the doctor, false otherwise
      */
@@ -527,7 +528,7 @@ public class AuthorizationService {
     }
 
     /**
-     * @param user - the user to check
+     * @param user      - the user to check
      * @param patientId - the patient to check
      * @return true if the user can update the patient, false otherwise
      */
@@ -540,7 +541,7 @@ public class AuthorizationService {
     }
 
     /**
-     * @param user - the user to check
+     * @param user          - the user to check
      * @param appointmentId - the appointment to check
      * @return true if the user can update the appointment, false otherwise
      */
@@ -553,7 +554,7 @@ public class AuthorizationService {
     }
 
     /**
-     * @param user - the user to check
+     * @param user           - the user to check
      * @param prescriptionId - the prescription to check
      * @return true if the user can update the prescription, false otherwise
      */
@@ -568,7 +569,7 @@ public class AuthorizationService {
     // -- Delete authorization by ID
 
     /**
-     * @param user - the user to check
+     * @param user     - the user to check
      * @param doctorId - the doctor to check
      * @return true if the user can delete the doctor, false otherwise
      */
@@ -581,7 +582,7 @@ public class AuthorizationService {
     }
 
     /**
-     * @param user - the user to check
+     * @param user      - the user to check
      * @param patientId - the patient to check
      * @return true if the user can delete the patient, false otherwise
      */
@@ -594,7 +595,7 @@ public class AuthorizationService {
     }
 
     /**
-     * @param user - the user to check
+     * @param user          - the user to check
      * @param appointmentId - the appointment to check
      * @return true if the user can delete the appointment, false otherwise
      */
@@ -607,7 +608,7 @@ public class AuthorizationService {
     }
 
     /**
-     * @param user - the user to check
+     * @param user           - the user to check
      * @param prescriptionId - the prescription to check
      * @return true if the user can delete the prescription, false otherwise
      */

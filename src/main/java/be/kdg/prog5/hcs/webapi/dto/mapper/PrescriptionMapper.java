@@ -5,15 +5,15 @@ import be.kdg.prog5.hcs.domain.Prescription;
 import be.kdg.prog5.hcs.domain.enums.PrescriptionType;
 import be.kdg.prog5.hcs.domain.exception.NotFoundException;
 import be.kdg.prog5.hcs.security.CustomUser;
-import be.kdg.prog5.hcs.webapi.dto.PrescriptionDto;
 import be.kdg.prog5.hcs.service.AppointmentService;
+import be.kdg.prog5.hcs.webapi.dto.PrescriptionDto;
 import org.mapstruct.Context;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
 
 /**
- *  Mapper for Prescription and PrescriptionDto
+ * Mapper for Prescription and PrescriptionDto
  */
 @Mapper(componentModel = "spring")
 public interface PrescriptionMapper {
@@ -26,9 +26,9 @@ public interface PrescriptionMapper {
     PrescriptionDto toPrescriptionDto(Prescription prescription);
 
     /**
-     * @param dto the PrescriptionDto to map
+     * @param dto         the PrescriptionDto to map
      * @param userDetails the user details
-     * @param service the appointment service
+     * @param service     the appointment service
      * @return the mapped Prescription
      */
     @Mapping(source = "appointmentId", target = "appointment", qualifiedByName = "appointmentIdToAppointment")
@@ -57,9 +57,9 @@ public interface PrescriptionMapper {
     }
 
     /**
-     * @param id the appointment id to map
+     * @param id          the appointment id to map
      * @param userDetails the user details
-     * @param service the appointment service
+     * @param service     the appointment service
      * @return the mapped Appointment
      */
     @Named("appointmentIdToAppointment")
