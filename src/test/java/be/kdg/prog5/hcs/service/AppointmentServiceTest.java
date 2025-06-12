@@ -1,9 +1,11 @@
 package be.kdg.prog5.hcs.service;
 
 import be.kdg.prog5.hcs.TestHelper;
-import be.kdg.prog5.hcs.domain.*;
+import be.kdg.prog5.hcs.domain.Appointment;
+import be.kdg.prog5.hcs.domain.Doctor;
+import be.kdg.prog5.hcs.domain.Patient;
 import be.kdg.prog5.hcs.domain.exception.NotFoundException;
-import be.kdg.prog5.hcs.repository.*;
+import be.kdg.prog5.hcs.repository.AppointmentRepository;
 import be.kdg.prog5.hcs.security.CustomUser;
 import jakarta.validation.ConstraintViolationException;
 import org.junit.jupiter.api.AfterEach;
@@ -16,7 +18,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.test.context.support.TestExecutionEvent;
 import org.springframework.security.test.context.support.WithUserDetails;
 import org.springframework.test.context.ActiveProfiles;
-
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -66,7 +67,7 @@ class AppointmentServiceTest {
         );
     }
 
-    private Appointment getAppointmentById(final Integer appointmentId){
+    private Appointment getAppointmentById(final Integer appointmentId) {
         final CustomUser userDetails = this.testHelper.getLoggedInUser();
 
         return this.appointmentService.getAppointmentById(
@@ -94,7 +95,7 @@ class AppointmentServiceTest {
         // Arrange
         final List<Appointment> toBeFound = this.appointmentRepository.findAll();
         // Act
-        final List<Appointment> appointments = this.searchAppointments("");
+        final List<Appointment> allAppointments = this.searchAppointments("");
         // Assert
         assertEquals(TOTAL_APPOINTMENTS, allAppointments.size(), "The number of appointments should be " + TOTAL_APPOINTMENTS + " but was " + allAppointments.size());
         assertEquals(new HashSet<>(toBeFound), new HashSet<>(allAppointments), "The appointments should be equal");
@@ -298,7 +299,7 @@ class AppointmentServiceTest {
     @WithUserDetails(value = ADMIN_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldNotFindAnAppointmentAsAdmin() {
         // Act
-        final List<Appointment> appointments = this.searchAppointments("asd");
+        final List<Appointment> emptyAppointments = this.searchAppointments("asd");
 
         // Assert
         assertTrue(emptyAppointments.isEmpty(), "The appointments should be empty");
@@ -1111,7 +1112,7 @@ class AppointmentServiceTest {
                 null,
                 null,
                 null
-                );
+        );
 
         // Assert
         assertThrows(ConstraintViolationException.class, action);

@@ -6,12 +6,10 @@ import be.kdg.prog5.hcs.domain.Doctor;
 import be.kdg.prog5.hcs.domain.Patient;
 import be.kdg.prog5.hcs.domain.Prescription;
 import be.kdg.prog5.hcs.domain.enums.UserRole;
-import be.kdg.prog5.hcs.repository.AppointmentRepository;
 import be.kdg.prog5.hcs.repository.PrescriptionRepository;
 import be.kdg.prog5.hcs.security.CustomUser;
 import be.kdg.prog5.hcs.service.AppointmentService;
 import be.kdg.prog5.hcs.webapi.dto.PrescriptionDto;
-import be.kdg.prog5.hcs.webapi.dto.mapper.AppointmentMapper;
 import be.kdg.prog5.hcs.webapi.dto.mapper.PrescriptionMapper;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -379,7 +377,7 @@ class PrescriptionApiControllerTest {
 
             for (final Appointment appointment : otherDoctorAppointments) {
                 for (final Prescription prescription : appointment.getPrescriptions()) {
-                    // act & assert
+                    // act and assert
                     this.mockMvc.perform(
                                     MockMvcRequestBuilders
                                             .delete("/api/prescriptions/{id}", prescription.getId())

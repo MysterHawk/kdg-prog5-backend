@@ -1,16 +1,15 @@
 package be.kdg.prog5.hcs.webapi;
 
 import be.kdg.prog5.hcs.TestHelper;
+import be.kdg.prog5.hcs.domain.Appointment;
 import be.kdg.prog5.hcs.domain.Doctor;
 import be.kdg.prog5.hcs.domain.Patient;
-import be.kdg.prog5.hcs.domain.Prescription;
 import be.kdg.prog5.hcs.domain.enums.UserRole;
+import be.kdg.prog5.hcs.repository.AppointmentRepository;
 import be.kdg.prog5.hcs.security.CustomUser;
 import be.kdg.prog5.hcs.webapi.dto.AppointmentDto;
 import be.kdg.prog5.hcs.webapi.dto.PatchAppointmentDto;
 import be.kdg.prog5.hcs.webapi.dto.mapper.AppointmentMapper;
-import be.kdg.prog5.hcs.domain.Appointment;
-import be.kdg.prog5.hcs.repository.AppointmentRepository;
 import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,7 +25,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
 
 import static be.kdg.prog5.hcs.TestHelper.*;
 import static be.kdg.prog5.hcs.constants.AppointmentTestConstants.*;

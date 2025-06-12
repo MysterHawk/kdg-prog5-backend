@@ -1,6 +1,8 @@
 package be.kdg.prog5.hcs.controller;
 
 import be.kdg.prog5.hcs.TestHelper;
+import be.kdg.prog5.hcs.constants.ApiEndpoints;
+import be.kdg.prog5.hcs.constants.ModelAttributes;
 import be.kdg.prog5.hcs.domain.Appointment;
 import be.kdg.prog5.hcs.domain.Doctor;
 import be.kdg.prog5.hcs.domain.Patient;
@@ -8,7 +10,6 @@ import be.kdg.prog5.hcs.domain.enums.UserRole;
 import be.kdg.prog5.hcs.security.CustomUser;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -18,18 +19,17 @@ import org.springframework.security.test.context.support.WithUserDetails;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
-import static be.kdg.prog5.hcs.TestHelper.*;
+import java.util.ArrayList;
+import java.util.List;
+
+import static be.kdg.prog5.hcs.TestHelper.ADMIN_USER;
 import static org.hamcrest.Matchers.hasSize;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-
-import java.util.ArrayList;
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -111,7 +111,7 @@ class PatientControllerTest {
 
 
     @Test
-    void getPatientPageAsAnyPatientShouldHaveAccessToItsData() throws Exception{
+    void getPatientPageAsAnyPatientShouldHaveAccessToItsData() throws Exception {
         // Test as patient should have access to their data
 
         // arrange
@@ -135,11 +135,11 @@ class PatientControllerTest {
     }
 
     @Test
-    void getPatientPageAsAnyPatientShouldNotHaveAccessToOtherPatientsData() throws Exception{
+    void getPatientPageAsAnyPatientShouldNotHaveAccessToOtherPatientsData() throws Exception {
         // Test as patient user accessing another patient's record - should be forbidden
 
         // arrange
-        for(final Patient patient : this.patients) {
+        for (final Patient patient : this.patients) {
             // get logged in patient CustomUser
             final CustomUser patientUser = this.testHelper.getLoggedInUser(patient.getEmail(), UserRole.PATIENT);
             // get another patient with id different from the selected user
@@ -156,7 +156,7 @@ class PatientControllerTest {
     }
 
     @Test
-    void getPatientPageAsUnauthenticatedUserShouldRedirectToLogin() throws Exception{
+    void getPatientPageAsUnauthenticatedUserShouldRedirectToLogin() throws Exception {
         // Test with unauthenticated user - should redirect to login
 
         // arrange
@@ -169,7 +169,7 @@ class PatientControllerTest {
 
     @Test
     @WithUserDetails(value = ADMIN_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
-    void getPatientPageWithNotExistingIdShouldReturnNotFound() throws Exception{
+    void getPatientPageWithNotExistingIdShouldReturnNotFound() throws Exception {
         // Test with non-existent patient ID - should return error
 
         // arrange
@@ -183,7 +183,7 @@ class PatientControllerTest {
 
     @Test
     @WithUserDetails(value = ADMIN_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
-    void getPatientsPageAsAdminShouldWork() throws Exception{
+    void getPatientsPageAsAdminShouldWork() throws Exception {
         // Test as admin user - should have access to all patients
 
         // arrange
@@ -199,7 +199,7 @@ class PatientControllerTest {
     }
 
     @Test
-    void getPatientsPageAsAnyDoctorShouldWork() throws Exception{
+    void getPatientsPageAsAnyDoctorShouldWork() throws Exception {
         // Test as admin user - should have access to all patients
 
         // arrange
@@ -217,7 +217,7 @@ class PatientControllerTest {
     }
 
     @Test
-    void getPatientsPageAsAnyPatientShouldReturnForbidden() throws Exception{
+    void getPatientsPageAsAnyPatientShouldReturnForbidden() throws Exception {
         // Test as patient user - should be forbidden
 
         // arrange
@@ -232,11 +232,11 @@ class PatientControllerTest {
     }
 
     @Test
-    void getPatientsPageAsUnauthenticatedUserShouldRedirectToLogin() throws Exception{
+    void getPatientsPageAsUnauthenticatedUserShouldRedirectToLogin() throws Exception {
         // Test with unauthenticated user - should redirect to login
 
-        // act & assert
         this.mockMvc.perform(get("/patients").with(csrf()))
+        // act and assert
                 .andExpect(status().is3xxRedirection());
     }
 }

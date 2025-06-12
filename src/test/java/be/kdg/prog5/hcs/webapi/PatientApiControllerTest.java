@@ -26,7 +26,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static be.kdg.prog5.hcs.TestHelper.ADMIN_USER;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -93,7 +94,7 @@ class PatientApiControllerTest {
     @Test
     @WithUserDetails(value = ADMIN_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldThrowConflictErrorIfEmailAlreadyExistsDuringUpdate() throws Exception {
-        for(final Patient patient : this.patients){
+        for (final Patient patient : this.patients) {
             // arrange
             final Patient otherPatient = this.patients.stream().filter(d -> !d.getId().equals(patient.getId())).findFirst().orElseThrow();
             final PatchPatientDto patchDto = new PatchPatientDto();
@@ -220,11 +221,11 @@ class PatientApiControllerTest {
 
     @Test
     void shouldBeAbleToUpdatePatientAsDoctor() throws Exception {
-        for(final Doctor doctor : this.doctors) {
+        for (final Doctor doctor : this.doctors) {
             // arrange
             final CustomUser userDoctor = this.testHelper.getLoggedInUser(doctor.getEmail(), UserRole.DOCTOR);
 
-            for(final Patient patient : this.patients){
+            for (final Patient patient : this.patients) {
                 final PatchPatientDto patchDto = new PatchPatientDto();
                 patchDto.setName("John");
                 patchDto.setSurname("Smith");
@@ -247,7 +248,7 @@ class PatientApiControllerTest {
 
     @Test
     void shouldBeAbleToUpdatePatientAsPatientIfItself() throws Exception {
-        for(final Patient patient : this.patients) {
+        for (final Patient patient : this.patients) {
             // arrange
             final CustomUser userPatient = this.testHelper.getLoggedInUser(patient.getEmail(), UserRole.PATIENT);
             final PatchPatientDto patchDto = new PatchPatientDto();
@@ -271,7 +272,7 @@ class PatientApiControllerTest {
 
     @Test
     void shouldNotBeAbleToUpdatePatientAsPatientIfNotItself() throws Exception {
-        for(final Patient patient : this.patients) {
+        for (final Patient patient : this.patients) {
             // arrange
             final CustomUser userPatient = this.testHelper.getLoggedInUser(patient.getEmail(), UserRole.PATIENT);
             final PatchPatientDto patchDto = new PatchPatientDto();
@@ -297,7 +298,7 @@ class PatientApiControllerTest {
     @Test
     @WithUserDetails(value = ADMIN_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldIBeAbleToDeletePatientAsAdmin() throws Exception {
-        for(final Patient patient : this.patients){
+        for (final Patient patient : this.patients) {
             // arrange
             final CustomUser userPatient = this.testHelper.getLoggedInUser(patient.getEmail(), UserRole.PATIENT);
             // act
@@ -340,8 +341,8 @@ class PatientApiControllerTest {
     @Test
     void shouldThrowAForbiddenExceptionAsDoctorWhenDeleting() throws Exception {
         // arrange
-        for(final Doctor doctor : this.doctors){
-            for(final Patient patient : this.patients) {
+        for (final Doctor doctor : this.doctors) {
+            for (final Patient patient : this.patients) {
                 final CustomUser userDoctor = this.testHelper.getLoggedInUser(doctor.getEmail(), UserRole.DOCTOR);
                 // act & assert
                 this.mockMvc.perform(
@@ -356,9 +357,9 @@ class PatientApiControllerTest {
     @Test
     void shouldThrowAForbiddenExceptionAsPatientWhenDeleting() throws Exception {
         // arrange
-        for(final Patient patient : this.patients){
+        for (final Patient patient : this.patients) {
             final CustomUser userPatient = this.testHelper.getLoggedInUser(patient.getEmail(), UserRole.PATIENT);
-            for(final Patient patientToDelete : this.patients){
+            for (final Patient patientToDelete : this.patients) {
                 // act & assert
                 this.mockMvc.perform(
                                 MockMvcRequestBuilders

@@ -1,7 +1,10 @@
 package be.kdg.prog5.hcs.repository;
 
 import be.kdg.prog5.hcs.TestHelper;
-import be.kdg.prog5.hcs.domain.*;
+import be.kdg.prog5.hcs.domain.Appointment;
+import be.kdg.prog5.hcs.domain.Doctor;
+import be.kdg.prog5.hcs.domain.Patient;
+import be.kdg.prog5.hcs.domain.Prescription;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -36,14 +39,14 @@ class AppointmentRepositoryTest {
     private List<Appointment> appointments = new ArrayList<>();
     private List<Patient> patients = new ArrayList<>();
     private List<Doctor> doctors = new ArrayList<>();
-    private List<List<Prescription>> ListPrescriptions = new ArrayList<>();
+    private List<List<Prescription>> listPrescriptions = new ArrayList<>();
 
     @BeforeEach
     void setUp() {
         this.patients = this.testHelper.createPatients();
         this.doctors = this.testHelper.createDoctors();
         this.appointments = this.testHelper.createAppointments(this.doctors, this.patients);
-        this.ListPrescriptions = this.testHelper.createPrescriptions(this.appointments);
+        this.listPrescriptions = this.testHelper.createPrescriptions(this.appointments);
     }
 
     @AfterEach
@@ -56,9 +59,9 @@ class AppointmentRepositoryTest {
         // Arrange
         final Doctor doctor = this.doctors.getFirst();
         final Patient patient = this.patients.getFirst();
-        final List<Prescription> prescription = this.ListPrescriptions.getFirst();
+        final List<Prescription> prescription = this.listPrescriptions.getFirst();
 
-        final Appointment fetchedAppointment  = this.appointmentRepository.searchAllAppointments(doctor.getName()).getFirst();
+        final Appointment fetchedAppointment = this.appointmentRepository.searchAllAppointments(doctor.getName()).getFirst();
 
         // Assert
         assertEquals(doctor, fetchedAppointment.getDoctor(), "should retrieve appointment with associated doctor");
