@@ -12,6 +12,7 @@ import java.util.Collection;
  * Custom user class to store additional information in the authentication token
  */
 @Getter
+@EqualsAndHashCode(callSuper = true, of = {"id", "patientId", "doctorId", "role"})
 public class CustomUser extends User {
     private final Integer id;
     private final Integer patientId;
