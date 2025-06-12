@@ -87,8 +87,8 @@ class AppointmentApiControllerTest {
         final List<AppointmentDto> actualAppointmentDtos = this.testHelper.convertJsonToAppointmentDto(jsonResponse);
 
         // Assert - compare DTOs directly
-        assertEquals(expectedSize, actualAppointmentDtos.size());
-        assertEquals(new HashSet<>(expectedAppointmentDtos), new HashSet<>(actualAppointmentDtos));
+        assertEquals(expectedSize, actualAppointmentDtos.size(), "The expected number of appointments is not the same as the actual number of appointments returned");
+        assertEquals(new HashSet<>(expectedAppointmentDtos), new HashSet<>(actualAppointmentDtos), "The expected and actual appointments are not equal");
     }
 
     @Test
@@ -214,14 +214,14 @@ class AppointmentApiControllerTest {
         final Integer appointmentId = appointmentToDelete.getId();
 
         // Verify appointment exists before deletion
-        assertTrue(this.appointmentRepository.existsById(appointmentId));
+        assertTrue(this.appointmentRepository.existsById(appointmentId), "Appointment does not exist before deletion");
 
         // Act & Assert
         this.mockMvc.perform(delete("/api/appointments/{id}", appointmentId).with(csrf()))
                 .andExpect(status().isNoContent());
 
         // Verify appointment is deleted
-        assertFalse(this.appointmentRepository.existsById(appointmentId));
+        assertFalse(this.appointmentRepository.existsById(appointmentId), "Appointment was not deleted");
     }
 
     @Test
@@ -243,7 +243,7 @@ class AppointmentApiControllerTest {
             final Integer appointmentId = appointmentToDelete.getId();
 
             // Verify appointment exists before deletion
-            assertTrue(this.appointmentRepository.existsById(appointmentId));
+            assertTrue(this.appointmentRepository.existsById(appointmentId), "Appointment does not exist before deletion");
 
             // Act & Assert
             this.mockMvc.perform(delete("/api/appointments/{id}", appointmentId)
@@ -252,7 +252,7 @@ class AppointmentApiControllerTest {
                     .andExpect(status().isNoContent());
 
             // Verify appointment is deleted
-            assertFalse(this.appointmentRepository.existsById(appointmentId));
+            assertFalse(this.appointmentRepository.existsById(appointmentId), "Appointment was not deleted");
         }
     }
 
@@ -275,7 +275,7 @@ class AppointmentApiControllerTest {
             final Integer appointmentId = appointmentOfOtherDoctor.getId();
 
             // Verify appointment exists before attempted deletion
-            assertTrue(this.appointmentRepository.existsById(appointmentId));
+            assertTrue(this.appointmentRepository.existsById(appointmentId), "Appointment does not exist before attempted deletion");
 
             // Act & Assert
             this.mockMvc.perform(delete("/api/appointments/{id}", appointmentId)
@@ -284,7 +284,7 @@ class AppointmentApiControllerTest {
             ).andExpect(status().isForbidden());
 
             // Verify appointment still exists (was not deleted)
-            assertTrue(this.appointmentRepository.existsById(appointmentId));
+            assertTrue(this.appointmentRepository.existsById(appointmentId), "Appointment was deleted");
         }
     }
 
@@ -296,7 +296,7 @@ class AppointmentApiControllerTest {
             final CustomUser userPatient = this.testHelper.getLoggedInUser(patient.getEmail(), UserRole.PATIENT);
             for (final Appointment appointment : this.appointments) {
                 // Verify appointment exists before attempted deletion
-                assertTrue(this.appointmentRepository.existsById(appointment.getId()));
+                assertTrue(this.appointmentRepository.existsById(appointment.getId()), "Appointment does not exist before attempted deletion");
 
                 // Act & Assert
                 this.mockMvc.perform(delete("/api/appointments/{id}", appointment.getId())
@@ -305,7 +305,7 @@ class AppointmentApiControllerTest {
                 ).andExpect(status().isForbidden());
 
                 // Verify appointment still exists (was not deleted)
-                assertTrue(this.appointmentRepository.existsById(appointment.getId()));
+                assertTrue(this.appointmentRepository.existsById(appointment.getId()), "Appointment was deleted");
             }
         }
     }
@@ -317,7 +317,7 @@ class AppointmentApiControllerTest {
         final Integer nonExistentId = 99999;
 
         // Verify appointment does not exist
-        assertFalse(this.appointmentRepository.existsById(nonExistentId));
+        assertFalse(this.appointmentRepository.existsById(nonExistentId), "Appointment exists before deletion");
 
         // Act & Assert
         this.mockMvc.perform(delete("/api/appointments/{id}", nonExistentId).with(csrf()))
@@ -331,7 +331,7 @@ class AppointmentApiControllerTest {
         final Integer nonExistentId = 99999;
 
         // Verify appointment does not exist
-        assertFalse(this.appointmentRepository.existsById(nonExistentId));
+        assertFalse(this.appointmentRepository.existsById(nonExistentId), "Appointment exists before deletion");
 
         // Act & Assert
         this.mockMvc.perform(delete("/api/appointments/{id}", nonExistentId).with(csrf()))
@@ -363,8 +363,8 @@ class AppointmentApiControllerTest {
 
         // Verify the appointment was actually updated
         final Appointment updatedAppointment = this.appointmentRepository.findById(appointmentToUpdate.getId()).orElseThrow();
-        assertEquals(newDoctor.getId(), updatedAppointment.getDoctor().getId());
-        assertEquals(newLocation, updatedAppointment.getLocation());
+        assertEquals(newDoctor.getId(), updatedAppointment.getDoctor().getId(), "Doctor ID was not updated");
+        assertEquals(newLocation, updatedAppointment.getLocation(), "Location was not updated");
     }
 
     @Test
@@ -391,8 +391,8 @@ class AppointmentApiControllerTest {
         // Verify only the intended field was updated
         final Appointment updatedAppointment = this.appointmentRepository.findById(appointmentToUpdate.getId()).orElseThrow();
         // The location should be updated while other fields remain the same
-        assertEquals(originalDateTime, updatedAppointment.getDateAppointment());
-        assertNotEquals(originalLocation, updatedAppointment.getLocation());
+        assertEquals(originalDateTime, updatedAppointment.getDateAppointment(), "Date was not updated");
+        assertNotEquals(originalLocation, updatedAppointment.getLocation(), "Location was not updated");
     }
 
     @Test
@@ -427,7 +427,7 @@ class AppointmentApiControllerTest {
 
             // Verify the appointment was updated
             final Appointment updatedAppointment = this.appointmentRepository.findById(appointmentToUpdate.getId()).orElseThrow();
-            assertEquals(newLocation, updatedAppointment.getLocation());
+            assertEquals(newLocation, updatedAppointment.getLocation(), "Location was not updated");
         }
     }
 
@@ -614,7 +614,7 @@ class AppointmentApiControllerTest {
             // assert
             final Appointment updatedAppointment = this.appointmentRepository.findById(appointmentToUpdate.getId()).orElseThrow();
             // assert that the appointment has not been updated
-            assertEquals(appointmentToUpdate, updatedAppointment);
+            assertEquals(appointmentToUpdate, updatedAppointment, "Appointment was not updated");
         }
     }
 }

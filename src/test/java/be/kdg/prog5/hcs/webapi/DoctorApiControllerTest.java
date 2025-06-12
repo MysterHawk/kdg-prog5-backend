@@ -87,7 +87,7 @@ class DoctorApiControllerTest {
         final Doctor expectedDoctor = this.doctorMapper.patchDtoToDoctor(patchDto);
         expectedDoctor.setId(doctor.getId());
 
-        assertEquals(expectedDoctor, updatedDoctor);
+        assertEquals(expectedDoctor, updatedDoctor, "Doctor was not updated correctly. Expected: " + expectedDoctor + ", Actual: " + updatedDoctor);
 
     }
 
@@ -110,7 +110,7 @@ class DoctorApiControllerTest {
             // assert
             final Doctor updatedDoctor = this.doctorRepository.findById(doctor.getId()).orElseThrow();
             // assert that the doctor has not been updated
-            assertEquals(doctor, updatedDoctor);
+            assertEquals(doctor, updatedDoctor, "Doctor was updated despite email conflict.");
         }
     }
 
@@ -216,7 +216,7 @@ class DoctorApiControllerTest {
 
         // assert
         final Doctor updatedDoctor = this.doctorRepository.findById(doctor.getId()).orElseThrow();
-        assertEquals(updatedDoctor.getName(), patchDto.getName());
+        assertEquals(updatedDoctor.getName(), patchDto.getName(), "Name was not updated correctly.");
     }
 
     @Test
@@ -238,8 +238,8 @@ class DoctorApiControllerTest {
 
             // assert
             final Doctor updatedDoctor = this.doctorRepository.findById(doctor.getId()).orElseThrow();
-            assertEquals(updatedDoctor.getName(), patchDto.getName());
-            assertEquals(updatedDoctor.getSurname(), patchDto.getSurname());
+            assertEquals(updatedDoctor.getName(), patchDto.getName(), "Name was not updated correctly.");
+            assertEquals(updatedDoctor.getSurname(), patchDto.getSurname(), "Surname was not updated correctly.");
         }
     }
 
@@ -264,7 +264,7 @@ class DoctorApiControllerTest {
 
             // assert
             final Doctor stayedTheSame = this.doctorRepository.findById(otherDoctor.getId()).orElseThrow();
-            assertEquals(otherDoctor, stayedTheSame);
+            assertEquals(otherDoctor, stayedTheSame, "Doctor was updated despite not being the logged in user.");
         }
     }
 
@@ -305,8 +305,8 @@ class DoctorApiControllerTest {
 
             // assert
             // check for doctor/user entity if they still exists in the database
-            assertFalse(this.doctorRepository.existsById(doctor.getId()));
-            assertFalse(this.userRepository.existsById(userDoctor.getId()));
+            assertFalse(this.doctorRepository.existsById(doctor.getId()), "Doctor was not deleted correctly.");
+            assertFalse(this.userRepository.existsById(userDoctor.getId()), "User was not deleted correctly.");
         }
     }
 

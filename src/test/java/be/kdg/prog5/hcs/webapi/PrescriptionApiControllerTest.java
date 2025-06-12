@@ -94,9 +94,9 @@ class PrescriptionApiControllerTest {
 
         // assert
         final Prescription updatedPrescription = this.prescriptionRepository.findById(prescription.getId()).orElseThrow();
-        assertEquals(updateDto.getName(), updatedPrescription.getName());
-        assertEquals(updateDto.getQuantity(), updatedPrescription.getQuantity());
-        assertEquals(updateDto.getDescription(), updatedPrescription.getDescription());
+        assertEquals(updateDto.getName(), updatedPrescription.getName(), "Prescription name should be updated");
+        assertEquals(updateDto.getQuantity(), updatedPrescription.getQuantity(), "Prescription quantity should be updated");
+        assertEquals(updateDto.getDescription(), updatedPrescription.getDescription(), "Prescription description should be updated");
     }
 
     @Test
@@ -242,7 +242,7 @@ class PrescriptionApiControllerTest {
 
                     // assert
                     final Prescription updatedPrescription = this.prescriptionRepository.findById(prescription.getId()).orElseThrow();
-                    assertEquals(updateDto.getName(), updatedPrescription.getName());
+                    assertEquals(updateDto.getName(), updatedPrescription.getName(), "Prescription name should be updated");
                 }
             }
         }
@@ -326,7 +326,7 @@ class PrescriptionApiControllerTest {
                 .andExpect(status().isNoContent());
 
         // assert
-        assertFalse(this.prescriptionRepository.existsById(prescription.getId()));
+        assertFalse(this.prescriptionRepository.existsById(prescription.getId()), "Prescription should not exist for appointment: " + appointment.getId() + " and prescription: " + prescription.getId());
     }
 
 
@@ -361,7 +361,7 @@ class PrescriptionApiControllerTest {
                             .andExpect(status().isNoContent());
 
                     // assert
-                    assertFalse(this.prescriptionRepository.existsById(prescription.getId()));
+                    assertFalse(this.prescriptionRepository.existsById(prescription.getId()), "Prescription should not exist for doctor: " + doctor.getEmail() + " and appointment: " + appointment.getId() + " and prescription: " + prescription.getId());
                 }
             }
         }
@@ -387,7 +387,7 @@ class PrescriptionApiControllerTest {
                             .andExpect(status().isForbidden());
 
                     // assert - prescription should still exist
-                    assertTrue(this.prescriptionRepository.existsById(prescription.getId()));
+                    assertTrue(this.prescriptionRepository.existsById(prescription.getId()), "Prescription should still exist for doctor: " + doctor.getEmail() + " and appointment: " + appointment.getId() + " and prescription: " + prescription.getId());
                 }
             }
         }
@@ -409,7 +409,7 @@ class PrescriptionApiControllerTest {
                         .andExpect(status().isForbidden());
 
                 // assert - prescription should still exist
-                assertTrue(this.prescriptionRepository.existsById(prescription.getId()));
+                assertTrue(this.prescriptionRepository.existsById(prescription.getId()), "Prescription should still exist for patient: " + patient.getEmail() + " and appointment: " + appointment.getId() + " and prescription: " + prescription.getId());
             }
         }
     }

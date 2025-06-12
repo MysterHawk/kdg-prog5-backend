@@ -61,10 +61,10 @@ class AppointmentRepositoryTest {
         final Appointment fetchedAppointment  = this.appointmentRepository.searchAllAppointments(doctor.getName()).getFirst();
 
         // Assert
-        assertEquals(doctor, fetchedAppointment.getDoctor());
-        assertEquals(patient, fetchedAppointment.getPatient());
+        assertEquals(doctor, fetchedAppointment.getDoctor(), "should retrieve appointment with associated doctor");
+        assertEquals(patient, fetchedAppointment.getPatient(), "should retrieve appointment with associated patient");
         // I had to use hashset because order matters in equals of list
-        assertEquals(new HashSet<>(prescription), new HashSet<>(fetchedAppointment.getPrescriptions()));
+        assertEquals(new HashSet<>(prescription), new HashSet<>(fetchedAppointment.getPrescriptions()), "should retrieve appointment with associated prescriptions");
     }
 
     @Test
@@ -83,7 +83,7 @@ class AppointmentRepositoryTest {
         final Executable action = () -> this.appointmentRepository.save(invalidAppointment);
 
         // Assert
-        assertThrows(DataIntegrityViolationException.class, action);
+        assertThrows(DataIntegrityViolationException.class, action, "should not allow creation of appointment without doctor, patient, date or prescriptions");
     }
 
     @Test
@@ -97,10 +97,10 @@ class AppointmentRepositoryTest {
 
         // Assert
         // Ensure that the appointment is deleted
-        assertTrue(this.appointmentRepository.findById(toBeDeleted.getId()).isEmpty());
-        assertTrue(this.prescriptionRepository.findByAppointment(toBeDeleted).isEmpty());
+        assertTrue(this.appointmentRepository.findById(toBeDeleted.getId()).isEmpty(), "should delete appointment");
+        assertTrue(this.prescriptionRepository.findByAppointment(toBeDeleted).isEmpty(), "should delete prescriptions associated with appointment");
         // Ensure that the associated entities are not deleted
-        assertEquals(TOTAL_DOCTORS, this.doctorRepository.findAll().size());
-        assertEquals(TOTAL_PATIENTS, this.patientRepository.findAll().size());
+        assertEquals(TOTAL_DOCTORS, this.doctorRepository.findAll().size(), "should not delete associated doctor");
+        assertEquals(TOTAL_PATIENTS, this.patientRepository.findAll().size(), "should not delete associated patient");
     }
 }

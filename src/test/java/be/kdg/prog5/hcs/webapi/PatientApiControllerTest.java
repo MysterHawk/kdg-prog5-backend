@@ -86,7 +86,7 @@ class PatientApiControllerTest {
         final Patient expectedPatient = this.patientMapper.patchDtoToPatient(patchDto);
         expectedPatient.setId(patient.getId());
 
-        assertEquals(expectedPatient, updatedPatient);
+        assertEquals(expectedPatient, updatedPatient, "Patients was not updated correctly. Expected: " + expectedPatient + ", Actual: " + updatedPatient + ".");
 
     }
 
@@ -109,7 +109,7 @@ class PatientApiControllerTest {
             // assert
             final Patient updatedPatient = this.patientRepository.findById(patient.getId()).orElseThrow();
             // assert that the patient has not been updated
-            assertEquals(patient, updatedPatient);
+            assertEquals(patient, updatedPatient, "Patients was updated even though the email already existed in the database. Expected: " + patient + ", Actual: " + updatedPatient + ".");
         }
     }
 
@@ -215,7 +215,7 @@ class PatientApiControllerTest {
 
         // assert
         final Patient updatedPatient = this.patientRepository.findById(patient.getId()).orElseThrow();
-        assertEquals(updatedPatient.getName(), patchDto.getName());
+        assertEquals(updatedPatient.getName(), patchDto.getName(), "Patients was not updated correctly. Expected: " + patchDto.getName() + ", Actual: " + updatedPatient.getName() + ".");
     }
 
     @Test
@@ -239,8 +239,8 @@ class PatientApiControllerTest {
 
                 // assert
                 final Patient updatedPatient = this.patientRepository.findById(patient.getId()).orElseThrow();
-                assertEquals(updatedPatient.getName(), patchDto.getName());
-                assertEquals(updatedPatient.getSurname(), patchDto.getSurname());
+                assertEquals(updatedPatient.getName(), patchDto.getName(), "Patients was not updated correctly. Expected: " + patchDto.getName() + ", Actual: " + updatedPatient.getName() + ".");
+                assertEquals(updatedPatient.getSurname(), patchDto.getSurname(), "Patients was not updated correctly. Expected: " + patchDto.getSurname() + ", Actual: " + updatedPatient.getSurname() + ".");
             }
         }
     }
@@ -264,8 +264,8 @@ class PatientApiControllerTest {
 
             // assert
             final Patient updatedPatient = this.patientRepository.findById(patient.getId()).orElseThrow();
-            assertEquals(updatedPatient.getName(), patchDto.getName());
-            assertEquals(updatedPatient.getSurname(), patchDto.getSurname());
+            assertEquals(updatedPatient.getName(), patchDto.getName(), "Patients was not updated correctly. Expected: " + patchDto.getName() + ", Actual: " + updatedPatient.getName() + ".");
+            assertEquals(updatedPatient.getSurname(), patchDto.getSurname(), "Patients was not updated correctly. Expected: " + patchDto.getSurname() + ", Actual: " + updatedPatient.getSurname() + ".");
         }
     }
 
@@ -290,7 +290,7 @@ class PatientApiControllerTest {
 
             // assert
             final Patient stayedTheSame = this.patientRepository.findById(otherPatient.getId()).orElseThrow();
-            assertEquals(otherPatient, stayedTheSame);
+            assertEquals(otherPatient, stayedTheSame, "Patients was updated even though the user was not the patient itself. Expected: " + otherPatient + ", Actual: " + stayedTheSame + ".");
         }
     }
 
@@ -309,8 +309,8 @@ class PatientApiControllerTest {
 
             // assert
             // check for patient/user entity if they still exists in the database
-            assertFalse(this.patientRepository.existsById(patient.getId()));
-            assertFalse(this.userRepository.existsById(userPatient.getId()));
+            assertFalse(this.patientRepository.existsById(patient.getId()), "Patient was not deleted correctly.");
+            assertFalse(this.userRepository.existsById(userPatient.getId()), "User was not deleted correctly.");
         }
     }
 

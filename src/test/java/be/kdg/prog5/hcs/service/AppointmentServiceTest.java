@@ -96,8 +96,8 @@ class AppointmentServiceTest {
         // Act
         final List<Appointment> appointments = this.searchAppointments("");
         // Assert
-        assertEquals(TOTAL_APPOINTMENTS, appointments.size());
-        assertEquals(new HashSet<>(toBeFound), new HashSet<>(appointments));
+        assertEquals(TOTAL_APPOINTMENTS, allAppointments.size(), "The number of appointments should be " + TOTAL_APPOINTMENTS + " but was " + allAppointments.size());
+        assertEquals(new HashSet<>(toBeFound), new HashSet<>(allAppointments), "The appointments should be equal");
     }
 
     @Test
@@ -112,8 +112,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(patient.getName());
 
         // Assert
-        assertEquals(TOTAL_PATIENTS, actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertEquals(APPOINTMENTS_FIRST_PATIENT, actual.size(), "The number of appointments should be " + APPOINTMENTS_FIRST_PATIENT + " but was " + actual.size());
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -128,8 +128,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(patient.getSurname());
 
         // Assert
-        assertEquals(APPOINTMENTS_SECOND_PATIENT, actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertEquals(APPOINTMENTS_SECOND_PATIENT, actual.size(), "The number of appointments should be " + APPOINTMENTS_SECOND_PATIENT + " but was " + actual.size());
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -144,8 +144,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(patient.getEmail());
 
         // Assert
-        assertEquals(APPOINTMENTS_THIRD_PATIENT, actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertEquals(APPOINTMENTS_THIRD_PATIENT, actual.size(), "The number of appointments should be " + APPOINTMENTS_THIRD_PATIENT + " but was " + actual.size());
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -160,8 +160,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(doctor.getName());
 
         // Assert
-        assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size(), "The number of appointments should be " + APPOINTMENTS_PER_DOCTOR + " but was " + actual.size());
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -176,8 +176,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(doctor.getSurname());
 
         // Assert
-        assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size(), "The number of appointments should be " + APPOINTMENTS_PER_DOCTOR + " but was " + actual.size());
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -192,8 +192,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(doctor.getEmail());
 
         // Assert
-        assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size(), "The number of appointments should be " + APPOINTMENTS_PER_DOCTOR + " but was " + actual.size());
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -209,8 +209,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(patient.getName() + " " + patient.getSurname());
 
         // Assert
-        assertEquals(APPOINTMENTS_FIRST_PATIENT, actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertEquals(APPOINTMENTS_FIRST_PATIENT, actual.size(), "The number of appointments should be " + APPOINTMENTS_FIRST_PATIENT + " but was " + actual.size());
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -226,8 +226,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(doctor.getName() + " " + doctor.getSurname());
 
         // Assert
-        assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size(), "The number of appointments should be " + APPOINTMENTS_PER_DOCTOR + " but was " + actual.size());
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -242,8 +242,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(date);
 
         // Assert
-        assertEquals(TOTAL_APPOINTMENTS, actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertEquals(TOTAL_APPOINTMENTS, actual.size(), "The number of appointments should be " + TOTAL_APPOINTMENTS + " but was " + actual.size());
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -258,8 +258,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(year);
 
         // Assert
-        assertEquals(TOTAL_APPOINTMENTS, actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertEquals(TOTAL_APPOINTMENTS, actual.size(), "The number of appointments should be " + TOTAL_APPOINTMENTS + " but was " + actual.size());
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -274,8 +274,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(time);
 
         // Assert
-        assertEquals(TOTAL_APPOINTMENTS, actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertEquals(TOTAL_APPOINTMENTS, actual.size(), "The number of appointments should be " + TOTAL_APPOINTMENTS + " but was " + actual.size());
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -290,8 +290,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(location);
 
         // Assert
-        assertEquals(APPOINTMENT_PER_LOCATION, actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertEquals(APPOINTMENT_PER_LOCATION, actual.size(), "The number of appointments should be " + APPOINTMENT_PER_LOCATION + " but was " + actual.size());
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -301,7 +301,7 @@ class AppointmentServiceTest {
         final List<Appointment> appointments = this.searchAppointments("asd");
 
         // Assert
-        assertTrue(appointments.isEmpty());
+        assertTrue(emptyAppointments.isEmpty(), "The appointments should be empty");
     }
 
     // -- Doctor tests on searching appointments --
@@ -318,8 +318,8 @@ class AppointmentServiceTest {
         final List<Appointment> appointments = this.searchAppointments("");
 
         // Assert
-        assertEquals(APPOINTMENTS_PER_DOCTOR, appointments.size());
-        assertEquals(new HashSet<>(toBeFound), new HashSet<>(appointments));
+        assertEquals(APPOINTMENTS_PER_DOCTOR, appointments.size(), "The number of appointments should be " + APPOINTMENTS_PER_DOCTOR + " but was " + appointments.size());
+        assertEquals(new HashSet<>(toBeFound), new HashSet<>(appointments), "The appointments should be equal");
     }
 
     @Test
@@ -336,8 +336,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(patient.getName());
 
         // Assert
-        assertEquals(SINGLE_APPOINTMENT, actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertEquals(SINGLE_APPOINTMENT, actual.size(), "The number of appointments should be " + SINGLE_APPOINTMENT + " but was " + actual.size());
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -354,8 +354,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(patient.getName());
 
         // Assert
-        assertTrue(actual.isEmpty());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertTrue(actual.isEmpty(), "The appointments should be empty");
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -372,8 +372,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(patient.getSurname());
 
         // Assert
-        assertEquals(SINGLE_APPOINTMENT, actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertEquals(SINGLE_APPOINTMENT, actual.size(), "The number of appointments should be " + SINGLE_APPOINTMENT + " but was " + actual.size());
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -390,8 +390,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(patient.getSurname());
 
         // Assert
-        assertTrue(actual.isEmpty());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertTrue(actual.isEmpty(), "The appointments should be empty");
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -407,8 +407,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(patient.getEmail());
 
         // Assert
-        assertEquals(SINGLE_APPOINTMENT, actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertEquals(SINGLE_APPOINTMENT, actual.size(), "The number of appointments should be " + SINGLE_APPOINTMENT + " but was " + actual.size());
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -424,8 +424,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(patient.getEmail());
 
         // Assert
-        assertTrue(actual.isEmpty());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertTrue(actual.isEmpty(), "The appointments should be empty");
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -439,8 +439,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(doctor.getName());
 
         // Assert
-        assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size(), "The number of appointments should be " + APPOINTMENTS_PER_DOCTOR + " but was " + actual.size());
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -456,8 +456,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(anotherDoctor.getName());
 
         // Assert
-        assertTrue(actual.isEmpty());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertTrue(actual.isEmpty(), "The appointments should be empty");
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -471,8 +471,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(doctor.getSurname());
 
         // Assert
-        assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size(), "The number of appointments should be " + APPOINTMENTS_PER_DOCTOR + " but was " + actual.size());
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -488,8 +488,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(anotherDoctor.getSurname());
 
         // Assert
-        assertTrue(actual.isEmpty());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertTrue(actual.isEmpty(), "The appointments should be empty");
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -503,8 +503,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(doctor.getEmail());
 
         // Assert
-        assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size(), "The number of appointments should be " + APPOINTMENTS_PER_DOCTOR + " but was " + actual.size());
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -520,8 +520,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(anotherDoctor.getEmail());
 
         // Assert
-        assertTrue(actual.isEmpty());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertTrue(actual.isEmpty(), "The appointments should be empty");
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -538,8 +538,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(patient.getName() + " " + patient.getSurname());
 
         // Assert
-        assertEquals(SINGLE_APPOINTMENT, actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertEquals(SINGLE_APPOINTMENT, actual.size(), "The number of appointments should be " + SINGLE_APPOINTMENT + " but was " + actual.size());
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -556,8 +556,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(patient.getName() + " " + patient.getSurname());
 
         // Assert
-        assertTrue(actual.isEmpty());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertTrue(actual.isEmpty(), "The appointments should be empty");
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -573,8 +573,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(doctor.getName() + " " + doctor.getSurname());
 
         // Assert
-        assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size(), "The number of appointments should be " + APPOINTMENTS_PER_DOCTOR + " but was " + actual.size());
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -591,8 +591,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(anotherDoctor.getName() + " " + anotherDoctor.getSurname());
 
         // Assert
-        assertTrue(actual.isEmpty());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertTrue(actual.isEmpty(), "The appointments should be empty");
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -608,8 +608,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(date);
 
         // Assert
-        assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size(), "The number of appointments should be " + APPOINTMENTS_PER_DOCTOR + " but was " + actual.size());
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -625,8 +625,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(year);
 
         // Assert
-        assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size(), "The number of appointments should be " + APPOINTMENTS_PER_DOCTOR + " but was " + actual.size());
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -642,8 +642,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(time);
 
         // Assert
-        assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size(), "The number of appointments should be " + APPOINTMENTS_PER_DOCTOR + " but was " + actual.size());
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -659,8 +659,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(location);
 
         // Assert
-        assertEquals(APPOINTMENT_PER_LOCATION, actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertEquals(APPOINTMENT_PER_LOCATION, actual.size(), "The number of appointments should be " + APPOINTMENT_PER_LOCATION + " but was " + actual.size());
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -676,8 +676,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(location);
 
         // Assert
-        assertTrue(actual.isEmpty());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertTrue(actual.isEmpty(), "The appointments should be empty");
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -687,7 +687,7 @@ class AppointmentServiceTest {
         final List<Appointment> appointments = this.searchAppointments("asd");
 
         // Assert
-        assertTrue(appointments.isEmpty());
+        assertTrue(appointments.isEmpty(), "The appointments should be empty");
     }
 
     // -- Patient tests on appointment search --
@@ -705,8 +705,8 @@ class AppointmentServiceTest {
         final List<Appointment> appointments = this.searchAppointments("");
 
         // Assert
-        assertEquals(APPOINTMENTS_FIRST_PATIENT, appointments.size());
-        assertEquals(new HashSet<>(toBeFound), new HashSet<>(appointments));
+        assertEquals(APPOINTMENTS_FIRST_PATIENT, appointments.size(), "The number of appointments should be " + APPOINTMENTS_FIRST_PATIENT + " but was " + appointments.size());
+        assertEquals(new HashSet<>(toBeFound), new HashSet<>(appointments), "The appointments should be equal");
     }
 
     @Test
@@ -721,8 +721,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(patient.getName());
 
         // Assert
-        assertEquals(APPOINTMENTS_FIRST_PATIENT, actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertEquals(APPOINTMENTS_FIRST_PATIENT, actual.size(), "The number of appointments should be " + APPOINTMENTS_FIRST_PATIENT + " but was " + actual.size());
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -739,8 +739,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(anotherPatient.getName());
 
         // Assert
-        assertTrue(actual.isEmpty());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertTrue(actual.isEmpty(), "The appointments should be empty");
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -756,8 +756,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(patient.getSurname());
 
         // Assert
-        assertEquals(APPOINTMENTS_FIRST_PATIENT, actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertEquals(APPOINTMENTS_FIRST_PATIENT, actual.size(), "The number of appointments should be " + APPOINTMENTS_FIRST_PATIENT + " but was " + actual.size());
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -774,8 +774,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(anotherPatient.getSurname());
 
         // Assert
-        assertTrue(actual.isEmpty());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertTrue(actual.isEmpty(), "The appointments should be empty");
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -791,8 +791,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(patient.getEmail());
 
         // Assert
-        assertEquals(APPOINTMENTS_FIRST_PATIENT, actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertEquals(APPOINTMENTS_FIRST_PATIENT, actual.size(), "The number of appointments should be " + APPOINTMENTS_FIRST_PATIENT + " but was " + actual.size());
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -809,8 +809,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(anotherPatient.getEmail());
 
         // Assert
-        assertTrue(actual.isEmpty());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertTrue(actual.isEmpty(), "The appointments should be empty");
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -826,8 +826,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(doctor.getName());
 
         // Assert
-        assertEquals(SINGLE_APPOINTMENT, actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertEquals(SINGLE_APPOINTMENT, actual.size(), "The number of appointments should be " + SINGLE_APPOINTMENT + " but was " + actual.size());
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -843,8 +843,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(doctor.getName());
 
         // Assert
-        assertTrue(actual.isEmpty());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertTrue(actual.isEmpty(), "The appointments should be empty");
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -861,8 +861,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(doctor.getSurname());
 
         // Assert
-        assertEquals(SINGLE_APPOINTMENT, actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertEquals(SINGLE_APPOINTMENT, actual.size(), "The number of appointments should be " + SINGLE_APPOINTMENT + " but was " + actual.size());
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -879,8 +879,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(doctor.getSurname());
 
         // Assert
-        assertTrue(actual.isEmpty());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertTrue(actual.isEmpty(), "The appointments should be empty");
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -896,8 +896,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(doctor.getEmail());
 
         // Assert
-        assertEquals(SINGLE_APPOINTMENT, actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertEquals(SINGLE_APPOINTMENT, actual.size(), "The number of appointments should be " + SINGLE_APPOINTMENT + " but was " + actual.size());
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -913,8 +913,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(doctor.getEmail());
 
         // Assert
-        assertTrue(actual.isEmpty());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertTrue(actual.isEmpty(), "The appointments should be empty");
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -930,8 +930,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(patient.getName() + " " + patient.getSurname());
 
         // Assert
-        assertEquals(APPOINTMENTS_FIRST_PATIENT, actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertEquals(APPOINTMENTS_FIRST_PATIENT, actual.size(), "The number of appointments should be " + APPOINTMENTS_FIRST_PATIENT + " but was " + actual.size());
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -948,8 +948,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(anotherPatient.getName() + " " + anotherPatient.getSurname());
 
         // Assert
-        assertTrue(actual.isEmpty());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertTrue(actual.isEmpty(), "The appointments should be empty");
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -966,8 +966,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(doctor.getName() + " " + doctor.getSurname());
 
         // Assert
-        assertEquals(SINGLE_APPOINTMENT, actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertEquals(SINGLE_APPOINTMENT, actual.size(), "The number of appointments should be " + SINGLE_APPOINTMENT + " but was " + actual.size());
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -984,8 +984,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(doctor.getName() + " " + doctor.getSurname());
 
         // Assert
-        assertTrue(actual.isEmpty());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertTrue(actual.isEmpty(), "The appointments should be empty");
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -1001,8 +1001,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(date);
 
         // Assert
-        assertEquals(APPOINTMENTS_FIRST_PATIENT, actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertEquals(APPOINTMENTS_FIRST_PATIENT, actual.size(), "The number of appointments should be " + APPOINTMENTS_FIRST_PATIENT + " but was " + actual.size());
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -1018,8 +1018,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(year);
 
         // Assert
-        assertEquals(APPOINTMENTS_FIRST_PATIENT, actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertEquals(APPOINTMENTS_FIRST_PATIENT, actual.size(), "The number of appointments should be " + APPOINTMENTS_FIRST_PATIENT + " but was " + actual.size());
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -1035,8 +1035,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(time);
 
         // Assert
-        assertEquals(APPOINTMENTS_FIRST_PATIENT, actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertEquals(APPOINTMENTS_FIRST_PATIENT, actual.size(), "The number of appointments should be " + APPOINTMENTS_FIRST_PATIENT + " but was " + actual.size());
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -1052,8 +1052,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(location);
 
         // Assert
-        assertEquals(SINGLE_APPOINTMENT, actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertEquals(SINGLE_APPOINTMENT, actual.size(), "The number of appointments should be " + SINGLE_APPOINTMENT + " but was " + actual.size());
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -1069,8 +1069,8 @@ class AppointmentServiceTest {
         final List<Appointment> actual = this.searchAppointments(location);
 
         // Assert
-        assertTrue(actual.isEmpty());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual));
+        assertTrue(actual.isEmpty(), "The appointments should be empty");
+        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
     }
 
     @Test
@@ -1080,7 +1080,7 @@ class AppointmentServiceTest {
         final List<Appointment> appointments = this.searchAppointments("asd");
 
         // Assert
-        assertTrue(appointments.isEmpty());
+        assertTrue(appointments.isEmpty(), "The appointments should be empty");
     }
 
     @Test
@@ -1135,8 +1135,8 @@ class AppointmentServiceTest {
                 this.appointments.stream()
                         .map(app -> () -> assertDoesNotThrow(() -> {
                             final Appointment appointment = this.getAppointmentById(app.getId());
-                            assertNotNull(appointment);
-                            assertEquals(app.getId(), appointment.getId());
+                            assertNotNull(appointment, "The appointment should not be null");
+                            assertEquals(app.getId(), appointment.getId(), "The appointment id should be " + app.getId() + " but was " + appointment.getId());
                         }))
         );
     }
@@ -1156,8 +1156,8 @@ class AppointmentServiceTest {
                 doctorAppointments.stream()
                         .map(app -> () -> assertDoesNotThrow(() -> {
                             final Appointment appointment = this.getAppointmentById(app.getId());
-                            assertNotNull(appointment);
-                            assertEquals(app.getId(), appointment.getId());
+                            assertNotNull(appointment, "The appointment should not be null");
+                            assertEquals(app.getId(), appointment.getId(), "The appointment id should be " + app.getId() + " but was " + appointment.getId());
                         }))
         );
     }
@@ -1176,7 +1176,7 @@ class AppointmentServiceTest {
         assertAll(
                 otherAppointments.stream()
                         .map(app -> () -> assertThrows(NotFoundException.class,
-                                () -> this.getAppointmentById(app.getId())))
+                                () -> this.getAppointmentById(app.getId()), "The appointment should not be found"))
         );
     }
 
@@ -1195,8 +1195,8 @@ class AppointmentServiceTest {
                 patientAppointments.stream()
                         .map(app -> () -> assertDoesNotThrow(() -> {
                             final Appointment appointment = this.getAppointmentById(app.getId());
-                            assertNotNull(appointment);
-                            assertEquals(app.getId(), appointment.getId());
+                            assertNotNull(appointment, "The appointment should not be null");
+                            assertEquals(app.getId(), appointment.getId(), "The appointment id should be " + app.getId() + " but was " + appointment.getId());
                         }))
         );
     }
