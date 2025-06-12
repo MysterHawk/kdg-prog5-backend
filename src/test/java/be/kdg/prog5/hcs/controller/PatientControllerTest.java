@@ -30,7 +30,6 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-
 @SpringBootTest
 @ActiveProfiles("test")
 @AutoConfigureMockMvc
@@ -63,7 +62,8 @@ class PatientControllerTest {
         // Test as admin user - should have access to every patient
 
         // arrange
-        final CustomUser admin_user = this.testHelper.getLoggedInUser();
+        final CustomUser adminUser = this.testHelper.getLoggedInUser();
+        assertNotNull(adminUser, "Admin user should not be null.");
 
         for (final Patient patient : this.patients) {
             final List<Appointment> patientAppointments = this.appointments.stream()
@@ -71,14 +71,14 @@ class PatientControllerTest {
                     .toList();
 
             // act & assert
-            this.mockMvc.perform(get("/patients/{id}", patient.getId()).with(csrf())
-                            .with(user(admin_user)))
+            this.mockMvc.perform(get(ApiEndpoints.PATIENT_BY_ID, patient.getId()).with(csrf())
+                            .with(user(adminUser)))
                     .andExpect(status().isOk())
-                    .andExpect(view().name("patient"))
-                    .andExpect(model().attributeExists("patient"))
-                    .andExpect(model().attributeExists("appointments"))
-                    .andExpect(model().attribute("patient", patient))
-                    .andExpect(model().attribute("appointments", hasSize(patientAppointments.size())));
+                    .andExpect(view().name(ModelAttributes.PATIENT))
+                    .andExpect(model().attributeExists(ModelAttributes.PATIENT))
+                    .andExpect(model().attributeExists(ModelAttributes.APPOINTMENTS))
+                    .andExpect(model().attribute(ModelAttributes.PATIENT, patient))
+                    .andExpect(model().attribute(ModelAttributes.APPOINTMENTS, hasSize(patientAppointments.size())));
         }
     }
 
@@ -96,15 +96,17 @@ class PatientControllerTest {
                         .filter(app -> app.getPatient().getId().equals(patient.getId()))
                         .toList();
 
+                assertNotNull(patientAppointments, "Patient appointments should not be null.");
+
                 // act & assert
-                this.mockMvc.perform(get("/patients/{id}", patient.getId()).with(csrf())
+                this.mockMvc.perform(get(ApiEndpoints.PATIENT_BY_ID, patient.getId()).with(csrf())
                                 .with(user(doctorUser)))
                         .andExpect(status().isOk())
-                        .andExpect(view().name("patient"))
-                        .andExpect(model().attributeExists("patient"))
-                        .andExpect(model().attributeExists("appointments"))
-                        .andExpect(model().attribute("patient", patient))
-                        .andExpect(model().attribute("appointments", hasSize(patientAppointments.size())));
+                        .andExpect(view().name(ModelAttributes.PATIENT))
+                        .andExpect(model().attributeExists(ModelAttributes.PATIENT))
+                        .andExpect(model().attributeExists(ModelAttributes.APPOINTMENTS))
+                        .andExpect(model().attribute(ModelAttributes.PATIENT, patient))
+                        .andExpect(model().attribute(ModelAttributes.APPOINTMENTS, hasSize(patientAppointments.size())));
             }
         }
     }
@@ -115,22 +117,24 @@ class PatientControllerTest {
         // Test as patient should have access to their data
 
         // arrange
-        for(final Patient patient : this.patients) {
+        for (final Patient patient : this.patients) {
+            final CustomUser patientUser = this.testHelper.getLoggedInUser(patient.getEmail(), UserRole.PATIENT);
+
             final List<Appointment> patientAppointments = this.appointments.stream()
                     .filter(app -> app.getPatient().getId().equals(patient.getId()))
                     .toList();
 
-            final CustomUser patient_user = this.testHelper.getLoggedInUser(patient.getEmail(), UserRole.PATIENT);
+            assertNotNull(patientAppointments, "Patient appointments should not be null.");
 
             // act & assert
-            this.mockMvc.perform(get("/patients/{id}", patient.getId()).with(csrf())
-                            .with(user(patient_user)))
+            this.mockMvc.perform(get(ApiEndpoints.PATIENT_BY_ID, patient.getId()).with(csrf())
+                            .with(user(patientUser)))
                     .andExpect(status().isOk())
-                    .andExpect(view().name("patient"))
-                    .andExpect(model().attributeExists("patient"))
-                    .andExpect(model().attributeExists("appointments"))
-                    .andExpect(model().attribute("patient", patient))
-                    .andExpect(model().attribute("appointments", hasSize(patientAppointments.size())));
+                    .andExpect(view().name(ModelAttributes.PATIENT))
+                    .andExpect(model().attributeExists(ModelAttributes.PATIENT))
+                    .andExpect(model().attributeExists(ModelAttributes.APPOINTMENTS))
+                    .andExpect(model().attribute(ModelAttributes.PATIENT, patient))
+                    .andExpect(model().attribute(ModelAttributes.APPOINTMENTS, hasSize(patientAppointments.size())));
         }
     }
 
@@ -146,10 +150,12 @@ class PatientControllerTest {
             final Patient targetPatient = this.patients.stream()
                     .filter(p -> !p.getId().equals(patient.getId()))
                     .findFirst()
-                    .orElseThrow(() -> new IllegalStateException("Not enough distinct patients to run the test"));
+                    .orElse(null);
+
+            assertNotNull(targetPatient, "Target patient should not be null.");
 
             // act & assert
-            this.mockMvc.perform(get("/patients/{id}", targetPatient.getId()).with(csrf())
+            this.mockMvc.perform(get(ApiEndpoints.PATIENT_BY_ID, targetPatient.getId()).with(csrf())
                             .with(user(patientUser)))
                     .andExpect(status().isForbidden());
         }
@@ -162,8 +168,10 @@ class PatientControllerTest {
         // arrange
         final Patient testPatient = this.patients.getFirst();
 
+        assertNotNull(testPatient, "Test patient should not be null.");
+
         // act & assert
-        this.mockMvc.perform(get("/patients/{id}", testPatient.getId()).with(csrf()))
+        this.mockMvc.perform(get(ApiEndpoints.PATIENT_BY_ID, testPatient.getId()).with(csrf()))
                 .andExpect(status().is3xxRedirection());
     }
 
@@ -173,11 +181,13 @@ class PatientControllerTest {
         // Test with non-existent patient ID - should return error
 
         // arrange
-        final CustomUser admin_user = this.testHelper.getLoggedInUser();
+        final CustomUser adminUser = this.testHelper.getLoggedInUser();
+
+        assertNotNull(adminUser, "Admin test user should not be null.");
 
         // act & assert
-        this.mockMvc.perform(get("/patients/{id}", 99999).with(csrf())
-                        .with(user(admin_user)))
+        this.mockMvc.perform(get(ApiEndpoints.PATIENT_BY_ID, 99999).with(csrf())
+                        .with(user(adminUser)))
                 .andExpect(status().isNotFound());
     }
 
@@ -189,13 +199,15 @@ class PatientControllerTest {
         // arrange
         final CustomUser adminUser = this.testHelper.getLoggedInUser();
 
+        assertNotNull(adminUser, "Admin test user should not be null.");
+
         // act & assert
-        this.mockMvc.perform(get("/patients").with(csrf())
+        this.mockMvc.perform(get(ApiEndpoints.PATIENTS_BASE).with(csrf())
                         .with(user(adminUser)))
                 .andExpect(status().isOk())
                 .andExpect(view().name("all_patients"))
-                .andExpect(model().attributeExists("patients"))
-                .andExpect(model().attribute("patients", hasSize(this.patients.size())));
+                .andExpect(model().attributeExists(ModelAttributes.PATIENTS))
+                .andExpect(model().attribute(ModelAttributes.PATIENTS, hasSize(this.patients.size())));
     }
 
     @Test
@@ -205,14 +217,15 @@ class PatientControllerTest {
         // arrange
         for (final Doctor doctor : this.doctors) {
             final CustomUser doctorUser = this.testHelper.getLoggedInUser(doctor.getEmail(), UserRole.DOCTOR);
+            assertNotNull(doctorUser, "Doctor test user should not be null.");
 
             // act & assert
-            this.mockMvc.perform(get("/patients").with(csrf())
+            this.mockMvc.perform(get(ApiEndpoints.PATIENTS_BASE).with(csrf())
                             .with(user(doctorUser)))
                     .andExpect(status().isOk())
                     .andExpect(view().name("all_patients"))
-                    .andExpect(model().attributeExists("patients"))
-                    .andExpect(model().attribute("patients", hasSize(this.patients.size())));
+                    .andExpect(model().attributeExists(ModelAttributes.PATIENTS))
+                    .andExpect(model().attribute(ModelAttributes.PATIENTS, hasSize(this.patients.size())));
         }
     }
 
@@ -223,20 +236,22 @@ class PatientControllerTest {
         // arrange
         for (final Patient patient : this.patients) {
             final CustomUser patientUser = this.testHelper.getLoggedInUser(patient.getEmail(), UserRole.PATIENT);
+            assertNotNull(patientUser, "Patient test user should not be null.");
 
             // act & assert
-            this.mockMvc.perform(get("/patients").with(csrf())
+            this.mockMvc.perform(get(ApiEndpoints.PATIENTS_BASE).with(csrf())
                             .with(user(patientUser)))
                     .andExpect(status().isForbidden());
         }
     }
 
     @Test
+    @SuppressWarnings("PMD.UnitTestShouldIncludeAssert")
     void getPatientsPageAsUnauthenticatedUserShouldRedirectToLogin() throws Exception {
         // Test with unauthenticated user - should redirect to login
 
-        this.mockMvc.perform(get("/patients").with(csrf()))
         // act and assert
+        this.mockMvc.perform(get(ApiEndpoints.PATIENTS_BASE).with(csrf()))
                 .andExpect(status().is3xxRedirection());
     }
 }
