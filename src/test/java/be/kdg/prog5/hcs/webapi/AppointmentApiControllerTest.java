@@ -230,7 +230,7 @@ class AppointmentApiControllerTest {
         // Arrange
         for (final Doctor doctor : this.doctors) {
             // skip the last doctor, it has no appointments
-            if (doctor == this.doctors.getLast()) continue;
+            if (doctor.equals(this.doctors.getLast())) continue;
 
             // get logged-in user doctor
             final CustomUser userDoctor = this.testHelper.getLoggedInUser(doctor.getEmail(), UserRole.DOCTOR);
@@ -262,7 +262,7 @@ class AppointmentApiControllerTest {
         // Arrange
         for (final Doctor doctor : this.doctors) {
             // skip the last doctor, it has no appointments
-            if (doctor == this.doctors.getLast()) continue;
+            if (doctor.equals(this.doctors.getLast())) continue;
 
             // get logged-in user doctor
             final CustomUser userDoctor = this.testHelper.getLoggedInUser(doctor.getEmail(), UserRole.DOCTOR);
@@ -513,7 +513,7 @@ class AppointmentApiControllerTest {
         final Appointment appointmentToUpdate = this.appointments.getFirst();
         final PatchAppointmentDto patchDto = this.testHelper.createPatchAppointmentDto(
                 null,
-               null,
+                null,
                 null,
                 "Unauthorized attempt"
         );
@@ -586,7 +586,7 @@ class AppointmentApiControllerTest {
         // arrange
         for (final Patient patient : this.patients) {
             // skip the last patient, it has only one appointment
-            if (patient == this.patients.getLast()) continue;
+            if (patient.equals(this.patients.getLast())) continue;
             // get all appointments for the current patient
             final List<Appointment> userAppointments = this.appointments
                     .stream()
