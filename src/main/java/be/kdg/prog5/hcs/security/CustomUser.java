@@ -6,6 +6,7 @@ import lombok.Getter;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.User;
 
+import java.io.Serial;
 import java.util.Collection;
 
 /**
@@ -14,19 +15,22 @@ import java.util.Collection;
 @Getter
 @EqualsAndHashCode(callSuper = true, of = {"id", "patientId", "doctorId", "role"})
 public class CustomUser extends User {
+    @Serial
+    private static final long serialVersionUID = 1L;
+
     private final Integer id;
     private final Integer patientId;
     private final Integer doctorId;
     private final UserRole role;
 
     /**
-     * @param id - user id
-     * @param username - username
-     * @param password - password
+     * @param id          - user id
+     * @param username    - username
+     * @param password    - password
      * @param authorities - authorities
-     * @param patientId - patient id
-     * @param doctorId - doctor id
-     * @param role - role
+     * @param patientId   - patient id
+     * @param doctorId    - doctor id
+     * @param role        - role
      */
     public CustomUser(final Integer id,
                       final String username,

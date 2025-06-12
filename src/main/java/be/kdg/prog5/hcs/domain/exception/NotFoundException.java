@@ -1,9 +1,14 @@
 package be.kdg.prog5.hcs.domain.exception;
 
+import java.io.Serial;
+
 /**
  * This exception is thrown when a resource is not found.
  */
 public class NotFoundException extends RuntimeException {
+    @Serial
+    private static final long serialVersionUID = 1L;
+
     /**
      * @param message the message to be displayed when the exception is thrown
      */
