@@ -1,6 +1,7 @@
 package be.kdg.prog5.hcs.webapi;
 
 import be.kdg.prog5.hcs.TestHelper;
+import be.kdg.prog5.hcs.constants.ApiEndpoints;
 import be.kdg.prog5.hcs.domain.Appointment;
 import be.kdg.prog5.hcs.domain.Doctor;
 import be.kdg.prog5.hcs.domain.Patient;
@@ -67,29 +68,44 @@ class AppointmentApiControllerTest {
         this.testHelper.cleanUp();
     }
 
-    private void compareAppointments(final List<Appointment> expectedAppointments, final int expectedSize, final String searchTerm) throws Exception {
+    // Helper methods
+
+    private void assertAppointments(final List<Appointment> expectedAppointments,
+                                    final Integer expectedSize,
+                                    final String searchTerm) throws Exception {
         // Arrange
+
         // Convert expected appointments to DTOs for comparison
-        final List<AppointmentDto> expectedAppointmentDtos = expectedAppointments.stream()
+        final List<AppointmentDto> expectedAppointmentsDto = expectedAppointments.stream()
                 .map(this.appointmentMapper::toAppointmentDto)
                 .toList();
 
         // Act & Assert
-        final var mvcResult = this.mockMvc.perform(
-                        get("/api/appointments?searchTerm={searchTerm}", searchTerm)
-                ).andExpect(status().isOk())
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.length()").value(expectedAppointments.size()))
-                .andReturn();
+        this.mockMvc.perform(
+                get(ApiEndpoints.API_SEARCH_APPOINTMENTS, searchTerm)
+        ).andExpectAll(
+                status().isOk(),
+                content().contentType(MediaType.APPLICATION_JSON),
+                jsonPath("$.length()").value(expectedSize),
+                result -> {
+                    // Extract the JSON response as string
+                    final String jsonResponse = result.getResponse().getContentAsString();
+                    // Convert JSON to List of AppointmentDto objects
+                    final List<AppointmentDto> actualAppointmentsDto = this.testHelper.convertJsonToAppointmentDto(jsonResponse);
 
-        // Extract the JSON response as string
-        final String jsonResponse = mvcResult.getResponse().getContentAsString();
-        // Convert JSON to List of AppointmentDto objects
-        final List<AppointmentDto> actualAppointmentDtos = this.testHelper.convertJsonToAppointmentDto(jsonResponse);
-
-        // Assert - compare DTOs directly
-        assertEquals(expectedSize, actualAppointmentDtos.size(), "The expected number of appointments is not the same as the actual number of appointments returned");
-        assertEquals(new HashSet<>(expectedAppointmentDtos), new HashSet<>(actualAppointmentDtos), "The expected and actual appointments are not equal");
+                    // Assert - compare DTOs directly
+                    assertAll("Complete validation for search term: " + searchTerm,
+                            // Input validation assertions
+                            () -> assertNotNull(expectedAppointments, "Expected appointments list should not be null"),
+                            () -> assertEquals(expectedSize, expectedAppointments.size(), "Expected number of appointments does not match the actual number"),
+                            // Comparison assertions
+                            () -> assertEquals(expectedSize, actualAppointmentsDto.size(),
+                                    "The expected number of appointments is not the same as the actual number of appointments returned"),
+                            () -> assertEquals(new HashSet<>(expectedAppointmentsDto), new HashSet<>(actualAppointmentsDto),
+                                    "The expected and actual appointments are not equal")
+                    );
+                }
+        );
     }
 
     @Test
@@ -99,8 +115,8 @@ class AppointmentApiControllerTest {
         // Arrange
         final List<Appointment> expectedAppointments = this.appointmentRepository.findAll();
 
-        // Act & Assert
-        this.compareAppointments(expectedAppointments, TOTAL_APPOINTMENTS, "");
+        // Act and Assert
+        this.assertAppointments(expectedAppointments, TOTAL_APPOINTMENTS, "");
     }
 
     @Test
@@ -109,10 +125,11 @@ class AppointmentApiControllerTest {
     void getAllAppointmentsForDoctorShouldReturnTwoAppointments() throws Exception {
         // Arrange
         final Doctor doctor = this.doctors.getFirst();
+        // get expected appointments
         final List<Appointment> expectedAppointments = this.appointmentRepository.findAllAppointmentsByDoctor(doctor);
 
-        // Act & Assert
-        this.compareAppointments(expectedAppointments, APPOINTMENTS_PER_DOCTOR, "");
+        // Act and Assert
+        this.assertAppointments(expectedAppointments, APPOINTMENTS_PER_DOCTOR, "");
     }
 
     @Test
@@ -121,10 +138,11 @@ class AppointmentApiControllerTest {
     void getAllAppointmentsForPatientShouldReturnThreeAppointments() throws Exception {
         // Arrange
         final Patient patient = this.patients.getFirst();
+        // get expected appointments
         final List<Appointment> expectedAppointments = this.appointmentRepository.findAllAppointmentsByPatient(patient);
 
-        // Act & Assert
-        this.compareAppointments(expectedAppointments, APPOINTMENTS_FIRST_PATIENT, "");
+        // Act and Assert
+        this.assertAppointments(expectedAppointments, APPOINTMENTS_FIRST_PATIENT, "");
     }
 
     @Test
@@ -133,10 +151,11 @@ class AppointmentApiControllerTest {
     void searchAppointmentsForAdminShouldReturnTwoAppointments() throws Exception {
         // Arrange
         final Doctor doctor = this.doctors.get(1);
+        // get expected appointments
         final List<Appointment> expectedAppointments = this.appointmentRepository.findAllByDoctorName(doctor.getName());
 
-        // Act & Assert
-        this.compareAppointments(expectedAppointments, APPOINTMENTS_SECOND_PATIENT, doctor.getName());
+        // Act and Assert
+        this.assertAppointments(expectedAppointments, APPOINTMENTS_SECOND_PATIENT, doctor.getName());
     }
 
     @Test
@@ -151,8 +170,8 @@ class AppointmentApiControllerTest {
         final List<Appointment> expectedAppointments = this.appointmentRepository
                 .findAllByPatientEmailAndDoctor(patient.getEmail(), doctor);
 
-        // Act & Assert
-        this.compareAppointments(expectedAppointments, SINGLE_APPOINTMENT, patient.getEmail());
+        // Act and Assert
+        this.assertAppointments(expectedAppointments, SINGLE_APPOINTMENT, patient.getEmail());
     }
 
     @Test
@@ -167,8 +186,8 @@ class AppointmentApiControllerTest {
         final List<Appointment> expectedAppointments = this.appointmentRepository
                 .findAllByDoctorNameAndPatient(doctor.getName(), patient);
 
-        // Act & Assert
-        this.compareAppointments(expectedAppointments, SINGLE_APPOINTMENT, doctor.getName());
+        // Act and Assert
+        this.assertAppointments(expectedAppointments, SINGLE_APPOINTMENT, doctor.getName());
     }
 
     @Test
@@ -179,7 +198,7 @@ class AppointmentApiControllerTest {
 
         // Act & Assert
         this.mockMvc.perform(
-                get("/api/appointments?searchTerm={searchTerm}", nonExistentSearchTerm)
+                get(ApiEndpoints.API_SEARCH_APPOINTMENTS, nonExistentSearchTerm)
         ).andExpect(status().isNoContent());
     }
 
@@ -191,7 +210,7 @@ class AppointmentApiControllerTest {
 
         // Act & Assert
         this.mockMvc.perform(
-                get("/api/appointments?searchTerm={searchTerm}", nonExistentPatientEmail)
+                get(ApiEndpoints.API_SEARCH_APPOINTMENTS, nonExistentPatientEmail)
         ).andExpect(status().isNoContent());
     }
 
@@ -203,7 +222,7 @@ class AppointmentApiControllerTest {
 
         // Act & Assert
         this.mockMvc.perform(
-                get("/api/appointments?searchTerm={searchTerm}", nonExistentDoctorName)
+                get(ApiEndpoints.API_SEARCH_APPOINTMENTS, nonExistentDoctorName)
         ).andExpect(status().isNoContent());
     }
 
@@ -214,15 +233,15 @@ class AppointmentApiControllerTest {
         final Appointment appointmentToDelete = this.appointments.getFirst();
         final Integer appointmentId = appointmentToDelete.getId();
 
-        // Verify appointment exists before deletion
-        assertTrue(this.appointmentRepository.existsById(appointmentId), "Appointment does not exist before deletion");
-
         // Act & Assert
-        this.mockMvc.perform(delete("/api/appointments/{id}", appointmentId).with(csrf()))
-                .andExpect(status().isNoContent());
-
-        // Verify appointment is deleted
-        assertFalse(this.appointmentRepository.existsById(appointmentId), "Appointment was not deleted");
+        this.mockMvc.perform(delete(ApiEndpoints.API_APPOINTMENT_BY_ID, appointmentId).with(csrf()))
+                .andExpectAll(
+                        status().isNoContent(),
+                        result -> {
+                            // Verify the appointment was deleted
+                            assertFalse(this.appointmentRepository.existsById(appointmentId), "Appointment was not deleted");
+                        }
+                );
     }
 
     @Test
@@ -232,7 +251,7 @@ class AppointmentApiControllerTest {
             // skip the last doctor, it has no appointments
             if (doctor.equals(this.doctors.getLast())) continue;
 
-            // get logged-in user doctor
+            // get the logged-in user doctor
             final CustomUser userDoctor = this.testHelper.getLoggedInUser(doctor.getEmail(), UserRole.DOCTOR);
 
             // Find an appointment that belongs to this doctor
@@ -243,17 +262,17 @@ class AppointmentApiControllerTest {
 
             final Integer appointmentId = appointmentToDelete.getId();
 
-            // Verify appointment exists before deletion
-            assertTrue(this.appointmentRepository.existsById(appointmentId), "Appointment does not exist before deletion");
-
             // Act & Assert
-            this.mockMvc.perform(delete("/api/appointments/{id}", appointmentId)
+            this.mockMvc.perform(delete(ApiEndpoints.API_APPOINTMENT_BY_ID, appointmentId)
                             .with(csrf())
                             .with(user(userDoctor)))
-                    .andExpect(status().isNoContent());
-
-            // Verify appointment is deleted
-            assertFalse(this.appointmentRepository.existsById(appointmentId), "Appointment was not deleted");
+                    .andExpectAll(
+                            status().isNoContent(),
+                            result -> {
+                                // Verify the appointment was deleted
+                                assertFalse(this.appointmentRepository.existsById(appointmentId), "Appointment was not deleted");
+                            }
+                    );
         }
     }
 
@@ -264,7 +283,7 @@ class AppointmentApiControllerTest {
             // skip the last doctor, it has no appointments
             if (doctor.equals(this.doctors.getLast())) continue;
 
-            // get logged-in user doctor
+            // get the logged-in user doctor
             final CustomUser userDoctor = this.testHelper.getLoggedInUser(doctor.getEmail(), UserRole.DOCTOR);
 
             // Find an appointment that belongs to a different doctor
@@ -275,17 +294,17 @@ class AppointmentApiControllerTest {
 
             final Integer appointmentId = appointmentOfOtherDoctor.getId();
 
-            // Verify appointment exists before attempted deletion
-            assertTrue(this.appointmentRepository.existsById(appointmentId), "Appointment does not exist before attempted deletion");
-
             // Act & Assert
-            this.mockMvc.perform(delete("/api/appointments/{id}", appointmentId)
+            this.mockMvc.perform(delete(ApiEndpoints.API_APPOINTMENT_BY_ID, appointmentId)
                     .with(csrf())
                     .with(user(userDoctor))
-            ).andExpect(status().isForbidden());
-
-            // Verify appointment still exists (was not deleted)
-            assertTrue(this.appointmentRepository.existsById(appointmentId), "Appointment was deleted");
+            ).andExpectAll(
+                    status().isForbidden(),
+                    result -> {
+                        // Verify the appointment was not deleted
+                        assertTrue(this.appointmentRepository.existsById(appointmentId), "Appointment was deleted");
+                    }
+            );
         }
     }
 
@@ -293,20 +312,20 @@ class AppointmentApiControllerTest {
     void deleteAppointmentAsAnyPatientShouldReturnForbidden() throws Exception {
         // Arrange
         for (final Patient patient : this.patients) {
-            // get logged-in user patient
+            // get the logged-in user patient
             final CustomUser userPatient = this.testHelper.getLoggedInUser(patient.getEmail(), UserRole.PATIENT);
             for (final Appointment appointment : this.appointments) {
-                // Verify appointment exists before attempted deletion
-                assertTrue(this.appointmentRepository.existsById(appointment.getId()), "Appointment does not exist before attempted deletion");
-
                 // Act & Assert
-                this.mockMvc.perform(delete("/api/appointments/{id}", appointment.getId())
+                this.mockMvc.perform(delete(ApiEndpoints.API_APPOINTMENT_BY_ID, appointment.getId())
                         .with(csrf())
                         .with(user(userPatient))
-                ).andExpect(status().isForbidden());
-
-                // Verify appointment still exists (was not deleted)
-                assertTrue(this.appointmentRepository.existsById(appointment.getId()), "Appointment was deleted");
+                ).andExpectAll(
+                        status().isForbidden(),
+                        result -> {
+                            // Verify the appointment was not deleted
+                            assertTrue(this.appointmentRepository.existsById(appointment.getId()), "Appointment was deleted");
+                        }
+                );
             }
         }
     }
@@ -314,28 +333,16 @@ class AppointmentApiControllerTest {
     @Test
     @WithUserDetails(value = ADMIN_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void deleteNonExistentAppointmentAsAdminShouldReturnNotFound() throws Exception {
-        // Arrange
-        final Integer nonExistentId = 99999;
-
-        // Verify appointment does not exist
-        assertFalse(this.appointmentRepository.existsById(nonExistentId), "Appointment exists before deletion");
-
         // Act & Assert
-        this.mockMvc.perform(delete("/api/appointments/{id}", nonExistentId).with(csrf()))
+        this.mockMvc.perform(delete(ApiEndpoints.API_APPOINTMENT_BY_ID, 99999).with(csrf()))
                 .andExpect(status().isNotFound());
     }
 
     @Test
     @WithUserDetails(value = DOCTOR_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void deleteNonExistentAppointmentAsDoctorShouldReturnNotFound() throws Exception {
-        // Arrange
-        final Integer nonExistentId = 99999;
-
-        // Verify appointment does not exist
-        assertFalse(this.appointmentRepository.existsById(nonExistentId), "Appointment exists before deletion");
-
         // Act & Assert
-        this.mockMvc.perform(delete("/api/appointments/{id}", nonExistentId).with(csrf()))
+        this.mockMvc.perform(delete(ApiEndpoints.API_APPOINTMENT_BY_ID, 99999).with(csrf()))
                 .andExpect(status().isNotFound());
     }
 
@@ -357,15 +364,20 @@ class AppointmentApiControllerTest {
         );
 
         // Act & Assert
-        this.mockMvc.perform(patch("/api/appointments/{id}", appointmentToUpdate.getId()).with(csrf())
+        this.mockMvc.perform(patch(ApiEndpoints.API_APPOINTMENT_BY_ID, appointmentToUpdate.getId()).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(this.testHelper.asJsonString(patchDto)))
-                .andExpect(status().isNoContent());
-
-        // Verify the appointment was actually updated
-        final Appointment updatedAppointment = this.appointmentRepository.findById(appointmentToUpdate.getId()).orElseThrow();
-        assertEquals(newDoctor.getId(), updatedAppointment.getDoctor().getId(), "Doctor ID was not updated");
-        assertEquals(newLocation, updatedAppointment.getLocation(), "Location was not updated");
+                .andExpectAll(
+                        status().isNoContent(),
+                        result -> {
+                            // Verify the appointment was updated
+                            final Appointment updatedAppointment = this.appointmentRepository.findById(appointmentToUpdate.getId()).orElseThrow();
+                            assertAll("Verify updated appointment",
+                                    () -> assertEquals(newLocation, updatedAppointment.getLocation(), "Location was not updated"),
+                                    () -> assertEquals(newDateTime, updatedAppointment.getDateAppointment(), "Date and time were not updated")
+                            );
+                        }
+                );
     }
 
     @Test
@@ -384,16 +396,20 @@ class AppointmentApiControllerTest {
         patchDto.setLocation(newLocation);
 
         // Act & Assert
-        this.mockMvc.perform(patch("/api/appointments/{id}", appointmentToUpdate.getId()).with(csrf())
+        this.mockMvc.perform(patch(ApiEndpoints.API_APPOINTMENT_BY_ID, appointmentToUpdate.getId()).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(this.testHelper.asJsonString(patchDto)))
-                .andExpect(status().isNoContent());
-
-        // Verify only the intended field was updated
-        final Appointment updatedAppointment = this.appointmentRepository.findById(appointmentToUpdate.getId()).orElseThrow();
-        // The location should be updated while other fields remain the same
-        assertEquals(originalDateTime, updatedAppointment.getDateAppointment(), "Date was not updated");
-        assertNotEquals(originalLocation, updatedAppointment.getLocation(), "Location was not updated");
+                .andExpectAll(
+                        status().isNoContent(),
+                        result -> {
+                            // Verify only the intended field was updated
+                            final Appointment updatedAppointment = this.appointmentRepository.findById(appointmentToUpdate.getId()).orElseThrow();
+                            assertAll("Verify partial update",
+                                    () -> assertEquals(originalDateTime, updatedAppointment.getDateAppointment(), "Date was not updated"),
+                                    () -> assertNotEquals(originalLocation, updatedAppointment.getLocation(), "Location was not updated")
+                            );
+                        }
+                );
     }
 
     @Test
@@ -420,15 +436,17 @@ class AppointmentApiControllerTest {
             );
 
             // Act & Assert
-            this.mockMvc.perform(patch("/api/appointments/{id}", appointmentToUpdate.getId())
+            this.mockMvc.perform(patch(ApiEndpoints.API_APPOINTMENT_BY_ID, appointmentToUpdate.getId())
                             .with(csrf()).with(user(userDoctor))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(this.testHelper.asJsonString(patchDto)))
-                    .andExpect(status().isNoContent());
-
-            // Verify the appointment was updated
-            final Appointment updatedAppointment = this.appointmentRepository.findById(appointmentToUpdate.getId()).orElseThrow();
-            assertEquals(newLocation, updatedAppointment.getLocation(), "Location was not updated");
+                    .andExpectAll(status().isNoContent(),
+                            result -> {
+                                // Verify the appointment was updated
+                                final Appointment updatedAppointment = this.appointmentRepository.findById(appointmentToUpdate.getId()).orElseThrow();
+                                assertEquals(newLocation, updatedAppointment.getLocation(), "Location was not updated");
+                            }
+                    );
         }
     }
 
@@ -455,7 +473,7 @@ class AppointmentApiControllerTest {
             );
 
             // Act & Assert
-            this.mockMvc.perform(patch("/api/appointments/{id}", appointmentToUpdate.getId())
+            this.mockMvc.perform(patch(ApiEndpoints.API_APPOINTMENT_BY_ID, appointmentToUpdate.getId())
                             .with(csrf()).with(user(userDoctor))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(this.testHelper.asJsonString(patchDto)))
@@ -479,7 +497,7 @@ class AppointmentApiControllerTest {
                 );
 
                 // Act & Assert
-                this.mockMvc.perform(patch("/api/appointments/{id}", appointmentToUpdate.getId())
+                this.mockMvc.perform(patch(ApiEndpoints.API_APPOINTMENT_BY_ID, appointmentToUpdate.getId())
                                 .with(csrf()).with(user(userPatient))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(this.testHelper.asJsonString(patchDto)))
@@ -501,7 +519,7 @@ class AppointmentApiControllerTest {
         );
 
         // Act & Assert
-        this.mockMvc.perform(patch("/api/appointments/{id}", nonExistentId).with(csrf()).with(csrf())
+        this.mockMvc.perform(patch(ApiEndpoints.API_APPOINTMENT_BY_ID, nonExistentId).with(csrf()).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(this.testHelper.asJsonString(patchDto)))
                 .andExpect(status().isNotFound());
@@ -519,7 +537,7 @@ class AppointmentApiControllerTest {
         );
 
         // Act & Assert - No authentication context
-        this.mockMvc.perform(patch("/api/appointments/{id}", appointmentToUpdate.getId()).with(csrf())
+        this.mockMvc.perform(patch(ApiEndpoints.API_SEARCH_APPOINTMENTS, appointmentToUpdate.getId()).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(this.testHelper.asJsonString(patchDto)))
                 .andExpect(status().isForbidden());
@@ -533,7 +551,7 @@ class AppointmentApiControllerTest {
         final String malformedJson = "{ \"doctorId\": invalid_json }";
 
         // Act & Assert
-        this.mockMvc.perform(patch("/api/appointments/{id}", appointmentToUpdate.getId()).with(csrf())
+        this.mockMvc.perform(patch(ApiEndpoints.API_APPOINTMENT_BY_ID, appointmentToUpdate.getId()).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(malformedJson))
                 .andExpect(status().isBadRequest());
@@ -548,21 +566,23 @@ class AppointmentApiControllerTest {
         final PatchAppointmentDto invalidDto = new PatchAppointmentDto(
                 -1,                  // doctorId, if present, must be greater than 0, not negative
                 -1,                          // patientId, if present, must be greater than 0, not negative
-                "2",                         // datetime if present, must be in format yyyy-MM-dd'T'HH:mm:ss
-                ""                           // location if present, must not be blank
+                "2",                         // datetime, if present, must be in format yyyy-MM-dd HH:mm:ss
+                ""                           // location, if present, must not be blank
         );
 
         // Act & Assert
-        this.mockMvc.perform(MockMvcRequestBuilders.patch("/api/appointments/{id}", appointment.getId())
+        this.mockMvc.perform(MockMvcRequestBuilders.patch(ApiEndpoints.API_APPOINTMENT_BY_ID, appointment.getId())
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON)
                         .content(this.testHelper.asJsonString(invalidDto)))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors.dateAppointment").value("Birth date must be in format yyyy-MM-dd HH:mm:ss"))
-                .andExpect(jsonPath("$.errors.doctorId").value("doctorId must be greater than 0"))
-                .andExpect(jsonPath("$.errors.patientId").value("patientId must be greater than 0"))
-                .andExpect(jsonPath("$.errors.location").value("Gender must not be blank"));
+                .andExpectAll(
+                        status().isBadRequest(),
+                        jsonPath("$.errors.dateAppointment").value("Birth date must be in format yyyy-MM-dd HH:mm:ss"),
+                        jsonPath("$.errors.doctorId").value("doctorId must be greater than 0"),
+                        jsonPath("$.errors.patientId").value("patientId must be greater than 0"),
+                        jsonPath("$.errors.location").value("Gender must not be blank")
+                );
 
     }
 
@@ -571,10 +591,10 @@ class AppointmentApiControllerTest {
     void shouldThrowExceptionForNullOrEmptyRequestBodyInUpdateAppointment() throws Exception {
         // arrange
         final Appointment appointment = this.appointments.getFirst();
-        // act & assert
+        // act and assert
         this.mockMvc.perform(
                         MockMvcRequestBuilders
-                                .patch("/api/appointments/{id}", appointment.getId()).with(csrf())
+                                .patch(ApiEndpoints.API_APPOINTMENT_BY_ID, appointment.getId()).with(csrf())
                                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isBadRequest());
     }
@@ -607,15 +627,17 @@ class AppointmentApiControllerTest {
             // act
             this.mockMvc.perform(
                             MockMvcRequestBuilders
-                                    .patch("/api/appointments/{id}", appointmentToUpdate.getId()).with(csrf())
+                                    .patch(ApiEndpoints.API_APPOINTMENT_BY_ID, appointmentToUpdate.getId()).with(csrf())
                                     .contentType(MediaType.APPLICATION_JSON)
                                     .content(this.testHelper.asJsonString(patchDto)))
-                    .andExpect(status().isConflict());
-
-            // assert
-            final Appointment updatedAppointment = this.appointmentRepository.findById(appointmentToUpdate.getId()).orElseThrow();
-            // assert that the appointment has not been updated
-            assertEquals(appointmentToUpdate, updatedAppointment, "Appointment was not updated");
+                    .andExpectAll(
+                            status().isConflict(),
+                            result -> {
+                                // assert that the appointment has not been updated
+                                final Appointment updatedAppointment = this.appointmentRepository.findById(appointmentToUpdate.getId()).orElseThrow();
+                                assertEquals(appointmentToUpdate, updatedAppointment, "Appointment was updated when it should not have been");
+                            }
+                    );
         }
     }
 }

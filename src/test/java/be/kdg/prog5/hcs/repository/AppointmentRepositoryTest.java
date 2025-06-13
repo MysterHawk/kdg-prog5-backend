@@ -55,19 +55,37 @@ class AppointmentRepositoryTest {
     }
 
     @Test
-    void shouldRetrieveAppointmentWithAssociatedEntities() {
+    void shouldRetrieveAppointmentWithAssociatedDoctor() {
         // Arrange
         final Doctor doctor = this.doctors.getFirst();
-        final Patient patient = this.patients.getFirst();
-        final List<Prescription> prescription = this.listPrescriptions.getFirst();
-
         final Appointment fetchedAppointment = this.appointmentRepository.searchAllAppointments(doctor.getName()).getFirst();
 
         // Assert
         assertEquals(doctor, fetchedAppointment.getDoctor(), "should retrieve appointment with associated doctor");
+    }
+
+    @Test
+    void shouldRetrieveAppointmentWithAssociatedPatient() {
+        // Arrange
+        final Doctor doctor = this.doctors.getFirst();
+        final Patient patient = this.patients.getFirst();
+        final Appointment fetchedAppointment = this.appointmentRepository.searchAllAppointments(doctor.getName()).getFirst();
+
+        // Assert
         assertEquals(patient, fetchedAppointment.getPatient(), "should retrieve appointment with associated patient");
-        // I had to use hashset because order matters in equals of list
-        assertEquals(new HashSet<>(prescription), new HashSet<>(fetchedAppointment.getPrescriptions()), "should retrieve appointment with associated prescriptions");
+    }
+
+    @Test
+    void shouldRetrieveAppointmentWithAssociatedPrescriptions() {
+        // Arrange
+        final Doctor doctor = this.doctors.getFirst();
+        final List<Prescription> prescription = this.listPrescriptions.getFirst();
+        final Appointment fetchedAppointment = this.appointmentRepository.searchAllAppointments(doctor.getName()).getFirst();
+
+        // Assert
+        // Using HashSet because order matters in equals of a list
+        assertEquals(new HashSet<>(prescription), new HashSet<>(fetchedAppointment.getPrescriptions()),
+                "should retrieve appointment with associated prescriptions");
     }
 
     @Test
@@ -99,11 +117,15 @@ class AppointmentRepositoryTest {
         this.appointmentRepository.delete(toBeDeleted);
 
         // Assert
-        // Ensure that the appointment is deleted
-        assertTrue(this.appointmentRepository.findById(toBeDeleted.getId()).isEmpty(), "should delete appointment");
-        assertTrue(this.prescriptionRepository.findByAppointment(toBeDeleted).isEmpty(), "should delete prescriptions associated with appointment");
-        // Ensure that the associated entities are not deleted
-        assertEquals(TOTAL_DOCTORS, this.doctorRepository.findAll().size(), "should not delete associated doctor");
-        assertEquals(TOTAL_PATIENTS, this.patientRepository.findAll().size(), "should not delete associated patient");
+        assertAll("Appointment deletion verification",
+                () -> assertTrue(this.appointmentRepository.findById(toBeDeleted.getId()).isEmpty(),
+                        "should delete appointment"),
+                () -> assertTrue(this.prescriptionRepository.findByAppointment(toBeDeleted).isEmpty(),
+                        "should delete prescriptions associated with appointment"),
+                () -> assertEquals(TOTAL_DOCTORS, this.doctorRepository.findAll().size(),
+                        "should not delete associated doctor"),
+                () -> assertEquals(TOTAL_PATIENTS, this.patientRepository.findAll().size(),
+                        "should not delete associated patient")
+        );
     }
 }

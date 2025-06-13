@@ -1,6 +1,7 @@
 package be.kdg.prog5.hcs.webapi;
 
 import be.kdg.prog5.hcs.TestHelper;
+import be.kdg.prog5.hcs.constants.ApiEndpoints;
 import be.kdg.prog5.hcs.domain.Doctor;
 import be.kdg.prog5.hcs.domain.Patient;
 import be.kdg.prog5.hcs.domain.enums.UserRole;
@@ -78,18 +79,20 @@ class DoctorApiControllerTest {
         // act
         this.mockMvc.perform(
                         MockMvcRequestBuilders
-                                .patch("/api/doctors/{id}", doctor.getId()).with(csrf())
+                                .patch(ApiEndpoints.API_DOCTOR_BY_ID, doctor.getId()).with(csrf())
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(this.testHelper.asJsonString(patchDto)))
-                .andExpect(status().isNoContent());
+                .andExpectAll(
+                        status().isNoContent(),
+                        result -> {
+                            // assert that the doctor was updated
+                            final Doctor updatedDoctor = this.doctorRepository.findById(doctor.getId()).orElseThrow();
+                            final Doctor expectedDoctor = this.doctorMapper.patchDtoToDoctor(patchDto);
+                            expectedDoctor.setId(doctor.getId());
 
-        // assert
-        final Doctor updatedDoctor = this.doctorRepository.findById(doctor.getId()).orElseThrow();
-        final Doctor expectedDoctor = this.doctorMapper.patchDtoToDoctor(patchDto);
-        expectedDoctor.setId(doctor.getId());
-
-        assertEquals(expectedDoctor, updatedDoctor, "Doctor was not updated correctly. Expected: " + expectedDoctor + ", Actual: " + updatedDoctor);
-
+                            assertEquals(expectedDoctor, updatedDoctor, "Doctor was not updated correctly. Expected: " + expectedDoctor + ", Actual: " + updatedDoctor);
+                        }
+                );
     }
 
     @Test
@@ -103,15 +106,18 @@ class DoctorApiControllerTest {
             // act
             this.mockMvc.perform(
                             MockMvcRequestBuilders
-                                    .patch("/api/doctors/{id}", doctor.getId()).with(csrf())
+                                    .patch(ApiEndpoints.API_DOCTOR_BY_ID, doctor.getId()).with(csrf())
                                     .contentType(MediaType.APPLICATION_JSON)
                                     .content(this.testHelper.asJsonString(patchDto)))
-                    .andExpect(status().isConflict());
-
-            // assert
-            final Doctor updatedDoctor = this.doctorRepository.findById(doctor.getId()).orElseThrow();
-            // assert that the doctor has not been updated
-            assertEquals(doctor, updatedDoctor, "Doctor was updated despite email conflict.");
+                    .andExpectAll(
+                            status().isConflict(),
+                            result -> {
+                                // assert
+                                final Doctor updatedDoctor = this.doctorRepository.findById(doctor.getId()).orElseThrow();
+                                // assert that the doctor has not been updated
+                                assertEquals(doctor, updatedDoctor, "Doctor was updated despite email conflict.");
+                            }
+                    );
         }
     }
 
@@ -120,11 +126,11 @@ class DoctorApiControllerTest {
     void shouldThrowAnNotFoundExceptionIfDoctorDoesNotExist() throws Exception {
         // arrange
         final PatchDoctorDto patchDto = new PatchDoctorDto();
-        patchDto.setName("John");
-        // act & assert
+        patchDto.setName("Mary");
+        // act and assert
         this.mockMvc.perform(
                         MockMvcRequestBuilders
-                                .patch("/api/doctors/{id}", 99999).with(csrf())
+                                .patch(ApiEndpoints.API_DOCTOR_BY_ID, 99999).with(csrf())
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(this.testHelper.asJsonString(patchDto)))
                 .andExpect(status().isNotFound());
@@ -135,11 +141,11 @@ class DoctorApiControllerTest {
         // arrange
         final Doctor doctor = this.doctors.getFirst();
         final PatchDoctorDto patchDto = new PatchDoctorDto();
-        patchDto.setName("John");
-        // act & assert
+        patchDto.setName("Emily");
+        // act and assert
         this.mockMvc.perform(
                         MockMvcRequestBuilders
-                                .patch("/api/doctors/{id}", doctor.getId()).with(csrf())
+                                .patch(ApiEndpoints.API_DOCTOR_BY_ID, doctor.getId()).with(csrf())
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(this.testHelper.asJsonString(patchDto)))
                 .andExpect(status().isForbidden());
@@ -151,10 +157,10 @@ class DoctorApiControllerTest {
         // arrange
         final Doctor doctor = this.doctors.getFirst();
         final String malformedJson = "{ \"name\": invalid_json }";
-        // act & assert
+        // act and assert
         this.mockMvc.perform(
                         MockMvcRequestBuilders
-                                .patch("/api/doctors/{id}", doctor.getId()).with(csrf())
+                                .patch(ApiEndpoints.API_DOCTOR_BY_ID, doctor.getId()).with(csrf())
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(malformedJson))
                 .andExpect(status().isBadRequest());
@@ -175,16 +181,18 @@ class DoctorApiControllerTest {
         );
 
         // Act & Assert
-        this.mockMvc.perform(MockMvcRequestBuilders.patch("/api/doctors/{id}", doctor.getId()).with(csrf())
+        this.mockMvc.perform(MockMvcRequestBuilders.patch(ApiEndpoints.API_DOCTOR_BY_ID, doctor.getId()).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON)
                         .content(this.testHelper.asJsonString(invalidDto)))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors.name").value("Name must not be blank"))
-                .andExpect(jsonPath("$.errors.surname").value("Surname must not be blank"))
-                .andExpect(jsonPath("$.errors.email").value("Email should be valid"))
-                .andExpect(jsonPath("$.errors.gender").value("Gender must be MALE, FEMALE or OTHER"))
-                .andExpect(jsonPath("$.errors.birthDate").value("Birth date must be in format yyyy-MM-dd"));
+                .andExpectAll(
+                        status().isBadRequest(),
+                        jsonPath("$.errors.name").value("Name must not be blank"),
+                        jsonPath("$.errors.surname").value("Surname must not be blank"),
+                        jsonPath("$.errors.email").value("Email should be valid"),
+                        jsonPath("$.errors.gender").value("Gender must be MALE, FEMALE or OTHER"),
+                        jsonPath("$.errors.birthDate").value("Birth date must be in format yyyy-MM-dd")
+                );
     }
 
     @Test
@@ -192,10 +200,10 @@ class DoctorApiControllerTest {
     void shouldThrowExceptionForNullOrEmptyRequestBodyInUpdateDoctor() throws Exception {
         // arrange
         final Doctor doctor = this.doctors.getFirst();
-        // act & assert
+        // act and assert
         this.mockMvc.perform(
                         MockMvcRequestBuilders
-                                .patch("/api/doctors/{id}", doctor.getId()).with(csrf())
+                                .patch(ApiEndpoints.API_DOCTOR_BY_ID, doctor.getId()).with(csrf())
                                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isBadRequest());
     }
@@ -206,18 +214,21 @@ class DoctorApiControllerTest {
         // arrange
         final Doctor doctor = this.doctors.getFirst();
         final PatchDoctorDto patchDto = new PatchDoctorDto();
-        patchDto.setName("John");
-        // act & assert
+        patchDto.setName("William");
+        // act and assert
         this.mockMvc.perform(
                         MockMvcRequestBuilders
-                                .patch("/api/doctors/{id}", doctor.getId()).with(csrf())
+                                .patch(ApiEndpoints.API_DOCTOR_BY_ID, doctor.getId()).with(csrf())
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(this.testHelper.asJsonString(patchDto)))
-                .andExpect(status().isNoContent());
-
-        // assert
-        final Doctor updatedDoctor = this.doctorRepository.findById(doctor.getId()).orElseThrow();
-        assertEquals(updatedDoctor.getName(), patchDto.getName(), "Name was not updated correctly.");
+                .andExpectAll(
+                        status().isNoContent(),
+                        result -> {
+                            // assert that only the name was updated
+                            final Doctor updatedDoctor = this.doctorRepository.findById(doctor.getId()).orElseThrow();
+                            assertEquals(updatedDoctor.getName(), patchDto.getName(), "Name was not updated correctly.");
+                        }
+                );
     }
 
     @Test
@@ -226,21 +237,23 @@ class DoctorApiControllerTest {
             // arrange
             final CustomUser userDoctor = this.testHelper.getLoggedInUser(doctor.getEmail(), UserRole.DOCTOR);
             final PatchDoctorDto patchDto = new PatchDoctorDto();
-            patchDto.setName("John");
+            patchDto.setName("Jonny");
             patchDto.setSurname("Smith");
-            // act & assert
+            // act and assert
             this.mockMvc.perform(
                             MockMvcRequestBuilders
-                                    .patch("/api/doctors/{id}", doctor.getId())
+                                    .patch(ApiEndpoints.API_DOCTOR_BY_ID, doctor.getId())
                                     .with(csrf()).with(user(userDoctor))
                                     .contentType(MediaType.APPLICATION_JSON)
                                     .content(this.testHelper.asJsonString(patchDto)))
-                    .andExpect(status().isNoContent());
-
-            // assert
-            final Doctor updatedDoctor = this.doctorRepository.findById(doctor.getId()).orElseThrow();
-            assertEquals(updatedDoctor.getName(), patchDto.getName(), "Name was not updated correctly.");
-            assertEquals(updatedDoctor.getSurname(), patchDto.getSurname(), "Surname was not updated correctly.");
+                    .andExpectAll(
+                            status().isNoContent(),
+                            result -> {
+                                final Doctor updatedDoctor = this.doctorRepository.findById(doctor.getId()).orElseThrow();
+                                assertEquals(patchDto.getName(), updatedDoctor.getName(), "Name was not updated correctly.");
+                                assertEquals(patchDto.getSurname(), updatedDoctor.getSurname(), "Surname was not updated correctly.");
+                            }
+                    );
         }
     }
 
@@ -250,22 +263,25 @@ class DoctorApiControllerTest {
             // arrange
             final CustomUser userDoctor = this.testHelper.getLoggedInUser(doctor.getEmail(), UserRole.DOCTOR);
             final PatchDoctorDto patchDto = new PatchDoctorDto();
-            patchDto.setName("John");
+            patchDto.setName("Mike");
             patchDto.setSurname("Smith");
 
             final Doctor otherDoctor = this.doctors.stream().filter(d -> !d.getId().equals(doctor.getId())).findFirst().orElseThrow();
-            // act & assert
+            // act and assert
             this.mockMvc.perform(
                             MockMvcRequestBuilders
-                                    .patch("/api/doctors/{id}", otherDoctor.getId())
+                                    .patch(ApiEndpoints.API_DOCTOR_BY_ID, otherDoctor.getId())
                                     .with(csrf()).with(user(userDoctor))
                                     .contentType(MediaType.APPLICATION_JSON)
                                     .content(this.testHelper.asJsonString(patchDto)))
-                    .andExpect(status().isForbidden());
-
-            // assert
-            final Doctor stayedTheSame = this.doctorRepository.findById(otherDoctor.getId()).orElseThrow();
-            assertEquals(otherDoctor, stayedTheSame, "Doctor was updated despite not being the logged in user.");
+                    .andExpectAll(
+                            status().isForbidden(),
+                            result -> {
+                                // assert that the other doctor was not updated
+                                final Doctor stayedTheSame = this.doctorRepository.findById(otherDoctor.getId()).orElseThrow();
+                                assertEquals(otherDoctor, stayedTheSame, "Doctor was updated despite not being the logged in user.");
+                            }
+                    );
         }
     }
 
@@ -274,15 +290,15 @@ class DoctorApiControllerTest {
         // arrange
         for (final Patient patient : this.patients) {
             final CustomUser userPatient = this.testHelper.getLoggedInUser(patient.getEmail(), UserRole.PATIENT);
-            // act & assert
+            // act and assert
             for (final Doctor doctor : this.doctors) {
                 final PatchDoctorDto patchDto = new PatchDoctorDto();
-                patchDto.setName("John");
+                patchDto.setName("Duke");
                 patchDto.setSurname("Smith");
 
                 this.mockMvc.perform(
                                 MockMvcRequestBuilders
-                                        .patch("/api/doctors/{id}", doctor.getId())
+                                        .patch(ApiEndpoints.API_DOCTOR_BY_ID, doctor.getId())
                                         .with(csrf()).with(user(userPatient))
                                         .contentType(MediaType.APPLICATION_JSON)
                                         .content(this.testHelper.asJsonString(patchDto)))
@@ -300,24 +316,26 @@ class DoctorApiControllerTest {
             // act
             this.mockMvc.perform(
                             MockMvcRequestBuilders
-                                    .delete("/api/doctors/{id}", doctor.getId())
+                                    .delete(ApiEndpoints.API_DOCTOR_BY_ID, doctor.getId())
                                     .with(csrf()))
-                    .andExpect(status().isNoContent());
-
-            // assert
-            // check for doctor/user entity if they still exists in the database
-            assertFalse(this.doctorRepository.existsById(doctor.getId()), "Doctor was not deleted correctly.");
-            assertFalse(this.userRepository.existsById(userDoctor.getId()), "User was not deleted correctly.");
+                    .andExpectAll(
+                            status().isNoContent(),
+                            result -> {
+                                // check for doctor/user entity if they still exist in the database
+                                assertFalse(this.doctorRepository.existsById(doctor.getId()), "Doctor was not deleted correctly.");
+                                assertFalse(this.userRepository.existsById(userDoctor.getId()), "User was not deleted correctly.");
+                            }
+                    );
         }
     }
 
     @Test
     @WithUserDetails(value = ADMIN_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldThrowAnNotFoundExceptionIfDoctorDoesNotExistWhenDeleting() throws Exception {
-        // act & assert
+        // act and assert
         this.mockMvc.perform(
                         MockMvcRequestBuilders
-                                .delete("/api/doctors/{id}", 9999)
+                                .delete(ApiEndpoints.API_DOCTOR_BY_ID, 9999)
                                 .with(csrf()))
                 .andExpect(status().isNotFound());
     }
@@ -329,7 +347,7 @@ class DoctorApiControllerTest {
         // act and assert
         this.mockMvc.perform(
                         MockMvcRequestBuilders
-                                .delete("/api/doctors/{id}", doctor.getId())
+                                .delete(ApiEndpoints.API_DOCTOR_BY_ID, doctor.getId())
                                 .with(csrf()))
                 .andExpect(status().isForbidden());
     }
@@ -339,10 +357,10 @@ class DoctorApiControllerTest {
         // arrange
         for (final Doctor doctor : this.doctors) {
             final CustomUser userDoctor = this.testHelper.getLoggedInUser(doctor.getEmail(), UserRole.DOCTOR);
-            // act & assert
+            // act and assert
             this.mockMvc.perform(
                             MockMvcRequestBuilders
-                                    .delete("/api/doctors/{id}", doctor.getId())
+                                    .delete(ApiEndpoints.API_DOCTOR_BY_ID, doctor.getId())
                                     .with(csrf()).with(user(userDoctor)))
                     .andExpect(status().isForbidden());
         }
@@ -354,10 +372,10 @@ class DoctorApiControllerTest {
         for (final Patient patient : this.patients) {
             final CustomUser userPatient = this.testHelper.getLoggedInUser(patient.getEmail(), UserRole.PATIENT);
             for (final Doctor doctor : this.doctors) {
-                // act & assert
+                // act and assert
                 this.mockMvc.perform(
                                 MockMvcRequestBuilders
-                                        .delete("/api/doctors/{id}", doctor.getId())
+                                        .delete(ApiEndpoints.API_DOCTOR_BY_ID, doctor.getId())
                                         .with(csrf()).with(user(userPatient)))
                         .andExpect(status().isForbidden());
             }

@@ -22,6 +22,7 @@ import org.springframework.test.context.ActiveProfiles;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.function.Function;
 
 import static be.kdg.prog5.hcs.TestHelper.*;
 import static be.kdg.prog5.hcs.constants.AppointmentTestConstants.*;
@@ -78,12 +79,66 @@ class AppointmentServiceTest {
         );
     }
 
+    private void assertAppointments(final List<Appointment> expected, final List<Appointment> actual, final Integer actualSize, final String description) {
+        assertAll(description,
+                () -> assertNotNull(expected, "The expected appointments should not be null"),
+                () -> assertFalse(expected.isEmpty(), "The expected appointments should not be empty"),
+                () -> assertNotNull(actual, "The actual appointments should not be null"),
+                () -> assertFalse(actual.isEmpty(), "The actual appointments should not be empty"),
+                () -> assertEquals(actualSize, actual.size(),
+                        "The number of appointments should be " + TOTAL_APPOINTMENTS + " but was " + actual.size()),
+                () -> assertEquals(new HashSet<>(expected), new HashSet<>(actual),
+                        "The appointments should be equal")
+        );
+    }
+
+    private void assertEmptyAppointments(final List<Appointment> expected, final List<Appointment> actual, final String description) {
+        assertAll(description,
+                () -> assertNotNull(expected, "The expected appointments should not be null"),
+                () -> assertTrue(expected.isEmpty(), "The expected appointments should be empty"),
+                () -> assertNotNull(actual, "The actual appointments should not be null"),
+                () -> assertTrue(actual.isEmpty(), "The actual appointments should be empty"),
+                () -> assertEquals(expected, actual, "The appointments should be both empty and equal")
+        );
+    }
+
+    private void assertAppointmentNotFound(final Integer appointmentId) {
+        assertThrows(NotFoundException.class,
+                () -> this.getAppointmentById(appointmentId),
+                "Appointment with ID " + appointmentId + " should not be found");
+    }
+
+    private void assertAppointmentFound(final Integer appointmentId) {
+        assertDoesNotThrow(() -> {
+            final Appointment appointmentFound = this.getAppointmentById(appointmentId);
+            assertNotNull(appointmentFound, "The appointment should not be null");
+            assertEquals(appointmentFound.getId(), appointmentId, "The appointment id should be " + appointmentId + " but was " + appointmentFound.getId());
+        });
+    }
+
+    private void assertAccessToAppointments(List<Appointment> listAppointments, Function<Integer, Executable> appointmentAssertion) {
+        final List<Executable> assertions = new ArrayList<>();
+
+        // Pre-checks
+        assertions.add(() -> assertNotNull(listAppointments, "The list of appointments should not be null"));
+        assertions.add(() -> assertFalse(listAppointments.isEmpty(), "The list of appointments should not be empty"));
+
+        // Dynamic checks
+        assertions.addAll(listAppointments.stream()
+                .map(app -> appointmentAssertion.apply(app.getId()))
+                .toList());
+
+        // Run all assertions at once
+        assertAll(assertions);
+    }
+
+
     // - Admin tests on search Appointments
 
     @Test
     @WithUserDetails(value = ADMIN_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldNotSearchAppointmentsWithNullParameters() {
-        // arrange & act
+        // arrange and act
         final Executable action = () -> this.searchAppointments(null);
         // Assert
         assertThrows(ConstraintViolationException.class, action);
@@ -93,12 +148,11 @@ class AppointmentServiceTest {
     @WithUserDetails(value = ADMIN_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldFindAllAppointmentsAsAdmin() {
         // Arrange
-        final List<Appointment> toBeFound = this.appointmentRepository.findAll();
+        final List<Appointment> expected = this.appointmentRepository.findAll();
         // Act
-        final List<Appointment> allAppointments = this.searchAppointments("");
+        final List<Appointment> actual = this.searchAppointments("");
         // Assert
-        assertEquals(TOTAL_APPOINTMENTS, allAppointments.size(), "The number of appointments should be " + TOTAL_APPOINTMENTS + " but was " + allAppointments.size());
-        assertEquals(new HashSet<>(toBeFound), new HashSet<>(allAppointments), "The appointments should be equal");
+        this.assertAppointments(expected, actual, TOTAL_APPOINTMENTS, "Admin should find all appointments");
     }
 
     @Test
@@ -106,15 +160,12 @@ class AppointmentServiceTest {
     void shouldFindAppointmentsByPatientNameAsAdmin() {
         // Arrange
         final Patient patient = this.patients.getFirst();
-
+        // get all appointments by patient name
         final List<Appointment> expected = this.appointmentRepository.findAllByPatientName(patient.getName());
-
         // Act
         final List<Appointment> actual = this.searchAppointments(patient.getName());
-
         // Assert
-        assertEquals(APPOINTMENTS_FIRST_PATIENT, actual.size(), "The number of appointments should be " + APPOINTMENTS_FIRST_PATIENT + " but was " + actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        this.assertAppointments(expected, actual, APPOINTMENTS_FIRST_PATIENT, "Admin should find appointments by patient name");
     }
 
     @Test
@@ -122,15 +173,12 @@ class AppointmentServiceTest {
     void shouldFindAppointmentsByPatientSurnameAsAdmin() {
         // Arrange
         final Patient patient = this.patients.get(1);
-
+        // get all appointments by patient surname
         final List<Appointment> expected = this.appointmentRepository.findAllByPatientSurname(patient.getSurname());
-
         // Act
         final List<Appointment> actual = this.searchAppointments(patient.getSurname());
-
         // Assert
-        assertEquals(APPOINTMENTS_SECOND_PATIENT, actual.size(), "The number of appointments should be " + APPOINTMENTS_SECOND_PATIENT + " but was " + actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        this.assertAppointments(expected, actual, APPOINTMENTS_SECOND_PATIENT, "Admin should find appointments by patient surname");
     }
 
     @Test
@@ -138,15 +186,12 @@ class AppointmentServiceTest {
     void shouldFindAppointmentsByPatientEmailAsAdmin() {
         // Arrange
         final Patient patient = this.patients.getLast();
-
+        // get all appointments by patient email
         final List<Appointment> expected = this.appointmentRepository.findAllByPatientEmail(patient.getEmail());
-
         // Act
         final List<Appointment> actual = this.searchAppointments(patient.getEmail());
-
         // Assert
-        assertEquals(APPOINTMENTS_THIRD_PATIENT, actual.size(), "The number of appointments should be " + APPOINTMENTS_THIRD_PATIENT + " but was " + actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        this.assertAppointments(expected, actual, APPOINTMENTS_THIRD_PATIENT, "Admin should find appointments by patient email");
     }
 
     @Test
@@ -154,15 +199,12 @@ class AppointmentServiceTest {
     void shouldFindAppointmentsByDoctorNameAsAdmin() {
         // Arrange
         final Doctor doctor = this.doctors.getFirst();
-
+        // get all appointments by doctor name
         final List<Appointment> expected = this.appointmentRepository.findAllByDoctorName(doctor.getName());
-
         // Act
         final List<Appointment> actual = this.searchAppointments(doctor.getName());
-
         // Assert
-        assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size(), "The number of appointments should be " + APPOINTMENTS_PER_DOCTOR + " but was " + actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        this.assertAppointments(expected, actual, APPOINTMENTS_PER_DOCTOR, "Admin should find appointments by doctor name");
     }
 
     @Test
@@ -170,15 +212,12 @@ class AppointmentServiceTest {
     void shouldFindAppointmentsByDoctorSurnameAsAdmin() {
         // Arrange
         final Doctor doctor = this.doctors.get(1);
-
+        // get all appointments by doctor surname
         final List<Appointment> expected = this.appointmentRepository.findAllByDoctorSurname(doctor.getSurname());
-
         // Act
         final List<Appointment> actual = this.searchAppointments(doctor.getSurname());
-
         // Assert
-        assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size(), "The number of appointments should be " + APPOINTMENTS_PER_DOCTOR + " but was " + actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        this.assertAppointments(expected, actual, APPOINTMENTS_PER_DOCTOR, "Admin should find appointments by doctor surname");
     }
 
     @Test
@@ -186,15 +225,12 @@ class AppointmentServiceTest {
     void shouldFindAppointmentsByDoctorEmailAsAdmin() {
         // Arrange
         final Doctor doctor = this.doctors.get(2);
-
+        // get all appointments by doctor email
         final List<Appointment> expected = this.appointmentRepository.findAllByDoctorEmail(doctor.getEmail());
-
         // Act
         final List<Appointment> actual = this.searchAppointments(doctor.getEmail());
-
         // Assert
-        assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size(), "The number of appointments should be " + APPOINTMENTS_PER_DOCTOR + " but was " + actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        this.assertAppointments(expected, actual, APPOINTMENTS_PER_DOCTOR, "Admin should find appointments by doctor email");
     }
 
     @Test
@@ -202,16 +238,13 @@ class AppointmentServiceTest {
     void shouldFindAppointmentsByPatientFullNameAsAdmin() {
         // Arrange
         final Patient patient = this.patients.getFirst();
-
+        // get all appointments by the patient full name
         final List<Appointment> expected = this.appointmentRepository
                 .findAllByPatientNameAndPatientSurname(patient.getName(), patient.getSurname());
-
         // Act
         final List<Appointment> actual = this.searchAppointments(patient.getName() + " " + patient.getSurname());
-
         // Assert
-        assertEquals(APPOINTMENTS_FIRST_PATIENT, actual.size(), "The number of appointments should be " + APPOINTMENTS_FIRST_PATIENT + " but was " + actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        this.assertAppointments(expected, actual, APPOINTMENTS_FIRST_PATIENT, "Admin should find appointments by patient full name");
     }
 
     @Test
@@ -219,16 +252,13 @@ class AppointmentServiceTest {
     void shouldFindAppointmentsByDoctorFullNameAsAdmin() {
         // Arrange
         final Doctor doctor = this.doctors.getFirst();
-
+        // get all appointments by doctor full name
         final List<Appointment> expected = this.appointmentRepository
                 .findAllByDoctorNameAndDoctorSurname(doctor.getName(), doctor.getSurname());
-
         // Act
         final List<Appointment> actual = this.searchAppointments(doctor.getName() + " " + doctor.getSurname());
-
         // Assert
-        assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size(), "The number of appointments should be " + APPOINTMENTS_PER_DOCTOR + " but was " + actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        this.assertAppointments(expected, actual, APPOINTMENTS_PER_DOCTOR, "Admin should find appointments by doctor full name");
     }
 
     @Test
@@ -236,15 +266,12 @@ class AppointmentServiceTest {
     void shouldFindAppointmentsByCurrentDateAsAdmin() {
         // Arrange
         final String date = this.testHelper.getCurrentDate();
-
+        // get all appointments by date (dd-mm-YYYY)
         final List<Appointment> expected = this.appointmentRepository.findByDateAppointment(date);
-
         // Act
         final List<Appointment> actual = this.searchAppointments(date);
-
         // Assert
-        assertEquals(TOTAL_APPOINTMENTS, actual.size(), "The number of appointments should be " + TOTAL_APPOINTMENTS + " but was " + actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        this.assertAppointments(expected, actual, TOTAL_APPOINTMENTS, "Admin should find appointments by current date");
     }
 
     @Test
@@ -252,15 +279,12 @@ class AppointmentServiceTest {
     void shouldFindAppointmentsByCurrentYearAsAdmin() {
         // Arrange
         final String year = this.testHelper.getCurrentYear();
-
+        // get all appointments by year (YYYY)
         final List<Appointment> expected = this.appointmentRepository.findByYear(year);
-
         // Act
         final List<Appointment> actual = this.searchAppointments(year);
-
         // Assert
-        assertEquals(TOTAL_APPOINTMENTS, actual.size(), "The number of appointments should be " + TOTAL_APPOINTMENTS + " but was " + actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        this.assertAppointments(expected, actual, TOTAL_APPOINTMENTS, "Admin should find appointments by current year");
     }
 
     @Test
@@ -268,15 +292,12 @@ class AppointmentServiceTest {
     void shouldFindAppointmentsByCurrentTimeAsAdmin() {
         // Arrange
         final String time = this.testHelper.getCurrentTime();
-
+        // get all appointments by time (hh:mm)
         final List<Appointment> expected = this.appointmentRepository.findByTime(time);
-
         // Act
         final List<Appointment> actual = this.searchAppointments(time);
-
         // Assert
-        assertEquals(TOTAL_APPOINTMENTS, actual.size(), "The number of appointments should be " + TOTAL_APPOINTMENTS + " but was " + actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        this.assertAppointments(expected, actual, TOTAL_APPOINTMENTS, "Admin should find appointments by current time");
     }
 
     @Test
@@ -284,25 +305,23 @@ class AppointmentServiceTest {
     void shouldFindAppointmentsByLocationAsAdmin() {
         // Arrange
         final String location = this.appointments.getFirst().getLocation();
-
+        // get all appointments by location
         final List<Appointment> expected = this.appointmentRepository.findByLocation(location);
-
         // Act
         final List<Appointment> actual = this.searchAppointments(location);
-
         // Assert
-        assertEquals(APPOINTMENT_PER_LOCATION, actual.size(), "The number of appointments should be " + APPOINTMENT_PER_LOCATION + " but was " + actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        this.assertAppointments(expected, actual, APPOINTMENT_PER_LOCATION, "Admin should find appointments by location");
     }
 
     @Test
     @WithUserDetails(value = ADMIN_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldNotFindAnAppointmentAsAdmin() {
+        // Arrange
+        final List<Appointment> expected = this.appointmentRepository.searchAllAppointments("zxczxc");
         // Act
-        final List<Appointment> emptyAppointments = this.searchAppointments("asd");
-
+        final List<Appointment> emptyAppointments = this.searchAppointments("zxczxc");
         // Assert
-        assertTrue(emptyAppointments.isEmpty(), "The appointments should be empty");
+        this.assertEmptyAppointments(expected, emptyAppointments, "Admin should not find an appointment");
     }
 
     // -- Doctor tests on searching appointments --
@@ -312,15 +331,12 @@ class AppointmentServiceTest {
     void shouldFindAllAppointmentConnectedToDoctor() {
         // Arrange
         final Doctor doctor = this.doctors.getFirst();
-
-        final List<Appointment> toBeFound = this.appointmentRepository.getAppointmentByDoctor(doctor);
-
+        // get all the doctor's appointments
+        final List<Appointment> expected = this.appointmentRepository.getAppointmentByDoctor(doctor);
         // Act
-        final List<Appointment> appointments = this.searchAppointments("");
-
+        final List<Appointment> actual = this.searchAppointments("");
         // Assert
-        assertEquals(APPOINTMENTS_PER_DOCTOR, appointments.size(), "The number of appointments should be " + APPOINTMENTS_PER_DOCTOR + " but was " + appointments.size());
-        assertEquals(new HashSet<>(toBeFound), new HashSet<>(appointments), "The appointments should be equal");
+        this.assertAppointments(expected, actual, APPOINTMENTS_PER_DOCTOR, "Doctor should find all connected appointments");
     }
 
     @Test
@@ -329,16 +345,12 @@ class AppointmentServiceTest {
         // Arrange
         final Doctor doctor = this.doctors.getFirst();
         final Patient patient = this.patients.getFirst();
-
-        // Get the appointments from the repository related to a patient name and doctor to be compared
+        // get all doctor's appointments with the patient name
         final List<Appointment> expected = this.appointmentRepository.findAllByPatientNameAndDoctor(patient.getName(), doctor);
-
         // Act
         final List<Appointment> actual = this.searchAppointments(patient.getName());
-
         // Assert
-        assertEquals(SINGLE_APPOINTMENT, actual.size(), "The number of appointments should be " + SINGLE_APPOINTMENT + " but was " + actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        this.assertAppointments(expected, actual, SINGLE_APPOINTMENT, "Doctor should find appointments by patient name");
     }
 
     @Test
@@ -347,16 +359,12 @@ class AppointmentServiceTest {
         // Arrange
         final Doctor doctor = this.doctors.getFirst();
         final Patient patient = this.patients.getLast();
-
-        // Get the appointments from the repository related to a patient name and doctor to be compared
+        // get all doctor's appointments with the patient name (not present)
         final List<Appointment> expected = this.appointmentRepository.findAllByPatientNameAndDoctor(patient.getName(), doctor);
-
         // Act
         final List<Appointment> actual = this.searchAppointments(patient.getName());
-
         // Assert
-        assertTrue(actual.isEmpty(), "The appointments should be empty");
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        this.assertEmptyAppointments(expected, actual, "Doctor should not find appointments by patient name");
     }
 
     @Test
@@ -365,16 +373,13 @@ class AppointmentServiceTest {
         // Arrange
         final Doctor doctor = this.doctors.getFirst();
         final Patient patient = this.patients.getFirst();
-
+        // get all doctor's appointments with the patient surname
         final List<Appointment> expected = this.appointmentRepository
                 .findAllByPatientSurnameAndDoctor(patient.getSurname(), doctor);
-
         // Act
         final List<Appointment> actual = this.searchAppointments(patient.getSurname());
-
         // Assert
-        assertEquals(SINGLE_APPOINTMENT, actual.size(), "The number of appointments should be " + SINGLE_APPOINTMENT + " but was " + actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        this.assertAppointments(expected, actual, SINGLE_APPOINTMENT, "Doctor should find appointments by patient surname");
     }
 
     @Test
@@ -383,16 +388,13 @@ class AppointmentServiceTest {
         // Arrange
         final Doctor doctor = this.doctors.getFirst();
         final Patient patient = this.patients.getLast();
-
+        // get all doctor's appointments with patient surname (not present)
         final List<Appointment> expected = this.appointmentRepository
                 .findAllByPatientSurnameAndDoctor(patient.getSurname(), doctor);
-
         // Act
         final List<Appointment> actual = this.searchAppointments(patient.getSurname());
-
         // Assert
-        assertTrue(actual.isEmpty(), "The appointments should be empty");
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        this.assertEmptyAppointments(expected, actual, "Doctor should not find appointments by patient surname");
     }
 
     @Test
@@ -401,15 +403,12 @@ class AppointmentServiceTest {
         // Arrange
         final Doctor doctor = this.doctors.getFirst();
         final Patient patient = this.patients.getFirst();
-
+        // get all doctor's appointments with patient email
         final List<Appointment> expected = this.appointmentRepository.findAllByPatientEmailAndDoctor(patient.getEmail(), doctor);
-
         // Act
         final List<Appointment> actual = this.searchAppointments(patient.getEmail());
-
         // Assert
-        assertEquals(SINGLE_APPOINTMENT, actual.size(), "The number of appointments should be " + SINGLE_APPOINTMENT + " but was " + actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        this.assertAppointments(expected, actual, SINGLE_APPOINTMENT, "Doctor should find appointments by patient email");
     }
 
     @Test
@@ -418,15 +417,12 @@ class AppointmentServiceTest {
         // Arrange
         final Doctor doctor = this.doctors.getFirst();
         final Patient patient = this.patients.getLast();
-
+        // get all doctor's appointments with patient email (not present)
         final List<Appointment> expected = this.appointmentRepository.findAllByPatientEmailAndDoctor(patient.getEmail(), doctor);
-
         // Act
         final List<Appointment> actual = this.searchAppointments(patient.getEmail());
-
         // Assert
-        assertTrue(actual.isEmpty(), "The appointments should be empty");
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        this.assertEmptyAppointments(expected, actual, "Doctor should not find appointments by patient email");
     }
 
     @Test
@@ -434,14 +430,12 @@ class AppointmentServiceTest {
     void shouldFindAppointmentsByDoctorNameAsDoctor() {
         // Arrange
         final Doctor doctor = this.doctors.getFirst();
+        // get all doctor's appointments by doctor name
         final List<Appointment> expected = this.appointmentRepository.findAllByDoctorNameAndDoctor(doctor.getName(), doctor);
-
         // Act
         final List<Appointment> actual = this.searchAppointments(doctor.getName());
-
         // Assert
-        assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size(), "The number of appointments should be " + APPOINTMENTS_PER_DOCTOR + " but was " + actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        this.assertAppointments(expected, actual, APPOINTMENTS_PER_DOCTOR, "Doctor should find appointments by doctor name");
     }
 
     @Test
@@ -450,15 +444,12 @@ class AppointmentServiceTest {
         // Arrange
         final Doctor doctor = this.doctors.getFirst();
         final Doctor anotherDoctor = this.doctors.getLast();
-
+        // get all doctor's appointments by another doctor's name (not present)
         final List<Appointment> expected = this.appointmentRepository.findAllByDoctorNameAndDoctor(anotherDoctor.getName(), doctor);
-
         // Act
         final List<Appointment> actual = this.searchAppointments(anotherDoctor.getName());
-
         // Assert
-        assertTrue(actual.isEmpty(), "The appointments should be empty");
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        this.assertEmptyAppointments(expected, actual, "Doctor should not find appointments by doctor name");
     }
 
     @Test
@@ -466,14 +457,12 @@ class AppointmentServiceTest {
     void shouldFindAppointmentsByDoctorSurnameAsDoctor() {
         // Arrange
         final Doctor doctor = this.doctors.getFirst();
+        // get all doctor's appointments by doctor surname
         final List<Appointment> expected = this.appointmentRepository.findAllByDoctorSurnameAndDoctor(doctor.getSurname(), doctor);
-
         // Act
         final List<Appointment> actual = this.searchAppointments(doctor.getSurname());
-
         // Assert
-        assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size(), "The number of appointments should be " + APPOINTMENTS_PER_DOCTOR + " but was " + actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        this.assertAppointments(expected, actual, APPOINTMENTS_PER_DOCTOR, "Doctor should find appointments by doctor surname");
     }
 
     @Test
@@ -482,15 +471,12 @@ class AppointmentServiceTest {
         // Arrange
         final Doctor doctor = this.doctors.getFirst();
         final Doctor anotherDoctor = this.doctors.getLast();
-
+        // get all doctor's appointments by another doctor's surname (not present)
         final List<Appointment> expected = this.appointmentRepository.findAllByDoctorSurnameAndDoctor(anotherDoctor.getSurname(), doctor);
-
         // Act
         final List<Appointment> actual = this.searchAppointments(anotherDoctor.getSurname());
-
         // Assert
-        assertTrue(actual.isEmpty(), "The appointments should be empty");
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        this.assertEmptyAppointments(expected, actual, "Doctor should not find appointments by doctor surname");
     }
 
     @Test
@@ -498,14 +484,12 @@ class AppointmentServiceTest {
     void shouldFindAppointmentsByDoctorEmailAsDoctor() {
         // Arrange
         final Doctor doctor = this.doctors.getFirst();
+        // get all doctor's appointments by doctor email
         final List<Appointment> expected = this.appointmentRepository.findAllByDoctorEmailAndDoctor(doctor.getEmail(), doctor);
-
         // Act
         final List<Appointment> actual = this.searchAppointments(doctor.getEmail());
-
         // Assert
-        assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size(), "The number of appointments should be " + APPOINTMENTS_PER_DOCTOR + " but was " + actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        this.assertAppointments(expected, actual, APPOINTMENTS_PER_DOCTOR, "Doctor should find appointments by doctor email");
     }
 
     @Test
@@ -514,15 +498,12 @@ class AppointmentServiceTest {
         // Arrange
         final Doctor doctor = this.doctors.getFirst();
         final Doctor anotherDoctor = this.doctors.getLast();
-
+        // get all doctor's appointments by another doctor's email (not present)
         final List<Appointment> expected = this.appointmentRepository.findAllByDoctorEmailAndDoctor(anotherDoctor.getEmail(), doctor);
-
         // Act
         final List<Appointment> actual = this.searchAppointments(anotherDoctor.getEmail());
-
         // Assert
-        assertTrue(actual.isEmpty(), "The appointments should be empty");
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        this.assertEmptyAppointments(expected, actual, "Doctor should not find appointments by doctor email");
     }
 
     @Test
@@ -531,16 +512,13 @@ class AppointmentServiceTest {
         // Arrange
         final Doctor doctor = this.doctors.getFirst();
         final Patient patient = this.patients.getFirst();
-
+        // get all doctor's appointments by the patient's full name
         final List<Appointment> expected = this.appointmentRepository
                 .findAllByPatientNameAndPatientSurnameAndDoctor(patient.getName(), patient.getSurname(), doctor);
-
         // Act
         final List<Appointment> actual = this.searchAppointments(patient.getName() + " " + patient.getSurname());
-
         // Assert
-        assertEquals(SINGLE_APPOINTMENT, actual.size(), "The number of appointments should be " + SINGLE_APPOINTMENT + " but was " + actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        this.assertAppointments(expected, actual, SINGLE_APPOINTMENT, "Doctor should find appointments by patient full name");
     }
 
     @Test
@@ -549,16 +527,13 @@ class AppointmentServiceTest {
         // Arrange
         final Doctor doctor = this.doctors.getFirst();
         final Patient patient = this.patients.getLast();
-
+        // get all doctor's appointments by the patient's full name (not present)
         final List<Appointment> expected = this.appointmentRepository
                 .findAllByPatientNameAndPatientSurnameAndDoctor(patient.getName(), patient.getSurname(), doctor);
-
         // Act
         final List<Appointment> actual = this.searchAppointments(patient.getName() + " " + patient.getSurname());
-
         // Assert
-        assertTrue(actual.isEmpty(), "The appointments should be empty");
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        this.assertEmptyAppointments(expected, actual, "Doctor should not find appointments by patient full name");
     }
 
     @Test
@@ -566,16 +541,13 @@ class AppointmentServiceTest {
     void shouldFindAppointmentsByDoctorFullNameAsDoctor() {
         // Arrange
         final Doctor doctor = this.doctors.getFirst();
-
+        // get all doctor's appointments by the doctor's full name
         final List<Appointment> expected = this.appointmentRepository
                 .findAllByDoctorNameAndDoctorSurnameAndDoctor(doctor.getName(), doctor.getSurname(), doctor);
-
         // Act
         final List<Appointment> actual = this.searchAppointments(doctor.getName() + " " + doctor.getSurname());
-
         // Assert
-        assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size(), "The number of appointments should be " + APPOINTMENTS_PER_DOCTOR + " but was " + actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        this.assertAppointments(expected, actual, APPOINTMENTS_PER_DOCTOR, "Doctor should find appointments by doctor full name");
     }
 
     @Test
@@ -584,16 +556,13 @@ class AppointmentServiceTest {
         // Arrange
         final Doctor doctor = this.doctors.getFirst();
         final Doctor anotherDoctor = this.doctors.getLast();
-
+        // get all doctor's appointments by another doctor's full name (not present)
         final List<Appointment> expected = this.appointmentRepository
                 .findAllByDoctorNameAndDoctorSurnameAndDoctor(anotherDoctor.getName(), anotherDoctor.getSurname(), doctor);
-
         // Act
         final List<Appointment> actual = this.searchAppointments(anotherDoctor.getName() + " " + anotherDoctor.getSurname());
-
         // Assert
-        assertTrue(actual.isEmpty(), "The appointments should be empty");
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        this.assertEmptyAppointments(expected, actual, "Doctor should not find appointments of another doctor full name");
     }
 
     @Test
@@ -602,15 +571,12 @@ class AppointmentServiceTest {
         // Arrange
         final String date = this.testHelper.getCurrentDate();
         final Doctor doctor = this.doctors.getFirst();
-
+        // get all appointments by current date (dd-mm-YYYY) for the doctor
         final List<Appointment> expected = this.appointmentRepository.findByDateAppointmentAndDoctor(date, doctor);
-
         // Act
         final List<Appointment> actual = this.searchAppointments(date);
-
         // Assert
-        assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size(), "The number of appointments should be " + APPOINTMENTS_PER_DOCTOR + " but was " + actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        this.assertAppointments(expected, actual, APPOINTMENTS_PER_DOCTOR, "Doctor should find appointments by current date");
     }
 
     @Test
@@ -619,15 +585,12 @@ class AppointmentServiceTest {
         // Arrange
         final String year = this.testHelper.getCurrentYear();
         final Doctor doctor = this.doctors.getFirst();
-
+        // get all appointments by current year (YYYY) for the doctor
         final List<Appointment> expected = this.appointmentRepository.findByYearAndDoctor(year, doctor);
-
         // Act
         final List<Appointment> actual = this.searchAppointments(year);
-
         // Assert
-        assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size(), "The number of appointments should be " + APPOINTMENTS_PER_DOCTOR + " but was " + actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        this.assertAppointments(expected, actual, APPOINTMENTS_PER_DOCTOR, "Doctor should find appointments by current year");
     }
 
     @Test
@@ -636,15 +599,12 @@ class AppointmentServiceTest {
         // Arrange
         final String time = this.testHelper.getCurrentTime();
         final Doctor doctor = this.doctors.getFirst();
-
+        // get all appointments by current time (hh:mm) for the doctor
         final List<Appointment> expected = this.appointmentRepository.findByTimeAndDoctor(time, doctor);
-
         // Act
         final List<Appointment> actual = this.searchAppointments(time);
-
         // Assert
-        assertEquals(APPOINTMENTS_PER_DOCTOR, actual.size(), "The number of appointments should be " + APPOINTMENTS_PER_DOCTOR + " but was " + actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        this.assertAppointments(expected, actual, APPOINTMENTS_PER_DOCTOR, "Doctor should find appointments by current time");
     }
 
     @Test
@@ -653,15 +613,12 @@ class AppointmentServiceTest {
         // Arrange
         final String location = this.appointments.getFirst().getLocation();
         final Doctor doctor = this.doctors.getFirst();
-
+        // get all appointments by location for the doctor
         final List<Appointment> expected = this.appointmentRepository.findByLocationAndDoctor(location, doctor);
-
         // Act
         final List<Appointment> actual = this.searchAppointments(location);
-
         // Assert
-        assertEquals(APPOINTMENT_PER_LOCATION, actual.size(), "The number of appointments should be " + APPOINTMENT_PER_LOCATION + " but was " + actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        this.assertAppointments(expected, actual, APPOINTMENT_PER_LOCATION, "Doctor should find appointments by location");
     }
 
     @Test
@@ -670,25 +627,21 @@ class AppointmentServiceTest {
         // Arrange
         final String location = this.appointments.getLast().getLocation();
         final Doctor doctor = this.doctors.getFirst();
-
+        // get all appointments by location for the doctor (not present)
         final List<Appointment> expected = this.appointmentRepository.findByLocationAndDoctor(location, doctor);
-
         // Act
         final List<Appointment> actual = this.searchAppointments(location);
-
         // Assert
-        assertTrue(actual.isEmpty(), "The appointments should be empty");
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        this.assertEmptyAppointments(expected, actual, "Doctor should not find appointments by location");
     }
 
     @Test
     @WithUserDetails(value = DOCTOR_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldNotFindAnAppointmentAsDoctor() {
         // Act
-        final List<Appointment> appointments = this.searchAppointments("asd");
-
+        final List<Appointment> actual = this.searchAppointments("xasd1231231");
         // Assert
-        assertTrue(appointments.isEmpty(), "The appointments should be empty");
+        assertTrue(actual.isEmpty(), "The appointments should be empty");
     }
 
     // -- Patient tests on appointment search --
@@ -698,397 +651,316 @@ class AppointmentServiceTest {
     void shouldFindAllAppointmentConnectedToPatient() {
         // Arrange
         final Patient patient = this.patients.getFirst();
-
-        final List<Appointment> toBeFound = this.appointmentRepository
-                .getAppointmentByPatient(patient);
-
+        // get all the patient's appointments
+        final List<Appointment> expected = this.appointmentRepository.getAppointmentByPatient(patient);
         // Act
-        final List<Appointment> appointments = this.searchAppointments("");
-
+        final List<Appointment> actual = this.searchAppointments("");
         // Assert
-        assertEquals(APPOINTMENTS_FIRST_PATIENT, appointments.size(), "The number of appointments should be " + APPOINTMENTS_FIRST_PATIENT + " but was " + appointments.size());
-        assertEquals(new HashSet<>(toBeFound), new HashSet<>(appointments), "The appointments should be equal");
+        this.assertAppointments(expected, actual, APPOINTMENTS_FIRST_PATIENT, "Patient should find all connected appointments");
     }
 
     @Test
     @WithUserDetails(value = PATIENT_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldFindAppointmentsByPatientNameAsPatient() {
-        // Arrange
+        // arrange
         final Patient patient = this.patients.getFirst();
-
+        // get all patient's appointments by patient name
         final List<Appointment> expected = this.appointmentRepository.findAllByPatientNameAndPatient(patient.getName(), patient);
-
-        // Act
+        // act
         final List<Appointment> actual = this.searchAppointments(patient.getName());
-
-        // Assert
-        assertEquals(APPOINTMENTS_FIRST_PATIENT, actual.size(), "The number of appointments should be " + APPOINTMENTS_FIRST_PATIENT + " but was " + actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        // assert
+        this.assertAppointments(expected, actual, APPOINTMENTS_FIRST_PATIENT, "Patient should find appointments by patient name");
     }
 
     @Test
     @WithUserDetails(value = PATIENT_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldNotFindAppointmentsByPatientNameAsPatient() {
-        // Arrange
+        // arrange
         final Patient patient = this.patients.getFirst();
         final Patient anotherPatient = this.patients.getLast();
-
-        final List<Appointment> expected = this.appointmentRepository
-                .findAllByPatientNameAndPatient(anotherPatient.getName(), patient);
-
-        // Act
+        // get all patient's appointments by another patient's name (not present)
+        final List<Appointment> expected = this.appointmentRepository.findAllByPatientNameAndPatient(anotherPatient.getName(), patient);
+        // act
         final List<Appointment> actual = this.searchAppointments(anotherPatient.getName());
-
-        // Assert
-        assertTrue(actual.isEmpty(), "The appointments should be empty");
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        // assert
+        this.assertEmptyAppointments(expected, actual, "Patient should not find appointments by another patient name");
     }
 
     @Test
     @WithUserDetails(value = PATIENT_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldFindAppointmentsByPatientSurnameAsPatient() {
-        // Arrange
+        // arrange
         final Patient patient = this.patients.getFirst();
-
-        final List<Appointment> expected = this.appointmentRepository
-                .findAllByPatientSurnameAndPatient(patient.getSurname(), patient);
-
-        // Act
+        // get all patient's appointments by patient surname
+        final List<Appointment> expected = this.appointmentRepository.findAllByPatientSurnameAndPatient(patient.getSurname(), patient);
+        // act
         final List<Appointment> actual = this.searchAppointments(patient.getSurname());
-
-        // Assert
-        assertEquals(APPOINTMENTS_FIRST_PATIENT, actual.size(), "The number of appointments should be " + APPOINTMENTS_FIRST_PATIENT + " but was " + actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        // assert
+        this.assertAppointments(expected, actual, APPOINTMENTS_FIRST_PATIENT, "Patient should find appointments by patient surname");
     }
 
     @Test
     @WithUserDetails(value = PATIENT_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldNotFindAppointmentsByPatientSurnameAsPatient() {
-        // Arrange
+        // arrange
         final Patient patient = this.patients.getFirst();
         final Patient anotherPatient = this.patients.getLast();
-
-        final List<Appointment> expected = this.appointmentRepository
-                .findAllByPatientSurnameAndPatient(anotherPatient.getSurname(), patient);
-
-        // Act
+        // get all patient's appointments by another patient's surname (not present)
+        final List<Appointment> expected = this.appointmentRepository.findAllByPatientSurnameAndPatient(anotherPatient.getSurname(), patient);
+        // act
         final List<Appointment> actual = this.searchAppointments(anotherPatient.getSurname());
-
-        // Assert
-        assertTrue(actual.isEmpty(), "The appointments should be empty");
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        // assert
+        this.assertEmptyAppointments(expected, actual, "Patient should not find appointments by another patient surname");
     }
 
     @Test
     @WithUserDetails(value = PATIENT_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldFindAppointmentsByPatientEmailAsPatient() {
-        // Arrange
+        // arrange
         final Patient patient = this.patients.getFirst();
-
-        final List<Appointment> expected = this.appointmentRepository
-                .findAllByPatientEmailAndPatient(patient.getEmail(), patient);
-
-        // Act
+        // get all patient's appointments by patient email
+        final List<Appointment> expected = this.appointmentRepository.findAllByPatientEmailAndPatient(patient.getEmail(), patient);
+        // act
         final List<Appointment> actual = this.searchAppointments(patient.getEmail());
-
-        // Assert
-        assertEquals(APPOINTMENTS_FIRST_PATIENT, actual.size(), "The number of appointments should be " + APPOINTMENTS_FIRST_PATIENT + " but was " + actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        // assert
+        this.assertAppointments(expected, actual, APPOINTMENTS_FIRST_PATIENT, "Patient should find appointments by patient email");
     }
 
     @Test
     @WithUserDetails(value = PATIENT_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldNotFindAppointmentsByPatientEmailAsPatient() {
-        // Arrange
+        // arrange
         final Patient patient = this.patients.getFirst();
         final Patient anotherPatient = this.patients.getLast();
-
-        final List<Appointment> expected = this.appointmentRepository
-                .findAllByPatientEmailAndPatient(anotherPatient.getEmail(), patient);
-
-        // Act
+        // get all patient's appointments by another patient's email (not present)
+        final List<Appointment> expected = this.appointmentRepository.findAllByPatientEmailAndPatient(anotherPatient.getEmail(), patient);
+        // act
         final List<Appointment> actual = this.searchAppointments(anotherPatient.getEmail());
-
-        // Assert
-        assertTrue(actual.isEmpty(), "The appointments should be empty");
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        // assert
+        this.assertEmptyAppointments(expected, actual, "Patient should not find appointments by another patient email");
     }
 
     @Test
     @WithUserDetails(value = PATIENT_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldFindAppointmentsByDoctorNameAsPatient() {
-        // Arrange
+        // arrange
         final Patient patient = this.patients.getFirst();
         final Doctor doctor = this.doctors.getFirst();
-
+        // get all patient's appointments by doctor name
         final List<Appointment> expected = this.appointmentRepository.findAllByDoctorNameAndPatient(doctor.getName(), patient);
-
-        // Act
+        // act
         final List<Appointment> actual = this.searchAppointments(doctor.getName());
-
-        // Assert
-        assertEquals(SINGLE_APPOINTMENT, actual.size(), "The number of appointments should be " + SINGLE_APPOINTMENT + " but was " + actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        // assert
+        this.assertAppointments(expected, actual, SINGLE_APPOINTMENT, "Patient should find appointments by doctor name");
     }
 
     @Test
     @WithUserDetails(value = PATIENT_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldNotFindAppointmentsByDoctorNameAsPatient() {
-        // Arrange
+        // arrange
         final Patient patient = this.patients.getFirst();
         final Doctor doctor = this.doctors.getLast();
-
+        // get all patient's appointments by another doctor's name (not present)
         final List<Appointment> expected = this.appointmentRepository.findAllByDoctorNameAndPatient(doctor.getName(), patient);
-
-        // Act
+        // act
         final List<Appointment> actual = this.searchAppointments(doctor.getName());
-
-        // Assert
-        assertTrue(actual.isEmpty(), "The appointments should be empty");
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        // assert
+        this.assertEmptyAppointments(expected, actual, "Patient should not find appointments by another doctor name");
     }
 
     @Test
     @WithUserDetails(value = PATIENT_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldFindAppointmentsByDoctorSurnameAsPatient() {
-        // Arrange
+        // arrange
         final Patient patient = this.patients.getFirst();
         final Doctor doctor = this.doctors.getFirst();
-
-        final List<Appointment> expected = this.appointmentRepository
-                .findAllByDoctorSurnameAndPatient(doctor.getSurname(), patient);
-
-        // Act
+        // get all patient's appointments by doctor surname
+        final List<Appointment> expected = this.appointmentRepository.findAllByDoctorSurnameAndPatient(doctor.getSurname(), patient);
+        // act
         final List<Appointment> actual = this.searchAppointments(doctor.getSurname());
-
-        // Assert
-        assertEquals(SINGLE_APPOINTMENT, actual.size(), "The number of appointments should be " + SINGLE_APPOINTMENT + " but was " + actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        // assert
+        this.assertAppointments(expected, actual, SINGLE_APPOINTMENT, "Patient should find appointments by doctor surname");
     }
 
     @Test
     @WithUserDetails(value = PATIENT_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldNotFindAppointmentsByDoctorSurnameAsPatient() {
-        // Arrange
+        // arrange
         final Patient patient = this.patients.getFirst();
         final Doctor doctor = this.doctors.getLast();
-
-        final List<Appointment> expected = this.appointmentRepository
-                .findAllByDoctorSurnameAndPatient(doctor.getSurname(), patient);
-
-        // Act
+        // get all patient's appointments by another doctor's surname (not present)
+        final List<Appointment> expected = this.appointmentRepository.findAllByDoctorSurnameAndPatient(doctor.getSurname(), patient);
+        // act
         final List<Appointment> actual = this.searchAppointments(doctor.getSurname());
-
-        // Assert
-        assertTrue(actual.isEmpty(), "The appointments should be empty");
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        this.assertEmptyAppointments(expected, actual, "Patient should not find appointments by another doctor surname");
     }
 
     @Test
     @WithUserDetails(value = PATIENT_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldFindAppointmentsByDoctorEmailAsPatient() {
-        // Arrange
+        // arrange
         final Patient patient = this.patients.getFirst();
         final Doctor doctor = this.doctors.getFirst();
-
+        // get all patient's appointments by doctor email
         final List<Appointment> expected = this.appointmentRepository.findAllByDoctorEmailAndPatient(doctor.getEmail(), patient);
-
-        // Act
+        // act
         final List<Appointment> actual = this.searchAppointments(doctor.getEmail());
-
-        // Assert
-        assertEquals(SINGLE_APPOINTMENT, actual.size(), "The number of appointments should be " + SINGLE_APPOINTMENT + " but was " + actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        // assert
+        this.assertAppointments(expected, actual, SINGLE_APPOINTMENT, "Patient should find appointments by doctor email");
     }
 
     @Test
     @WithUserDetails(value = PATIENT_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldNotFindAppointmentsByDoctorEmailAsPatient() {
-        // Arrange
+        // arrange
         final Patient patient = this.patients.getFirst();
         final Doctor doctor = this.doctors.getLast();
-
+        // get all patient's appointments by another doctor's email (not present)
         final List<Appointment> expected = this.appointmentRepository.findAllByDoctorEmailAndPatient(doctor.getEmail(), patient);
-
-        // Act
+        // act
         final List<Appointment> actual = this.searchAppointments(doctor.getEmail());
-
-        // Assert
-        assertTrue(actual.isEmpty(), "The appointments should be empty");
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        // assert
+        this.assertEmptyAppointments(expected, actual, "Patient should not find appointments by another doctor email");
     }
 
     @Test
     @WithUserDetails(value = PATIENT_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldFindAppointmentsByPatientFullNameAsPatient() {
-        // Arrange
+        // arrange
         final Patient patient = this.patients.getFirst();
-
-        final List<Appointment> expected = this.appointmentRepository
-                .findAllByPatientNameAndPatientSurnameAndPatient(patient.getName(), patient.getSurname(), patient);
-
-        // Act
+        // get all patient's appointments by the patient full name
+        final List<Appointment> expected = this.appointmentRepository.findAllByPatientNameAndPatientSurnameAndPatient(patient.getName(), patient.getSurname(), patient);
+        // act
         final List<Appointment> actual = this.searchAppointments(patient.getName() + " " + patient.getSurname());
-
-        // Assert
-        assertEquals(APPOINTMENTS_FIRST_PATIENT, actual.size(), "The number of appointments should be " + APPOINTMENTS_FIRST_PATIENT + " but was " + actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        // assert
+        this.assertAppointments(expected, actual, APPOINTMENTS_FIRST_PATIENT, "Patient should find appointments by patient full name");
     }
 
     @Test
     @WithUserDetails(value = PATIENT_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldNotFindAppointmentsByPatientFullNameAsPatient() {
-        // Arrange
+        // arrange
         final Patient patient = this.patients.getFirst();
         final Patient anotherPatient = this.patients.getLast();
-
-        final List<Appointment> expected = this.appointmentRepository
-                .findAllByPatientNameAndPatientSurnameAndPatient(anotherPatient.getName(), anotherPatient.getSurname(), patient);
-
-        // Act
+        // get all patient's appointments by another patient's full name (not present)
+        final List<Appointment> expected = this.appointmentRepository.findAllByPatientNameAndPatientSurnameAndPatient(anotherPatient.getName(), anotherPatient.getSurname(), patient);
+        // act
         final List<Appointment> actual = this.searchAppointments(anotherPatient.getName() + " " + anotherPatient.getSurname());
-
-        // Assert
-        assertTrue(actual.isEmpty(), "The appointments should be empty");
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        // assert
+        this.assertEmptyAppointments(expected, actual, "Patient should not find appointments by another patient full name");
     }
 
     @Test
     @WithUserDetails(value = PATIENT_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldFindAppointmentsByDoctorFullNameAsPatient() {
-        // Arrange
+        // arrange
         final Patient patient = this.patients.getFirst();
         final Doctor doctor = this.doctors.getFirst();
-
-        final List<Appointment> expected = this.appointmentRepository
-                .findAllByDoctorNameAndDoctorSurnameAndPatient(doctor.getName(), doctor.getSurname(), patient);
-
-        // Act
+        // get all patient's appointments by the doctor's full name
+        final List<Appointment> expected = this.appointmentRepository.findAllByDoctorNameAndDoctorSurnameAndPatient(doctor.getName(), doctor.getSurname(), patient);
+        // act
         final List<Appointment> actual = this.searchAppointments(doctor.getName() + " " + doctor.getSurname());
-
-        // Assert
-        assertEquals(SINGLE_APPOINTMENT, actual.size(), "The number of appointments should be " + SINGLE_APPOINTMENT + " but was " + actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        // assert
+        this.assertAppointments(expected, actual, SINGLE_APPOINTMENT, "Patient should find appointments by doctor full name");
     }
 
     @Test
     @WithUserDetails(value = PATIENT_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldNotFindAppointmentsByDoctorFullNameAsPatient() {
-        // Arrange
+        // arrange
         final Patient patient = this.patients.getFirst();
         final Doctor doctor = this.doctors.getLast();
-
-        final List<Appointment> expected = this.appointmentRepository
-                .findAllByDoctorNameAndDoctorSurnameAndPatient(doctor.getName(), doctor.getSurname(), patient);
-
-        // Act
+        // get all patient's appointments by another doctor's full name (not present)
+        final List<Appointment> expected = this.appointmentRepository.findAllByDoctorNameAndDoctorSurnameAndPatient(doctor.getName(), doctor.getSurname(), patient);
+        // act
         final List<Appointment> actual = this.searchAppointments(doctor.getName() + " " + doctor.getSurname());
-
-        // Assert
-        assertTrue(actual.isEmpty(), "The appointments should be empty");
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        // assert
+        this.assertEmptyAppointments(expected, actual, "Patient should not find appointments by another doctor full name");
     }
 
     @Test
     @WithUserDetails(value = PATIENT_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldFindAppointmentsByCurrentDateAsPatient() {
-        // Arrange
+        // arrange
         final String date = this.testHelper.getCurrentDate();
         final Patient patient = this.patients.getFirst();
-
+        // get all appointments by the current date (dd-mm-YYYY) for the patient
         final List<Appointment> expected = this.appointmentRepository.findByDateAppointmentAndPatient(date, patient);
-
-        // Act
+        // act
         final List<Appointment> actual = this.searchAppointments(date);
-
-        // Assert
-        assertEquals(APPOINTMENTS_FIRST_PATIENT, actual.size(), "The number of appointments should be " + APPOINTMENTS_FIRST_PATIENT + " but was " + actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        // assert
+        this.assertAppointments(expected, actual, APPOINTMENTS_FIRST_PATIENT, "Patient should find appointments by current date");
     }
 
     @Test
     @WithUserDetails(value = PATIENT_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldFindAppointmentsByCurrentYearAsPatient() {
-        // Arrange
+        // arrange
         final String year = this.testHelper.getCurrentYear();
         final Patient patient = this.patients.getFirst();
-
+        // get all appointments by the current year (YYYY) for the patient
         final List<Appointment> expected = this.appointmentRepository.findByYearAndPatient(year, patient);
-
-        // Act
+        // act
         final List<Appointment> actual = this.searchAppointments(year);
-
-        // Assert
-        assertEquals(APPOINTMENTS_FIRST_PATIENT, actual.size(), "The number of appointments should be " + APPOINTMENTS_FIRST_PATIENT + " but was " + actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        // assert
+        this.assertAppointments(expected, actual, APPOINTMENTS_FIRST_PATIENT, "Patient should find appointments by current year");
     }
 
     @Test
     @WithUserDetails(value = PATIENT_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldFindAppointmentsByCurrentTimeAsPatient() {
-        // Arrange
+        // arrange
         final String time = this.testHelper.getCurrentTime();
         final Patient patient = this.patients.getFirst();
-
+        // get all appointments by current time (hh:mm) for the patient
         final List<Appointment> expected = this.appointmentRepository.findByTimeAndPatient(time, patient);
-
-        // Act
+        // act
         final List<Appointment> actual = this.searchAppointments(time);
-
-        // Assert
-        assertEquals(APPOINTMENTS_FIRST_PATIENT, actual.size(), "The number of appointments should be " + APPOINTMENTS_FIRST_PATIENT + " but was " + actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        // assert
+        this.assertAppointments(expected, actual, APPOINTMENTS_FIRST_PATIENT, "Patient should find appointments by current time");
     }
 
     @Test
     @WithUserDetails(value = PATIENT_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldFindAppointmentsByLocationAsPatient() {
-        // Arrange
+        // arrange
         final String location = this.appointments.getFirst().getLocation();
         final Patient patient = this.patients.getFirst();
-
+        // get all appointments by location for the patient
         final List<Appointment> expected = this.appointmentRepository.findByLocationAndPatient(location, patient);
-
-        // Act
+        // act
         final List<Appointment> actual = this.searchAppointments(location);
-
-        // Assert
-        assertEquals(SINGLE_APPOINTMENT, actual.size(), "The number of appointments should be " + SINGLE_APPOINTMENT + " but was " + actual.size());
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        // assert
+        this.assertAppointments(expected, actual, SINGLE_APPOINTMENT, "Patient should find appointments by location");
     }
 
     @Test
     @WithUserDetails(value = PATIENT_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldNotFindAppointmentsByLocationAsPatient() {
-        // Arrange
+        // arrange
         final String location = this.appointments.getLast().getLocation();
         final Patient patient = this.patients.getFirst();
-
+        // get all appointments by location for the patient (not present)
         final List<Appointment> expected = this.appointmentRepository.findByLocationAndPatient(location, patient);
-
-        // Act
+        // act
         final List<Appointment> actual = this.searchAppointments(location);
-
-        // Assert
-        assertTrue(actual.isEmpty(), "The appointments should be empty");
-        assertEquals(new HashSet<>(expected), new HashSet<>(actual), "The appointments should be equal");
+        // assert
+        this.assertEmptyAppointments(expected, actual, "Patient should not find appointments by location");
     }
 
     @Test
     @WithUserDetails(value = PATIENT_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldNotFindAnAppointmentAsPatient() {
         // Act
-        final List<Appointment> appointments = this.searchAppointments("asd");
-
+        final List<Appointment> actual = this.searchAppointments("qqwe123123");
         // Assert
-        assertTrue(appointments.isEmpty(), "The appointments should be empty");
+        assertTrue(actual.isEmpty(), "The appointments should be empty");
     }
 
     @Test
     void shouldThrowConstraintViolationIfSearchAppointmentsWhenUserNotLoggedIn() {
         // Arrange
         SecurityContextHolder.clearContext();
-
         // Act
         final Executable action = () -> this.appointmentService.searchAppointments(
                 "",
@@ -1096,10 +968,11 @@ class AppointmentServiceTest {
                 null,
                 null
         );
-
         // Assert
         assertThrows(ConstraintViolationException.class, action);
     }
+
+    // -- Tests for getting appointment by ID --
 
     @Test
     void shouldThrowConstraintViolationIfUserNotLoggedInWhenGettingAppointmentById() {
@@ -1133,12 +1006,7 @@ class AppointmentServiceTest {
     void shouldBeAbleToFetchAllAppointmentsAsAdmin() {
         // Act & Assert
         assertAll(
-                this.appointments.stream()
-                        .map(app -> () -> assertDoesNotThrow(() -> {
-                            final Appointment appointment = this.getAppointmentById(app.getId());
-                            assertNotNull(appointment, "The appointment should not be null");
-                            assertEquals(app.getId(), appointment.getId(), "The appointment id should be " + app.getId() + " but was " + appointment.getId());
-                        }))
+                this.appointments.stream().map(app -> () -> assertAppointmentFound(app.getId()))
         );
     }
 
@@ -1147,20 +1015,12 @@ class AppointmentServiceTest {
     void shouldAllowDoctorToFetchOwnAppointments() {
         // Arrange
         final Doctor doctor = this.doctors.getFirst();
-
         final List<Appointment> doctorAppointments = this.appointments.stream()
                 .filter(app -> app.getDoctor().getId().equals(doctor.getId()))
                 .toList();
 
         // Act & Assert
-        assertAll(
-                doctorAppointments.stream()
-                        .map(app -> () -> assertDoesNotThrow(() -> {
-                            final Appointment appointment = this.getAppointmentById(app.getId());
-                            assertNotNull(appointment, "The appointment should not be null");
-                            assertEquals(app.getId(), appointment.getId(), "The appointment id should be " + app.getId() + " but was " + appointment.getId());
-                        }))
-        );
+        assertAccessToAppointments(doctorAppointments, id -> () -> assertAppointmentFound(id));
     }
 
     @Test
@@ -1168,17 +1028,12 @@ class AppointmentServiceTest {
     void shouldDenyDoctorAccessToOthersAppointments() {
         // Arrange
         final Doctor doctor = this.doctors.getFirst();
-
         final List<Appointment> otherAppointments = this.appointments.stream()
                 .filter(app -> !app.getDoctor().getId().equals(doctor.getId()))
                 .toList();
 
         // Act & Assert
-        assertAll(
-                otherAppointments.stream()
-                        .map(app -> () -> assertThrows(NotFoundException.class,
-                                () -> this.getAppointmentById(app.getId()), "The appointment should not be found"))
-        );
+        assertAccessToAppointments(otherAppointments, id -> () -> assertAppointmentNotFound(id));
     }
 
     @Test
@@ -1186,37 +1041,25 @@ class AppointmentServiceTest {
     void shouldAllowPatientToFetchOwnAppointments() {
         // Arrange
         final Patient patient = this.patients.getFirst();
-
         final List<Appointment> patientAppointments = this.appointments.stream()
                 .filter(app -> app.getPatient().getId().equals(patient.getId()))
                 .toList();
 
         // Act & Assert
-        assertAll(
-                patientAppointments.stream()
-                        .map(app -> () -> assertDoesNotThrow(() -> {
-                            final Appointment appointment = this.getAppointmentById(app.getId());
-                            assertNotNull(appointment, "The appointment should not be null");
-                            assertEquals(app.getId(), appointment.getId(), "The appointment id should be " + app.getId() + " but was " + appointment.getId());
-                        }))
-        );
+        assertAccessToAppointments(patientAppointments, id -> () -> assertAppointmentFound(id));
     }
+
 
     @Test
     @WithUserDetails(value = PATIENT_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldDenyPatientAccessToOthersAppointments() {
         // Arrange
         final Patient patient = this.patients.getFirst();
-
         final List<Appointment> otherAppointments = this.appointments.stream()
                 .filter(app -> !app.getPatient().getId().equals(patient.getId()))
                 .toList();
 
         // Act & Assert
-        assertAll(
-                otherAppointments.stream()
-                        .map(app -> () -> assertThrows(NotFoundException.class,
-                                () -> this.getAppointmentById(app.getId())))
-        );
+        assertAccessToAppointments(otherAppointments, id -> () -> assertAppointmentNotFound(id));
     }
 }

@@ -1,6 +1,7 @@
 package be.kdg.prog5.hcs.webapi;
 
 import be.kdg.prog5.hcs.TestHelper;
+import be.kdg.prog5.hcs.constants.ApiEndpoints;
 import be.kdg.prog5.hcs.domain.Appointment;
 import be.kdg.prog5.hcs.domain.Doctor;
 import be.kdg.prog5.hcs.domain.Patient;
@@ -8,9 +9,7 @@ import be.kdg.prog5.hcs.domain.Prescription;
 import be.kdg.prog5.hcs.domain.enums.UserRole;
 import be.kdg.prog5.hcs.repository.PrescriptionRepository;
 import be.kdg.prog5.hcs.security.CustomUser;
-import be.kdg.prog5.hcs.service.AppointmentService;
 import be.kdg.prog5.hcs.webapi.dto.PrescriptionDto;
-import be.kdg.prog5.hcs.webapi.dto.mapper.PrescriptionMapper;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -43,10 +42,6 @@ class PrescriptionApiControllerTest {
     @Autowired
     private PrescriptionRepository prescriptionRepository;
     @Autowired
-    private PrescriptionMapper prescriptionMapper;
-    @Autowired
-    private AppointmentService appointmentService;
-    @Autowired
     private TestHelper testHelper;
 
     private List<Appointment> appointments = new ArrayList<>();
@@ -78,23 +73,25 @@ class PrescriptionApiControllerTest {
                 "Updated Medication",
                 5,
                 "Updated description",
-                "MEDICATION",
+                "REFILL",
                 appointment.getId()
         );
 
         // act
         this.mockMvc.perform(
                         MockMvcRequestBuilders
-                                .put("/api/prescriptions/{id}", prescription.getId()).with(csrf())
+                                .put(ApiEndpoints.API_PRESCRIPTION_BY_ID, prescription.getId()).with(csrf())
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(this.testHelper.asJsonString(updateDto)))
-                .andExpect(status().isNoContent());
-
-        // assert
-        final Prescription updatedPrescription = this.prescriptionRepository.findById(prescription.getId()).orElseThrow();
-        assertEquals(updateDto.getName(), updatedPrescription.getName(), "Prescription name should be updated");
-        assertEquals(updateDto.getQuantity(), updatedPrescription.getQuantity(), "Prescription quantity should be updated");
-        assertEquals(updateDto.getDescription(), updatedPrescription.getDescription(), "Prescription description should be updated");
+                .andExpectAll(
+                        status().isNoContent(),
+                        result -> {
+                            final Prescription updatedPrescription = this.prescriptionRepository.findById(prescription.getId()).orElseThrow();
+                            assertEquals(updateDto.getName(), updatedPrescription.getName(), "Prescription name should be updated");
+                            assertEquals(updateDto.getQuantity(), updatedPrescription.getQuantity(), "Prescription quantity should be updated");
+                            assertEquals(updateDto.getDescription(), updatedPrescription.getDescription(), "Prescription description should be updated");
+                        }
+                );
     }
 
     @Test
@@ -103,7 +100,6 @@ class PrescriptionApiControllerTest {
         // arrange
         final Appointment appointment = this.appointments.getFirst();
         final List<Prescription> prescriptions = new ArrayList<>(appointment.getPrescriptions());
-        final CustomUser userAdmin = this.testHelper.getLoggedInUser();
 
         final Prescription prescription1 = prescriptions.getFirst();
         final Prescription prescription2 = prescriptions.getLast();
@@ -117,18 +113,24 @@ class PrescriptionApiControllerTest {
                 appointment.getId()
         );
 
-        // act & assert
+        // act and assert
         this.mockMvc.perform(
                         MockMvcRequestBuilders
-                                .put("/api/prescriptions/{id}", prescription1.getId()).with(csrf())
+                                .put(ApiEndpoints.API_PRESCRIPTION_BY_ID, prescription1.getId()).with(csrf())
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(this.testHelper.asJsonString(updateDto)))
-                .andExpect(status().isConflict());
-
-        final Prescription updatedPrescription = this.prescriptionRepository.findById(prescription1.getId()).orElseThrow();
-        final Prescription prescriptionFromDto = this.prescriptionMapper.toPrescription(updateDto, userAdmin, appointmentService);
-        // check that the prescription was not updated
-        assertNotEquals(prescriptionFromDto, updatedPrescription);
+                .andExpectAll(
+                        status().isConflict(),
+                        result -> {
+                            final Prescription updatedPrescription = this.prescriptionRepository.findById(prescription1.getId()).orElseThrow();
+                            assertAll(
+                                    () -> assertEquals(prescription1.getName(), updatedPrescription.getName(), "Prescription name should not be changed"),
+                                    () -> assertEquals(prescription1.getQuantity(), updatedPrescription.getQuantity(), "Prescription quantity should not be changed"),
+                                    () -> assertEquals(prescription1.getDescription(), updatedPrescription.getDescription(), "Prescription description should not be changed"),
+                                    () -> assertEquals(prescription1.getPrescriptionType(), updatedPrescription.getPrescriptionType(), "Prescription type should not be changed")
+                            );
+                        }
+                );
     }
 
     @Test
@@ -141,14 +143,14 @@ class PrescriptionApiControllerTest {
                 "Test Medication",
                 1,
                 "Test description",
-                "MEDICATION",
+                "LAB_TEST",
                 appointment.getId()
         );
 
-        // act & assert
+        // act and assert
         this.mockMvc.perform(
                         MockMvcRequestBuilders
-                                .put("/api/prescriptions/{id}", 99999).with(csrf())
+                                .put(ApiEndpoints.API_PRESCRIPTION_BY_ID, 99999).with(csrf())
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(this.testHelper.asJsonString(updateDto)))
                 .andExpect(status().isNotFound());
@@ -170,18 +172,20 @@ class PrescriptionApiControllerTest {
                 null       // appointmentId - null
         );
 
-        // act & assert
+        // act and assert
         this.mockMvc.perform(
                         MockMvcRequestBuilders
-                                .put("/api/prescriptions/{id}", prescription.getId()).with(csrf())
+                                .put(ApiEndpoints.API_PRESCRIPTION_BY_ID, prescription.getId()).with(csrf())
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(this.testHelper.asJsonString(invalidDto)))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors.name").value("Name cannot be blank"))
-                .andExpect(jsonPath("$.errors.quantity").value("Quantity must be greater than 0"))
-                .andExpect(jsonPath("$.errors.description").value("Description cannot be blank"))
-                .andExpect(jsonPath("$.errors.prescriptionType").value("Prescription type must be one of: MEDICATION, THERAPY, DIET, LAB_TEST, REFILL, MEDICAL_LEAVE, OTHER"))
-                .andExpect(jsonPath("$.errors.appointmentId").value("Appointment ID cannot be null"));
+                .andExpectAll(
+                        status().isBadRequest(),
+                        jsonPath("$.errors.name").value("Name cannot be blank"),
+                        jsonPath("$.errors.quantity").value("Quantity must be greater than 0"),
+                        jsonPath("$.errors.description").value("Description cannot be blank"),
+                        jsonPath("$.errors.prescriptionType").value("Prescription type must be one of: MEDICATION, THERAPY, DIET, LAB_TEST, REFILL, MEDICAL_LEAVE, OTHER"),
+                        jsonPath("$.errors.appointmentId").value("Appointment ID cannot be null")
+                );
     }
 
     @Test
@@ -198,10 +202,10 @@ class PrescriptionApiControllerTest {
                 appointment.getId()
         );
 
-        // act & assert
+        // act and assert
         this.mockMvc.perform(
                         MockMvcRequestBuilders
-                                .put("/api/prescriptions/{id}", prescription.getId()).with(csrf())
+                                .put(ApiEndpoints.API_PRESCRIPTION_BY_ID, prescription.getId()).with(csrf())
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(this.testHelper.asJsonString(updateDto)))
                 .andExpect(status().isForbidden());
@@ -229,18 +233,21 @@ class PrescriptionApiControllerTest {
                             appointment.getId()
                     );
 
-                    // act & assert
+                    // act and assert
                     this.mockMvc.perform(
                                     MockMvcRequestBuilders
-                                            .put("/api/prescriptions/{id}", prescription.getId())
+                                            .put(ApiEndpoints.API_PRESCRIPTION_BY_ID, prescription.getId())
                                             .with(csrf()).with(user(userDoctor))
                                             .contentType(MediaType.APPLICATION_JSON)
                                             .content(this.testHelper.asJsonString(updateDto)))
-                            .andExpect(status().isNoContent());
-
-                    // assert
-                    final Prescription updatedPrescription = this.prescriptionRepository.findById(prescription.getId()).orElseThrow();
-                    assertEquals(updateDto.getName(), updatedPrescription.getName(), "Prescription name should be updated");
+                            .andExpectAll(
+                                    status().isNoContent(),
+                                    result -> {
+                                        // assert
+                                        final Prescription updatedPrescription = this.prescriptionRepository.findById(prescription.getId()).orElseThrow();
+                                        assertEquals(updateDto.getName(), updatedPrescription.getName(), "Prescription name should be updated");
+                                    }
+                            );
                 }
             }
         }
@@ -268,10 +275,10 @@ class PrescriptionApiControllerTest {
                             appointment.getId()
                     );
 
-                    // act & assert
+                    // act and assert
                     this.mockMvc.perform(
                                     MockMvcRequestBuilders
-                                            .put("/api/prescriptions/{id}", prescription.getId())
+                                            .put(ApiEndpoints.API_PRESCRIPTION_BY_ID, prescription.getId())
                                             .with(csrf()).with(user(userDoctor))
                                             .contentType(MediaType.APPLICATION_JSON)
                                             .content(this.testHelper.asJsonString(updateDto)))
@@ -298,10 +305,10 @@ class PrescriptionApiControllerTest {
                         appointment.getId()
                 );
 
-                // act & assert
+                // act and assert
                 this.mockMvc.perform(
                                 MockMvcRequestBuilders
-                                        .put("/api/prescriptions/{id}", prescription.getId())
+                                        .put(ApiEndpoints.API_PRESCRIPTION_BY_ID, prescription.getId())
                                         .with(csrf()).with(user(userPatient))
                                         .contentType(MediaType.APPLICATION_JSON)
                                         .content(this.testHelper.asJsonString(updateDto)))
@@ -312,29 +319,32 @@ class PrescriptionApiControllerTest {
 
     @Test
     @WithUserDetails(value = ADMIN_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
-    void shouldBeAbleToDeletePrescripritionAsAdmin() throws Exception {
+    void shouldBeAbleToDeletePrescriptionAsAdmin() throws Exception {
         final Appointment appointment = this.appointments.getFirst();
         final Prescription prescription = appointment.getPrescriptions().getFirst();
 
         // act
         this.mockMvc.perform(
                         MockMvcRequestBuilders
-                                .delete("/api/prescriptions/{id}", prescription.getId())
+                                .delete(ApiEndpoints.API_PRESCRIPTION_BY_ID, prescription.getId())
                                 .with(csrf()))
-                .andExpect(status().isNoContent());
-
-        // assert
-        assertFalse(this.prescriptionRepository.existsById(prescription.getId()), "Prescription should not exist for appointment: " + appointment.getId() + " and prescription: " + prescription.getId());
+                .andExpectAll(
+                        status().isNoContent(),
+                        result -> {
+                            // assert
+                            assertFalse(this.prescriptionRepository.existsById(prescription.getId()), "Prescription should not exist after deletion by admin: " + prescription.getId());
+                        }
+                );
     }
 
 
     @Test
     @WithUserDetails(value = ADMIN_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldThrowNotFoundExceptionWhenPrescriptionDoesNotExistForDelete() throws Exception {
-        // act & assert
+        // act and assert
         this.mockMvc.perform(
                         MockMvcRequestBuilders
-                                .delete("/api/prescriptions/{id}", 99999)
+                                .delete(ApiEndpoints.API_PRESCRIPTION_BY_ID, 99999)
                                 .with(csrf()))
                 .andExpect(status().isNotFound());
     }
@@ -354,12 +364,15 @@ class PrescriptionApiControllerTest {
                     // act
                     this.mockMvc.perform(
                                     MockMvcRequestBuilders
-                                            .delete("/api/prescriptions/{id}", prescription.getId())
+                                            .delete(ApiEndpoints.API_PRESCRIPTION_BY_ID, prescription.getId())
                                             .with(csrf()).with(user(userDoctor)))
-                            .andExpect(status().isNoContent());
-
-                    // assert
-                    assertFalse(this.prescriptionRepository.existsById(prescription.getId()), "Prescription should not exist for doctor: " + doctor.getEmail() + " and appointment: " + appointment.getId() + " and prescription: " + prescription.getId());
+                            .andExpectAll(
+                                    status().isNoContent(),
+                                    result -> {
+                                        // assert
+                                        assertFalse(this.prescriptionRepository.existsById(prescription.getId()), "Prescription should not exist after deletion by doctor: " + doctor.getEmail() + " and appointment: " + appointment.getId() + " and prescription: " + prescription.getId());
+                                    }
+                            );
                 }
             }
         }
@@ -380,12 +393,15 @@ class PrescriptionApiControllerTest {
                     // act and assert
                     this.mockMvc.perform(
                                     MockMvcRequestBuilders
-                                            .delete("/api/prescriptions/{id}", prescription.getId())
+                                            .delete(ApiEndpoints.API_PRESCRIPTION_BY_ID, prescription.getId())
                                             .with(csrf()).with(user(userDoctor)))
-                            .andExpect(status().isForbidden());
-
-                    // assert - prescription should still exist
-                    assertTrue(this.prescriptionRepository.existsById(prescription.getId()), "Prescription should still exist for doctor: " + doctor.getEmail() + " and appointment: " + appointment.getId() + " and prescription: " + prescription.getId());
+                            .andExpectAll(
+                                    status().isForbidden(),
+                                    result -> {
+                                        // assert - prescription should still exist
+                                        assertTrue(this.prescriptionRepository.existsById(prescription.getId()), "Prescription should still exist for doctor: " + doctor.getEmail() + " and appointment: " + appointment.getId() + " and prescription: " + prescription.getId());
+                                    }
+                            );
                 }
             }
         }
@@ -399,15 +415,18 @@ class PrescriptionApiControllerTest {
             final Appointment appointment = this.appointments.getFirst();
             for (final Prescription prescription : appointment.getPrescriptions()) {
 
-                // act & assert
+                // act and assert
                 this.mockMvc.perform(
                                 MockMvcRequestBuilders
-                                        .delete("/api/prescriptions/{id}", prescription.getId())
+                                        .delete(ApiEndpoints.API_PRESCRIPTION_BY_ID, prescription.getId())
                                         .with(csrf()).with(user(userPatient)))
-                        .andExpect(status().isForbidden());
-
-                // assert - prescription should still exist
-                assertTrue(this.prescriptionRepository.existsById(prescription.getId()), "Prescription should still exist for patient: " + patient.getEmail() + " and appointment: " + appointment.getId() + " and prescription: " + prescription.getId());
+                        .andExpectAll(
+                                status().isForbidden(),
+                                result -> {
+                                    // assert - patient should not be able to delete the prescription
+                                    assertTrue(this.prescriptionRepository.existsById(prescription.getId()), "Prescription should still exist for patient: " + patient.getEmail() + " and appointment: " + appointment.getId() + " and prescription: " + prescription.getId());
+                                }
+                        );
             }
         }
     }
@@ -418,10 +437,10 @@ class PrescriptionApiControllerTest {
         final Appointment appointment = this.appointments.getFirst();
         final Prescription prescription = appointment.getPrescriptions().getFirst();
 
-        // act & assert
+        // act and assert
         this.mockMvc.perform(
                         MockMvcRequestBuilders
-                                .delete("/api/prescriptions/{id}", prescription.getId())
+                                .delete(ApiEndpoints.API_PRESCRIPTION_BY_ID, prescription.getId())
                                 .with(csrf()))
                 .andExpect(status().isForbidden());
     }

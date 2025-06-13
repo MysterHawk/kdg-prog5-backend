@@ -194,12 +194,12 @@ public class TestHelper {
             .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
 
     /**
-     * Helper method to convert object to JSON string
+     * Helper method to convert an object to JSON string
      *
      * @param obj object to convert to JSON string
      * @return JSON string
      */
-    // Convert object to JSON string
+    // Convert an object to JSON string
     public String asJsonString(final Object obj) {
         try {
             return this.objectMapper.writeValueAsString(obj);
@@ -209,20 +209,20 @@ public class TestHelper {
     }
 
     /**
-     * Helper method to convert JSON string to list of AppointmentDto
+     * Helper method to convert a JSON string to a list of AppointmentDto
      *
-     * @param jsonResponse JSON string to convert to list of AppointmentDto
+     * @param jsonResponse JSON string to convert to a list of AppointmentDto
      * @return list of AppointmentDto
      * @throws JsonProcessingException if JSON string is not valid or cannot be converted to list of AppointmentDto
      */
     // Convert JSON string to List of AppointmentDto
     public List<AppointmentDto> convertJsonToAppointmentDto(final String jsonResponse) throws JsonProcessingException {
-        return this.objectMapper.readValue(jsonResponse, new TypeReference<List<AppointmentDto>>() {
+        return this.objectMapper.readValue(jsonResponse, new TypeReference<>() {
         });
     }
 
     /**
-     * Helper method to get current date
+     * Helper method to get the current date
      *
      * @return current date in format dd-MM-yyyy
      */
@@ -232,7 +232,7 @@ public class TestHelper {
     }
 
     /**
-     * Helper method to get current year
+     * Helper method to get the current year
      *
      * @return current year in format yyyy
      */
@@ -241,7 +241,7 @@ public class TestHelper {
     }
 
     /**
-     * Helper method to get current time
+     * Helper method to get the current time
      *
      * @return current time in format HH:mm
      */
@@ -251,7 +251,7 @@ public class TestHelper {
     }
 
     /**
-     * Helper method to generate random prescription for appointment
+     * Helper method to generate a random prescription for appointment
      *
      * @param appointment appointment to create prescription for
      * @return prescription created for appointment
@@ -322,7 +322,7 @@ public class TestHelper {
     }
 
     /**
-     * Helper method to get logged in user from security context holder
+     * Helper method to get logged-in user from security context holder
      *
      * @return logged in user
      */
@@ -331,12 +331,12 @@ public class TestHelper {
     }
 
     /**
-     * Helper method to get logged in user from email and role
+     * Helper method to get logged-in user from email and role
      *
      * @param email email of user
      * @param role  role of user
      * @return logged in user
-     * @throws IllegalArgumentException if role is not supported
+     * @throws IllegalArgumentException if a role is not supported
      */
     public CustomUser getLoggedInUser(final String email, final UserRole role) throws IllegalArgumentException {
         final User user;
@@ -394,7 +394,7 @@ public class TestHelper {
                                                          final LocalDateTime dateTime, final String location) {
         final PatchAppointmentDto dto = new PatchAppointmentDto();
         // Set fields based on your actual DTO structure
-        // This is a placeholder - adjust according to your actual DTO implementation
+        // This is a placeholder - adjusting, according to your actual DTO implementation
         dto.setDoctorId(doctorId);
         dto.setPatientId(patientId);
         dto.setDateAppointment(formatDateTime(dateTime));
