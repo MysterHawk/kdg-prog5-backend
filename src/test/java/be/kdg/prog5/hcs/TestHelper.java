@@ -4,28 +4,17 @@ import be.kdg.prog5.hcs.domain.*;
 import be.kdg.prog5.hcs.domain.enums.Gender;
 import be.kdg.prog5.hcs.domain.enums.PrescriptionType;
 import be.kdg.prog5.hcs.domain.enums.UserRole;
-import be.kdg.prog5.hcs.domain.exception.NotFoundException;
 import be.kdg.prog5.hcs.repository.*;
-import be.kdg.prog5.hcs.security.CustomUser;
 import be.kdg.prog5.hcs.security.UserService;
-import be.kdg.prog5.hcs.webapi.dto.AppointmentDto;
-import be.kdg.prog5.hcs.webapi.dto.PatchAppointmentDto;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
-import java.time.format.DateTimeFormatter;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+import java.util.stream.IntStream;
 
 import static be.kdg.prog5.hcs.constants.PrescriptionTestData.PRESCRIPTION_DESCRIPTIONS;
 import static be.kdg.prog5.hcs.constants.PrescriptionTestData.PRESCRIPTION_NAMES;
@@ -34,59 +23,70 @@ import static be.kdg.prog5.hcs.constants.PrescriptionTestData.PRESCRIPTION_NAMES
  * Class that contains helper methods for the tests.
  */
 @Component
-@SuppressWarnings("PMD.TestClassWithoutTestCases")
+@SuppressWarnings({"PMD.TestClassWithoutTestCases", "PMD.TooManyMethods"})
 public class TestHelper {
     /**
-     * The admin user that is used in the tests.
+     * Random instance for generating random data in tests.
      */
-    public static final String ADMIN_USER = "sarah_connor";
-    /**
-     * The doctor user that is used in the tests.
-     */
-    public static final String DOCTOR_USER = "greg_house";
-    /**
-     * The patient user that is used in the tests.
-     */
-    public static final String PATIENT_USER = "john_doe";
-
     // used in the generation of prescriptions
-    private final Random random = new Random();
+    private final Random random;
 
+    /**
+     * Repository for managing prescription data persistence
+     */
     @Autowired
-    private PrescriptionRepository prescriptionRepository;
+    private PrescriptionRepository prescriptionRepo;
+    /**
+     * Repository for managing appointment data persistence
+     */
     @Autowired
-    private AppointmentRepository appointmentRepository;
+    private AppointmentRepository appointmentRepo;
+    /**
+     * Repository for managing user authentication data
+     */
     @Autowired
-    private PatientRepository patientRepository;
+    private PatientRepository patientRepo;
+    /**
+     * Repository for managing patient data persistence
+     */
     @Autowired
-    private DoctorRepository doctorRepository;
+    private DoctorRepository doctorRepo;
+    /**
+     * Repository for managing user authentication data
+     */
     @Autowired
-    private UserService userService;
+    private UserService userSvc;
+    /**
+     * Repository for managing user authentication data
+     */
     @Autowired
-    private UserRepository userRepository;
+    private UserRepository userRepo;
+
+    /**
+     * Constructor for TestHelper
+     */
+    public TestHelper() {
+        random = new Random();
+    }
 
     /**
      * Cleans up the database.
      */
     public void cleanUp() {
-        this.prescriptionRepository.deleteAll();
-        this.appointmentRepository.deleteAll();
-        this.userRepository.deleteAll();
-        this.patientRepository.deleteAll();
-        this.doctorRepository.deleteAll();
+        this.prescriptionRepo.deleteAll();
+        this.appointmentRepo.deleteAll();
+        this.userRepo.deleteAll();
+        this.patientRepo.deleteAll();
+        this.doctorRepo.deleteAll();
     }
 
     /**
      * Helper method to create a user
      *
-     * @param name    name of the user
-     * @param surname surname of the user
-     * @param gender  gender of the user
-     * @param role    role of the user
      * @return the created user
      */
     private User createUser(final String name, final String surname, final Gender gender, final UserRole role) {
-        return this.userService.createNewUser(
+        return this.userSvc.createNewUser(
                 name + "_" + surname,
                 "pass",
                 name + "." + surname + "@example.com",
@@ -137,7 +137,7 @@ public class TestHelper {
     }
 
     private Appointment createAppointment(final Doctor doctor, final Patient patient, final String location) {
-        return this.appointmentRepository.save(new Appointment(
+        return this.appointmentRepo.save(new Appointment(
                         null,
                         doctor,
                         patient,
@@ -184,70 +184,9 @@ public class TestHelper {
      * @param patients list of patients
      * @return the created appointments with prescriptions
      */
-    public List<Appointment> createAppointmentsWithPrescriptions(List<Doctor> doctors, List<Patient> patients) {
+    public List<Appointment> createAppointmentsWithPrescriptions(final List<Doctor> doctors, final List<Patient> patients) {
         final List<Appointment> appointments = createAppointments(doctors, patients);
         return this.addPrescriptionsToAppointments(appointments);
-    }
-
-    private final ObjectMapper objectMapper = new ObjectMapper()
-            .registerModule(new JavaTimeModule())
-            .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
-
-    /**
-     * Helper method to convert an object to JSON string
-     *
-     * @param obj object to convert to JSON string
-     * @return JSON string
-     */
-    // Convert an object to JSON string
-    public String asJsonString(final Object obj) {
-        try {
-            return this.objectMapper.writeValueAsString(obj);
-        } catch (final JsonProcessingException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    /**
-     * Helper method to convert a JSON string to a list of AppointmentDto
-     *
-     * @param jsonResponse JSON string to convert to a list of AppointmentDto
-     * @return list of AppointmentDto
-     * @throws JsonProcessingException if JSON string is not valid or cannot be converted to list of AppointmentDto
-     */
-    // Convert JSON string to List of AppointmentDto
-    public List<AppointmentDto> convertJsonToAppointmentDto(final String jsonResponse) throws JsonProcessingException {
-        return this.objectMapper.readValue(jsonResponse, new TypeReference<>() {
-        });
-    }
-
-    /**
-     * Helper method to get the current date
-     *
-     * @return current date in format dd-MM-yyyy
-     */
-    public String getCurrentDate() {
-        final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
-        return LocalDate.now().format(formatter);
-    }
-
-    /**
-     * Helper method to get the current year
-     *
-     * @return current year in format yyyy
-     */
-    public String getCurrentYear() {
-        return String.valueOf(LocalDate.now().getYear());
-    }
-
-    /**
-     * Helper method to get the current time
-     *
-     * @return current time in format HH:mm
-     */
-    public String getCurrentTime() {
-        final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm");
-        return LocalTime.now().format(formatter);
     }
 
     /**
@@ -261,7 +200,7 @@ public class TestHelper {
         final String randomDescription = PRESCRIPTION_DESCRIPTIONS[this.random.nextInt(PRESCRIPTION_DESCRIPTIONS.length)];
         final PrescriptionType type = PrescriptionType.values()[this.random.nextInt(PrescriptionType.values().length)];
 
-        return this.prescriptionRepository.save(new Prescription(
+        return this.prescriptionRepo.save(new Prescription(
                 null,
                 randomName,
                 this.random.nextInt(1, 10),
@@ -278,19 +217,18 @@ public class TestHelper {
      * @return list of prescriptions created for appointments
      */
     public List<List<Prescription>> createPrescriptions(final List<Appointment> appointments) {
-        final List<List<Prescription>> prescriptions = new ArrayList<>();
+        final List<List<Prescription>> prescriptions = new ArrayList<>(appointments.size());
+        final List<Prescription> reusableList = new ArrayList<>();
 
         for (final Appointment appointment : appointments) {
-            final List<Prescription> prescriptionList = new ArrayList<>();
-
-            // Generate 2-5 prescriptions per appointment randomly
+            reusableList.clear(); // Reset for reuse
             final int numPrescriptions = this.random.nextInt(2, 6);
 
             for (int i = 0; i < numPrescriptions; i++) {
-                prescriptionList.add(this.createPrescription(appointment));
+                reusableList.add(this.createPrescription(appointment));
             }
 
-            prescriptions.add(prescriptionList);
+            prescriptions.add(new ArrayList<>(reusableList)); // Copy the contents
         }
 
         return prescriptions;
@@ -303,102 +241,14 @@ public class TestHelper {
      * @return list of appointments with prescriptions added
      */
     public List<Appointment> addPrescriptionsToAppointments(final List<Appointment> appointments) {
-        final List<Appointment> updatedAppointments = new ArrayList<>();
-
-        for (final Appointment appointment : appointments) {
-            final List<Prescription> prescriptionList = new ArrayList<>();
-
-            // Generate 1-5 prescriptions per appointment randomly
-            final int numPrescriptions = this.random.nextInt(1, 6);
-
-            for (int i = 0; i < numPrescriptions; i++) {
-                prescriptionList.add(this.createPrescription(appointment));
-            }
-            appointment.setPrescriptions(prescriptionList);
-            updatedAppointments.add(appointment);
-        }
-
-        return updatedAppointments;
-    }
-
-    /**
-     * Helper method to get logged-in user from security context holder
-     *
-     * @return logged in user
-     */
-    public CustomUser getLoggedInUser() {
-        return (CustomUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-    }
-
-    /**
-     * Helper method to get logged-in user from email and role
-     *
-     * @param email email of user
-     * @param role  role of user
-     * @return logged in user
-     * @throws IllegalArgumentException if a role is not supported
-     */
-    public CustomUser getLoggedInUser(final String email, final UserRole role) throws IllegalArgumentException {
-        final User user;
-
-        if (role.isPatient())
-            user = this.userRepository.findByPatientEmail(email).orElseThrow(
-                    () -> NotFoundException.forPatient(email)
-            );
-        else if (role.isDoctor()) {
-            user = this.userRepository.findByDoctorEmail(email).orElseThrow(
-                    () -> NotFoundException.forDoctor(email)
-            );
-        } else {
-            throw new IllegalArgumentException("Admin/other role is not supported");
-        }
-
-
-        final Set<GrantedAuthority> authorities = new HashSet<>();
-        authorities.add(new SimpleGrantedAuthority("ROLE_" + user.getRole().name()));
-
-        final Integer doctorId = (user.getDoctor() != null) ? user.getDoctor().getId() : null;
-        final Integer patientId = (user.getPatient() != null) ? user.getPatient().getId() : null;
-
-        return new CustomUser(
-                user.getId(),
-                user.getUsername(),
-                user.getPassword(),
-                authorities,
-                patientId,
-                doctorId,
-                user.getRole()
-        );
-    }
-
-    /**
-     * Helper method to format date time
-     *
-     * @param dateTime date time to format
-     * @return formatted date time
-     */
-    private static String formatDateTime(final LocalDateTime dateTime) {
-        return dateTime == null ? null : dateTime.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
-    }
-
-    /**
-     * Helper method to create PatchAppointmentDto
-     *
-     * @param doctorId  doctor id
-     * @param patientId patient id
-     * @param dateTime  date time
-     * @param location  location
-     * @return patch appointment dto
-     */
-    public PatchAppointmentDto createPatchAppointmentDto(final Integer doctorId, final Integer patientId,
-                                                         final LocalDateTime dateTime, final String location) {
-        final PatchAppointmentDto dto = new PatchAppointmentDto();
-        // Set fields based on your actual DTO structure
-        // This is a placeholder - adjusting, according to your actual DTO implementation
-        dto.setDoctorId(doctorId);
-        dto.setPatientId(patientId);
-        dto.setDateAppointment(formatDateTime(dateTime));
-        dto.setLocation(location);
-        return dto;
+        return appointments.stream()
+                .peek(app -> {
+                    final int numPrescriptions = this.random.nextInt(2, 6);
+                    final List<Prescription> prescriptions = IntStream.range(0, numPrescriptions)
+                            .mapToObj(i -> this.createPrescription(app))
+                            .toList();
+                    app.setPrescriptions(prescriptions);
+                })
+                .toList();
     }
 }
