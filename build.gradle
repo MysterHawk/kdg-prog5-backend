@@ -47,5 +47,5 @@ pmd {
     consoleOutput = true
     toolVersion = "7.14.0"
     rulesMinimumPriority = 5
-    ruleSets = ["category/java/errorprone.xml", "category/java/bestpractices.xml"]
+    ruleSetFiles = files("config/pmd/custom-ruleset.xml")
 }
