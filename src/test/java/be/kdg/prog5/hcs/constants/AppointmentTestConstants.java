@@ -1,12 +1,10 @@
 package be.kdg.prog5.hcs.constants;
 
 /**
- * Contains constant values used across Appointment test classes for consistent and centralized test data configuration.
- *
- * <p>This class is intended to be used in unit and integration tests involving appointments,
- * doctors, patients, and locations.</p>
+ * Constants for numbers of elements in the appointment test dataset.
  */
-public class AppointmentTestConstants {
+@SuppressWarnings({"PMD.DataClass", "PMD.LongVariable"})
+public final class AppointmentTestConstants {
 
     /**
      * Total number of appointments created for testing.

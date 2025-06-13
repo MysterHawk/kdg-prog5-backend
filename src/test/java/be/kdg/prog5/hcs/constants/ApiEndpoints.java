@@ -3,7 +3,8 @@ package be.kdg.prog5.hcs.constants;
 /**
  * This class contains constants for Api endpoints used in the application.
  */
-public class ApiEndpoints {
+@SuppressWarnings({"PMD.DataClass", "PMD.LongVariable"})
+public final class ApiEndpoints {
     /**
      * Base endpoint for patients' page
      */

@@ -4,7 +4,8 @@ package be.kdg.prog5.hcs.constants;
  * This class contains constants for the AppointmentTest class.
  * Used for the generation of test data.
  */
-public class PrescriptionTestData {
+@SuppressWarnings("PMD.LongVariable")
+public final class PrescriptionTestData {
     /**
      * Predefined prescription names
      */
