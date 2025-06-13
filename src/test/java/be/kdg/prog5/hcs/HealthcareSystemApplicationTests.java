@@ -20,70 +20,132 @@ import org.springframework.test.context.ActiveProfiles;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+/**
+ * Unit tests for the Healthcare System application.
+ */
 @SpringBootTest
 @ActiveProfiles("test")
+@SuppressWarnings({"PMD.TooManyMethods", "PMD.TooManyFields"})
 class HealthcareSystemApplicationTests {
-
-    // testHelper
+    // Test utilities
+    /**
+     * Helper class for test setup and utilities
+     */
     @Autowired
     private TestHelper testHelper;
 
-    // repositories
+    // Repository layer components
+    /**
+     * Repository for managing appointment data persistence
+     */
     @Autowired
-    private AppointmentRepository appointmentRepository;
+    private AppointmentRepository appointmentRepo;
 
+    /**
+     * Repository for managing doctor data persistence
+     */
     @Autowired
-    private DoctorRepository doctorRepository;
+    private DoctorRepository doctorRepo;
 
+    /**
+     * Repository for managing patient data persistence
+     */
     @Autowired
-    private PatientRepository patientRepository;
+    private PatientRepository patientRepo;
 
+    /**
+     * Repository for managing prescription data persistence
+     */
     @Autowired
-    private PrescriptionRepository prescriptionRepository;
+    private PrescriptionRepository prescriptionRepo;
 
+    /**
+     * Repository for managing user authentication data
+     */
     @Autowired
-    private UserRepository userRepository;
+    private UserRepository userRepo;
 
-    // services
+    // Service layer components
+    /**
+     * Service for appointment business logic
+     */
     @Autowired
-    private AppointmentService appointmentService;
+    private AppointmentService appointmentSvc;
 
-    // Add other services that likely exist
+    /**
+     * Service for doctor business logic
+     */
     @Autowired
-    private DoctorService doctorService;
+    private DoctorService doctorSvc;
 
+    /**
+     * Service for patient business logic
+     */
     @Autowired
-    private PatientService patientService;
+    private PatientService patientSvc;
 
+    /**
+     * Service for prescription business logic
+     */
     @Autowired
-    private PrescriptionService prescriptionService;
+    private PrescriptionService prescriptionSvc;
 
+    /**
+     * Service for user authentication and security
+     */
     @Autowired
-    private UserService userService;
+    private UserService userSvc;
 
-    // controllers
+    // Web controller components
+    /**
+     * MVC controller for appointment web pages
+     */
     @Autowired
-    private AppointmentController appointmentController;
+    private AppointmentController appointmentCtrl;
 
+    /**
+     * MVC controller for doctor web pages
+     */
     @Autowired
-    private DoctorController doctorController;
+    private DoctorController doctorCtrl;
 
+    /**
+     * MVC controller for patient web pages
+     */
     @Autowired
-    private PatientController patientController;
+    private PatientController patientCtrl;
 
-    // api controllers
+    // REST API controller components
+    /**
+     * REST API controller for appointment endpoints
+     */
     @Autowired
-    private AppointmentApiController appointmentApiController;
+    private AppointmentApiController appointmentApi;
 
+    /**
+     * REST API controller for doctor endpoints
+     */
     @Autowired
-    private DoctorApiController doctorApiController;
+    private DoctorApiController doctorApi;
 
+    /**
+     * REST API controller for patient endpoints
+     */
     @Autowired
-    private PatientApiController patientApiController;
+    private PatientApiController patientApi;
 
+    /**
+     * REST API controller for prescription endpoints
+     */
     @Autowired
-    private PrescriptionApiController prescriptionApiController;
+    private PrescriptionApiController prescriptionApi;
 
+    /**
+     * Default constructor for Spring Boot test initialization.
+     */
+    public HealthcareSystemApplicationTests() {
+        // Spring Boot will handle dependency injection
+    }
 
     // Context loading test
     @Test
@@ -96,115 +158,115 @@ class HealthcareSystemApplicationTests {
     // Repository loading tests
     @Test
     void appointmentRepositoryLoads() {
-        assertThat(appointmentRepository).isNotNull();
+        assertThat(appointmentRepo).isNotNull();
     }
 
     @Test
     void doctorRepositoryLoads() {
-        assertThat(doctorRepository).isNotNull();
+        assertThat(doctorRepo).isNotNull();
     }
 
     @Test
     void patientRepositoryLoads() {
-        assertThat(patientRepository).isNotNull();
+        assertThat(patientRepo).isNotNull();
     }
 
     @Test
     void prescriptionRepositoryLoads() {
-        assertThat(prescriptionRepository).isNotNull();
+        assertThat(prescriptionRepo).isNotNull();
     }
 
     @Test
     void userRepositoryLoads() {
-        assertThat(userRepository).isNotNull();
+        assertThat(userRepo).isNotNull();
     }
 
     // Service loading tests
     @Test
     void appointmentServiceLoads() {
-        assertThat(appointmentService).isNotNull();
+        assertThat(appointmentSvc).isNotNull();
     }
 
     @Test
     void doctorServiceLoads() {
-        assertThat(doctorService).isNotNull();
+        assertThat(doctorSvc).isNotNull();
     }
 
     @Test
     void patientServiceLoads() {
-        assertThat(patientService).isNotNull();
+        assertThat(patientSvc).isNotNull();
     }
 
     @Test
     void prescriptionServiceLoads() {
-        assertThat(prescriptionService).isNotNull();
+        assertThat(prescriptionSvc).isNotNull();
     }
 
     @Test
     void userServiceLoads() {
-        assertThat(userService).isNotNull();
+        assertThat(userSvc).isNotNull();
     }
 
     // Controller loading tests
     @Test
     void appointmentControllerLoads() {
-        assertThat(appointmentController).isNotNull();
+        assertThat(appointmentCtrl).isNotNull();
     }
 
     @Test
     void doctorControllerLoads() {
-        assertThat(doctorController).isNotNull();
+        assertThat(doctorCtrl).isNotNull();
     }
 
     @Test
     void patientControllerLoads() {
-        assertThat(patientController).isNotNull();
+        assertThat(patientCtrl).isNotNull();
     }
 
     // API Controller loading tests
     @Test
     void appointmentApiControllerLoads() {
-        assertThat(appointmentApiController).isNotNull();
+        assertThat(appointmentApi).isNotNull();
     }
 
     @Test
     void doctorApiControllerLoads() {
-        assertThat(doctorApiController).isNotNull();
+        assertThat(doctorApi).isNotNull();
     }
 
     @Test
     void patientApiControllerLoads() {
-        assertThat(patientApiController).isNotNull();
+        assertThat(patientApi).isNotNull();
     }
 
     @Test
     void prescriptionApiControllerLoads() {
-        assertThat(prescriptionApiController).isNotNull();
+        assertThat(prescriptionApi).isNotNull();
     }
 
     // Database connectivity tests
     @Test
     void appointmentRepositoryConnectsToDatabase() {
-        assertThat(appointmentRepository.count()).isGreaterThanOrEqualTo(0);
+        assertThat(appointmentRepo.count()).isGreaterThanOrEqualTo(0);
     }
 
     @Test
     void doctorRepositoryConnectsToDatabase() {
-        assertThat(doctorRepository.count()).isGreaterThanOrEqualTo(0);
+        assertThat(doctorRepo.count()).isGreaterThanOrEqualTo(0);
     }
 
     @Test
     void patientRepositoryConnectsToDatabase() {
-        assertThat(patientRepository.count()).isGreaterThanOrEqualTo(0);
+        assertThat(patientRepo.count()).isGreaterThanOrEqualTo(0);
     }
 
     @Test
     void prescriptionRepositoryConnectsToDatabase() {
-        assertThat(prescriptionRepository.count()).isGreaterThanOrEqualTo(0);
+        assertThat(prescriptionRepo.count()).isGreaterThanOrEqualTo(0);
     }
 
     @Test
     void userRepositoryConnectsToDatabase() {
-        assertThat(userRepository.count()).isGreaterThanOrEqualTo(0);
+        assertThat(userRepo.count()).isGreaterThanOrEqualTo(0);
     }
 }

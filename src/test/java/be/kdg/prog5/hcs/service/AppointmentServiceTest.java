@@ -5,8 +5,10 @@ import be.kdg.prog5.hcs.domain.Appointment;
 import be.kdg.prog5.hcs.domain.Doctor;
 import be.kdg.prog5.hcs.domain.Patient;
 import be.kdg.prog5.hcs.domain.exception.NotFoundException;
+import be.kdg.prog5.hcs.helpers.DateTimeHelper;
+import be.kdg.prog5.hcs.helpers.DtoHelper;
+import be.kdg.prog5.hcs.helpers.SecurityHelper;
 import be.kdg.prog5.hcs.repository.AppointmentRepository;
-import be.kdg.prog5.hcs.security.CustomUser;
 import jakarta.validation.ConstraintViolationException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -24,23 +26,65 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.function.Function;
 
-import static be.kdg.prog5.hcs.TestHelper.*;
 import static be.kdg.prog5.hcs.constants.AppointmentTestConstants.*;
+import static be.kdg.prog5.hcs.constants.TestUsers.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * Unit tests for the AppointmentService class.
+ */
 @SpringBootTest
 @ActiveProfiles("test")
+@SuppressWarnings("PMD.TooManyMethods")
 class AppointmentServiceTest {
+    /**
+     * Service for managing appointments
+     */
     @Autowired
-    private AppointmentService appointmentService;
+    private AppointmentService appSvc;
+    /**
+     * Repository for managing appointment data persistence
+     */
     @Autowired
-    private AppointmentRepository appointmentRepository;
+    private AppointmentRepository appRepo;
+    /**
+     * Helper class for test setup and utilities
+     */
     @Autowired
     private TestHelper testHelper;
+    /**
+     * Helper class for converting JSON to DTOs and vice versa
+     */
+    @Autowired
+    private DtoHelper dtoHelper;
 
-    private List<Appointment> appointments = new ArrayList<>();
-    private List<Doctor> doctors = new ArrayList<>();
-    private List<Patient> patients = new ArrayList<>();
+    /**
+     * Helper class for managing security-related operations
+     */
+    @Autowired
+    private SecurityHelper securityHelper;
+
+    /**
+     * List of appointments created for testing
+     */
+    private List<Appointment> appointments;
+    /**
+     * List of doctors created for testing
+     */
+    private List<Doctor> doctors;
+    /**
+     * List of patients created for testing
+     */
+    private List<Patient> patients;
+
+    /**
+     * Constructor for AppointmentServiceTest
+     */
+    public AppointmentServiceTest() {
+        appointments = new ArrayList<>();
+        doctors = new ArrayList<>();
+        patients = new ArrayList<>();
+    }
 
     @BeforeEach
     void setUp() {
@@ -57,25 +101,21 @@ class AppointmentServiceTest {
 
     // helper functions
     private List<Appointment> searchAppointments(final String searchTerm) {
-        // arrange
-        final CustomUser userDetails = this.testHelper.getLoggedInUser();
         // Act
-        return this.appointmentService.searchAppointments(
+        return this.appSvc.searchAppointments(
                 searchTerm,
-                userDetails.getRole(),
-                userDetails.getDoctorId(),
-                userDetails.getPatientId()
+                this.securityHelper.getUserRole(),
+                this.securityHelper.getUserDoctorId(),
+                this.securityHelper.getUserPatientId()
         );
     }
 
     private Appointment getAppointmentById(final Integer appointmentId) {
-        final CustomUser userDetails = this.testHelper.getLoggedInUser();
-
-        return this.appointmentService.getAppointmentById(
+        return this.appSvc.getAppointmentById(
                 appointmentId,
-                userDetails.getRole(),
-                userDetails.getDoctorId(),
-                userDetails.getPatientId()
+                this.securityHelper.getUserRole(),
+                this.securityHelper.getUserDoctorId(),
+                this.securityHelper.getUserPatientId()
         );
     }
 
@@ -116,16 +156,16 @@ class AppointmentServiceTest {
         });
     }
 
-    private void assertAccessToAppointments(List<Appointment> listAppointments, Function<Integer, Executable> appointmentAssertion) {
+    private void assertAccessToAppointments(final List<Appointment> listApp, final Function<Integer, Executable> appAssertion) {
         final List<Executable> assertions = new ArrayList<>();
 
         // Pre-checks
-        assertions.add(() -> assertNotNull(listAppointments, "The list of appointments should not be null"));
-        assertions.add(() -> assertFalse(listAppointments.isEmpty(), "The list of appointments should not be empty"));
+        assertions.add(() -> assertNotNull(listApp, "The list of appointments should not be null"));
+        assertions.add(() -> assertFalse(listApp.isEmpty(), "The list of appointments should not be empty"));
 
         // Dynamic checks
-        assertions.addAll(listAppointments.stream()
-                .map(app -> appointmentAssertion.apply(app.getId()))
+        assertions.addAll(listApp.stream()
+                .map(app -> appAssertion.apply(app.getId()))
                 .toList());
 
         // Run all assertions at once
@@ -148,7 +188,7 @@ class AppointmentServiceTest {
     @WithUserDetails(value = ADMIN_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldFindAllAppointmentsAsAdmin() {
         // Arrange
-        final List<Appointment> expected = this.appointmentRepository.findAll();
+        final List<Appointment> expected = this.appRepo.findAll();
         // Act
         final List<Appointment> actual = this.searchAppointments("");
         // Assert
@@ -161,7 +201,7 @@ class AppointmentServiceTest {
         // Arrange
         final Patient patient = this.patients.getFirst();
         // get all appointments by patient name
-        final List<Appointment> expected = this.appointmentRepository.findAllByPatientName(patient.getName());
+        final List<Appointment> expected = this.appRepo.findAllByPatientName(patient.getName());
         // Act
         final List<Appointment> actual = this.searchAppointments(patient.getName());
         // Assert
@@ -174,7 +214,7 @@ class AppointmentServiceTest {
         // Arrange
         final Patient patient = this.patients.get(1);
         // get all appointments by patient surname
-        final List<Appointment> expected = this.appointmentRepository.findAllByPatientSurname(patient.getSurname());
+        final List<Appointment> expected = this.appRepo.findAllByPatientSurname(patient.getSurname());
         // Act
         final List<Appointment> actual = this.searchAppointments(patient.getSurname());
         // Assert
@@ -187,7 +227,7 @@ class AppointmentServiceTest {
         // Arrange
         final Patient patient = this.patients.getLast();
         // get all appointments by patient email
-        final List<Appointment> expected = this.appointmentRepository.findAllByPatientEmail(patient.getEmail());
+        final List<Appointment> expected = this.appRepo.findAllByPatientEmail(patient.getEmail());
         // Act
         final List<Appointment> actual = this.searchAppointments(patient.getEmail());
         // Assert
@@ -200,7 +240,7 @@ class AppointmentServiceTest {
         // Arrange
         final Doctor doctor = this.doctors.getFirst();
         // get all appointments by doctor name
-        final List<Appointment> expected = this.appointmentRepository.findAllByDoctorName(doctor.getName());
+        final List<Appointment> expected = this.appRepo.findAllByDoctorName(doctor.getName());
         // Act
         final List<Appointment> actual = this.searchAppointments(doctor.getName());
         // Assert
@@ -213,7 +253,7 @@ class AppointmentServiceTest {
         // Arrange
         final Doctor doctor = this.doctors.get(1);
         // get all appointments by doctor surname
-        final List<Appointment> expected = this.appointmentRepository.findAllByDoctorSurname(doctor.getSurname());
+        final List<Appointment> expected = this.appRepo.findAllByDoctorSurname(doctor.getSurname());
         // Act
         final List<Appointment> actual = this.searchAppointments(doctor.getSurname());
         // Assert
@@ -226,7 +266,7 @@ class AppointmentServiceTest {
         // Arrange
         final Doctor doctor = this.doctors.get(2);
         // get all appointments by doctor email
-        final List<Appointment> expected = this.appointmentRepository.findAllByDoctorEmail(doctor.getEmail());
+        final List<Appointment> expected = this.appRepo.findAllByDoctorEmail(doctor.getEmail());
         // Act
         final List<Appointment> actual = this.searchAppointments(doctor.getEmail());
         // Assert
@@ -239,7 +279,7 @@ class AppointmentServiceTest {
         // Arrange
         final Patient patient = this.patients.getFirst();
         // get all appointments by the patient full name
-        final List<Appointment> expected = this.appointmentRepository
+        final List<Appointment> expected = this.appRepo
                 .findAllByPatientNameAndPatientSurname(patient.getName(), patient.getSurname());
         // Act
         final List<Appointment> actual = this.searchAppointments(patient.getName() + " " + patient.getSurname());
@@ -253,7 +293,7 @@ class AppointmentServiceTest {
         // Arrange
         final Doctor doctor = this.doctors.getFirst();
         // get all appointments by doctor full name
-        final List<Appointment> expected = this.appointmentRepository
+        final List<Appointment> expected = this.appRepo
                 .findAllByDoctorNameAndDoctorSurname(doctor.getName(), doctor.getSurname());
         // Act
         final List<Appointment> actual = this.searchAppointments(doctor.getName() + " " + doctor.getSurname());
@@ -265,9 +305,9 @@ class AppointmentServiceTest {
     @WithUserDetails(value = ADMIN_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldFindAppointmentsByCurrentDateAsAdmin() {
         // Arrange
-        final String date = this.testHelper.getCurrentDate();
+        final String date = DateTimeHelper.getCurrentDate();
         // get all appointments by date (dd-mm-YYYY)
-        final List<Appointment> expected = this.appointmentRepository.findByDateAppointment(date);
+        final List<Appointment> expected = this.appRepo.findByDateAppointment(date);
         // Act
         final List<Appointment> actual = this.searchAppointments(date);
         // Assert
@@ -278,9 +318,9 @@ class AppointmentServiceTest {
     @WithUserDetails(value = ADMIN_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldFindAppointmentsByCurrentYearAsAdmin() {
         // Arrange
-        final String year = this.testHelper.getCurrentYear();
+        final String year = DateTimeHelper.getCurrentYear();
         // get all appointments by year (YYYY)
-        final List<Appointment> expected = this.appointmentRepository.findByYear(year);
+        final List<Appointment> expected = this.appRepo.findByYear(year);
         // Act
         final List<Appointment> actual = this.searchAppointments(year);
         // Assert
@@ -291,9 +331,9 @@ class AppointmentServiceTest {
     @WithUserDetails(value = ADMIN_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldFindAppointmentsByCurrentTimeAsAdmin() {
         // Arrange
-        final String time = this.testHelper.getCurrentTime();
+        final String time = DateTimeHelper.getCurrentTime();
         // get all appointments by time (hh:mm)
-        final List<Appointment> expected = this.appointmentRepository.findByTime(time);
+        final List<Appointment> expected = this.appRepo.findByTime(time);
         // Act
         final List<Appointment> actual = this.searchAppointments(time);
         // Assert
@@ -306,7 +346,7 @@ class AppointmentServiceTest {
         // Arrange
         final String location = this.appointments.getFirst().getLocation();
         // get all appointments by location
-        final List<Appointment> expected = this.appointmentRepository.findByLocation(location);
+        final List<Appointment> expected = this.appRepo.findByLocation(location);
         // Act
         final List<Appointment> actual = this.searchAppointments(location);
         // Assert
@@ -317,7 +357,7 @@ class AppointmentServiceTest {
     @WithUserDetails(value = ADMIN_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldNotFindAnAppointmentAsAdmin() {
         // Arrange
-        final List<Appointment> expected = this.appointmentRepository.searchAllAppointments("zxczxc");
+        final List<Appointment> expected = this.appRepo.searchAllAppointments("zxczxc");
         // Act
         final List<Appointment> emptyAppointments = this.searchAppointments("zxczxc");
         // Assert
@@ -332,7 +372,7 @@ class AppointmentServiceTest {
         // Arrange
         final Doctor doctor = this.doctors.getFirst();
         // get all the doctor's appointments
-        final List<Appointment> expected = this.appointmentRepository.getAppointmentByDoctor(doctor);
+        final List<Appointment> expected = this.appRepo.getAppointmentByDoctor(doctor);
         // Act
         final List<Appointment> actual = this.searchAppointments("");
         // Assert
@@ -346,7 +386,7 @@ class AppointmentServiceTest {
         final Doctor doctor = this.doctors.getFirst();
         final Patient patient = this.patients.getFirst();
         // get all doctor's appointments with the patient name
-        final List<Appointment> expected = this.appointmentRepository.findAllByPatientNameAndDoctor(patient.getName(), doctor);
+        final List<Appointment> expected = this.appRepo.findAllByPatientNameAndDoctor(patient.getName(), doctor);
         // Act
         final List<Appointment> actual = this.searchAppointments(patient.getName());
         // Assert
@@ -360,7 +400,7 @@ class AppointmentServiceTest {
         final Doctor doctor = this.doctors.getFirst();
         final Patient patient = this.patients.getLast();
         // get all doctor's appointments with the patient name (not present)
-        final List<Appointment> expected = this.appointmentRepository.findAllByPatientNameAndDoctor(patient.getName(), doctor);
+        final List<Appointment> expected = this.appRepo.findAllByPatientNameAndDoctor(patient.getName(), doctor);
         // Act
         final List<Appointment> actual = this.searchAppointments(patient.getName());
         // Assert
@@ -374,7 +414,7 @@ class AppointmentServiceTest {
         final Doctor doctor = this.doctors.getFirst();
         final Patient patient = this.patients.getFirst();
         // get all doctor's appointments with the patient surname
-        final List<Appointment> expected = this.appointmentRepository
+        final List<Appointment> expected = this.appRepo
                 .findAllByPatientSurnameAndDoctor(patient.getSurname(), doctor);
         // Act
         final List<Appointment> actual = this.searchAppointments(patient.getSurname());
@@ -389,7 +429,7 @@ class AppointmentServiceTest {
         final Doctor doctor = this.doctors.getFirst();
         final Patient patient = this.patients.getLast();
         // get all doctor's appointments with patient surname (not present)
-        final List<Appointment> expected = this.appointmentRepository
+        final List<Appointment> expected = this.appRepo
                 .findAllByPatientSurnameAndDoctor(patient.getSurname(), doctor);
         // Act
         final List<Appointment> actual = this.searchAppointments(patient.getSurname());
@@ -404,7 +444,7 @@ class AppointmentServiceTest {
         final Doctor doctor = this.doctors.getFirst();
         final Patient patient = this.patients.getFirst();
         // get all doctor's appointments with patient email
-        final List<Appointment> expected = this.appointmentRepository.findAllByPatientEmailAndDoctor(patient.getEmail(), doctor);
+        final List<Appointment> expected = this.appRepo.findAllByPatientEmailAndDoctor(patient.getEmail(), doctor);
         // Act
         final List<Appointment> actual = this.searchAppointments(patient.getEmail());
         // Assert
@@ -418,7 +458,7 @@ class AppointmentServiceTest {
         final Doctor doctor = this.doctors.getFirst();
         final Patient patient = this.patients.getLast();
         // get all doctor's appointments with patient email (not present)
-        final List<Appointment> expected = this.appointmentRepository.findAllByPatientEmailAndDoctor(patient.getEmail(), doctor);
+        final List<Appointment> expected = this.appRepo.findAllByPatientEmailAndDoctor(patient.getEmail(), doctor);
         // Act
         final List<Appointment> actual = this.searchAppointments(patient.getEmail());
         // Assert
@@ -431,7 +471,7 @@ class AppointmentServiceTest {
         // Arrange
         final Doctor doctor = this.doctors.getFirst();
         // get all doctor's appointments by doctor name
-        final List<Appointment> expected = this.appointmentRepository.findAllByDoctorNameAndDoctor(doctor.getName(), doctor);
+        final List<Appointment> expected = this.appRepo.findAllByDoctorNameAndDoctor(doctor.getName(), doctor);
         // Act
         final List<Appointment> actual = this.searchAppointments(doctor.getName());
         // Assert
@@ -445,7 +485,7 @@ class AppointmentServiceTest {
         final Doctor doctor = this.doctors.getFirst();
         final Doctor anotherDoctor = this.doctors.getLast();
         // get all doctor's appointments by another doctor's name (not present)
-        final List<Appointment> expected = this.appointmentRepository.findAllByDoctorNameAndDoctor(anotherDoctor.getName(), doctor);
+        final List<Appointment> expected = this.appRepo.findAllByDoctorNameAndDoctor(anotherDoctor.getName(), doctor);
         // Act
         final List<Appointment> actual = this.searchAppointments(anotherDoctor.getName());
         // Assert
@@ -458,7 +498,7 @@ class AppointmentServiceTest {
         // Arrange
         final Doctor doctor = this.doctors.getFirst();
         // get all doctor's appointments by doctor surname
-        final List<Appointment> expected = this.appointmentRepository.findAllByDoctorSurnameAndDoctor(doctor.getSurname(), doctor);
+        final List<Appointment> expected = this.appRepo.findAllByDoctorSurnameAndDoctor(doctor.getSurname(), doctor);
         // Act
         final List<Appointment> actual = this.searchAppointments(doctor.getSurname());
         // Assert
@@ -472,7 +512,7 @@ class AppointmentServiceTest {
         final Doctor doctor = this.doctors.getFirst();
         final Doctor anotherDoctor = this.doctors.getLast();
         // get all doctor's appointments by another doctor's surname (not present)
-        final List<Appointment> expected = this.appointmentRepository.findAllByDoctorSurnameAndDoctor(anotherDoctor.getSurname(), doctor);
+        final List<Appointment> expected = this.appRepo.findAllByDoctorSurnameAndDoctor(anotherDoctor.getSurname(), doctor);
         // Act
         final List<Appointment> actual = this.searchAppointments(anotherDoctor.getSurname());
         // Assert
@@ -485,7 +525,7 @@ class AppointmentServiceTest {
         // Arrange
         final Doctor doctor = this.doctors.getFirst();
         // get all doctor's appointments by doctor email
-        final List<Appointment> expected = this.appointmentRepository.findAllByDoctorEmailAndDoctor(doctor.getEmail(), doctor);
+        final List<Appointment> expected = this.appRepo.findAllByDoctorEmailAndDoctor(doctor.getEmail(), doctor);
         // Act
         final List<Appointment> actual = this.searchAppointments(doctor.getEmail());
         // Assert
@@ -499,7 +539,7 @@ class AppointmentServiceTest {
         final Doctor doctor = this.doctors.getFirst();
         final Doctor anotherDoctor = this.doctors.getLast();
         // get all doctor's appointments by another doctor's email (not present)
-        final List<Appointment> expected = this.appointmentRepository.findAllByDoctorEmailAndDoctor(anotherDoctor.getEmail(), doctor);
+        final List<Appointment> expected = this.appRepo.findAllByDoctorEmailAndDoctor(anotherDoctor.getEmail(), doctor);
         // Act
         final List<Appointment> actual = this.searchAppointments(anotherDoctor.getEmail());
         // Assert
@@ -513,7 +553,7 @@ class AppointmentServiceTest {
         final Doctor doctor = this.doctors.getFirst();
         final Patient patient = this.patients.getFirst();
         // get all doctor's appointments by the patient's full name
-        final List<Appointment> expected = this.appointmentRepository
+        final List<Appointment> expected = this.appRepo
                 .findAllByPatientNameAndPatientSurnameAndDoctor(patient.getName(), patient.getSurname(), doctor);
         // Act
         final List<Appointment> actual = this.searchAppointments(patient.getName() + " " + patient.getSurname());
@@ -528,7 +568,7 @@ class AppointmentServiceTest {
         final Doctor doctor = this.doctors.getFirst();
         final Patient patient = this.patients.getLast();
         // get all doctor's appointments by the patient's full name (not present)
-        final List<Appointment> expected = this.appointmentRepository
+        final List<Appointment> expected = this.appRepo
                 .findAllByPatientNameAndPatientSurnameAndDoctor(patient.getName(), patient.getSurname(), doctor);
         // Act
         final List<Appointment> actual = this.searchAppointments(patient.getName() + " " + patient.getSurname());
@@ -542,7 +582,7 @@ class AppointmentServiceTest {
         // Arrange
         final Doctor doctor = this.doctors.getFirst();
         // get all doctor's appointments by the doctor's full name
-        final List<Appointment> expected = this.appointmentRepository
+        final List<Appointment> expected = this.appRepo
                 .findAllByDoctorNameAndDoctorSurnameAndDoctor(doctor.getName(), doctor.getSurname(), doctor);
         // Act
         final List<Appointment> actual = this.searchAppointments(doctor.getName() + " " + doctor.getSurname());
@@ -557,7 +597,7 @@ class AppointmentServiceTest {
         final Doctor doctor = this.doctors.getFirst();
         final Doctor anotherDoctor = this.doctors.getLast();
         // get all doctor's appointments by another doctor's full name (not present)
-        final List<Appointment> expected = this.appointmentRepository
+        final List<Appointment> expected = this.appRepo
                 .findAllByDoctorNameAndDoctorSurnameAndDoctor(anotherDoctor.getName(), anotherDoctor.getSurname(), doctor);
         // Act
         final List<Appointment> actual = this.searchAppointments(anotherDoctor.getName() + " " + anotherDoctor.getSurname());
@@ -569,10 +609,10 @@ class AppointmentServiceTest {
     @WithUserDetails(value = DOCTOR_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldFindAppointmentsByCurrentDateAsDoctor() {
         // Arrange
-        final String date = this.testHelper.getCurrentDate();
+        final String date = DateTimeHelper.getCurrentDate();
         final Doctor doctor = this.doctors.getFirst();
         // get all appointments by current date (dd-mm-YYYY) for the doctor
-        final List<Appointment> expected = this.appointmentRepository.findByDateAppointmentAndDoctor(date, doctor);
+        final List<Appointment> expected = this.appRepo.findByDateAppointmentAndDoctor(date, doctor);
         // Act
         final List<Appointment> actual = this.searchAppointments(date);
         // Assert
@@ -583,10 +623,10 @@ class AppointmentServiceTest {
     @WithUserDetails(value = DOCTOR_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldFindAppointmentsByCurrentYearAsDoctor() {
         // Arrange
-        final String year = this.testHelper.getCurrentYear();
+        final String year = DateTimeHelper.getCurrentYear();
         final Doctor doctor = this.doctors.getFirst();
         // get all appointments by current year (YYYY) for the doctor
-        final List<Appointment> expected = this.appointmentRepository.findByYearAndDoctor(year, doctor);
+        final List<Appointment> expected = this.appRepo.findByYearAndDoctor(year, doctor);
         // Act
         final List<Appointment> actual = this.searchAppointments(year);
         // Assert
@@ -597,10 +637,10 @@ class AppointmentServiceTest {
     @WithUserDetails(value = DOCTOR_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldFindAppointmentsByCurrentTimeAsDoctor() {
         // Arrange
-        final String time = this.testHelper.getCurrentTime();
+        final String time = DateTimeHelper.getCurrentTime();
         final Doctor doctor = this.doctors.getFirst();
         // get all appointments by current time (hh:mm) for the doctor
-        final List<Appointment> expected = this.appointmentRepository.findByTimeAndDoctor(time, doctor);
+        final List<Appointment> expected = this.appRepo.findByTimeAndDoctor(time, doctor);
         // Act
         final List<Appointment> actual = this.searchAppointments(time);
         // Assert
@@ -614,7 +654,7 @@ class AppointmentServiceTest {
         final String location = this.appointments.getFirst().getLocation();
         final Doctor doctor = this.doctors.getFirst();
         // get all appointments by location for the doctor
-        final List<Appointment> expected = this.appointmentRepository.findByLocationAndDoctor(location, doctor);
+        final List<Appointment> expected = this.appRepo.findByLocationAndDoctor(location, doctor);
         // Act
         final List<Appointment> actual = this.searchAppointments(location);
         // Assert
@@ -628,7 +668,7 @@ class AppointmentServiceTest {
         final String location = this.appointments.getLast().getLocation();
         final Doctor doctor = this.doctors.getFirst();
         // get all appointments by location for the doctor (not present)
-        final List<Appointment> expected = this.appointmentRepository.findByLocationAndDoctor(location, doctor);
+        final List<Appointment> expected = this.appRepo.findByLocationAndDoctor(location, doctor);
         // Act
         final List<Appointment> actual = this.searchAppointments(location);
         // Assert
@@ -652,7 +692,7 @@ class AppointmentServiceTest {
         // Arrange
         final Patient patient = this.patients.getFirst();
         // get all the patient's appointments
-        final List<Appointment> expected = this.appointmentRepository.getAppointmentByPatient(patient);
+        final List<Appointment> expected = this.appRepo.getAppointmentByPatient(patient);
         // Act
         final List<Appointment> actual = this.searchAppointments("");
         // Assert
@@ -665,7 +705,7 @@ class AppointmentServiceTest {
         // arrange
         final Patient patient = this.patients.getFirst();
         // get all patient's appointments by patient name
-        final List<Appointment> expected = this.appointmentRepository.findAllByPatientNameAndPatient(patient.getName(), patient);
+        final List<Appointment> expected = this.appRepo.findAllByPatientNameAndPatient(patient.getName(), patient);
         // act
         final List<Appointment> actual = this.searchAppointments(patient.getName());
         // assert
@@ -679,7 +719,7 @@ class AppointmentServiceTest {
         final Patient patient = this.patients.getFirst();
         final Patient anotherPatient = this.patients.getLast();
         // get all patient's appointments by another patient's name (not present)
-        final List<Appointment> expected = this.appointmentRepository.findAllByPatientNameAndPatient(anotherPatient.getName(), patient);
+        final List<Appointment> expected = this.appRepo.findAllByPatientNameAndPatient(anotherPatient.getName(), patient);
         // act
         final List<Appointment> actual = this.searchAppointments(anotherPatient.getName());
         // assert
@@ -692,7 +732,7 @@ class AppointmentServiceTest {
         // arrange
         final Patient patient = this.patients.getFirst();
         // get all patient's appointments by patient surname
-        final List<Appointment> expected = this.appointmentRepository.findAllByPatientSurnameAndPatient(patient.getSurname(), patient);
+        final List<Appointment> expected = this.appRepo.findAllByPatientSurnameAndPatient(patient.getSurname(), patient);
         // act
         final List<Appointment> actual = this.searchAppointments(patient.getSurname());
         // assert
@@ -706,7 +746,7 @@ class AppointmentServiceTest {
         final Patient patient = this.patients.getFirst();
         final Patient anotherPatient = this.patients.getLast();
         // get all patient's appointments by another patient's surname (not present)
-        final List<Appointment> expected = this.appointmentRepository.findAllByPatientSurnameAndPatient(anotherPatient.getSurname(), patient);
+        final List<Appointment> expected = this.appRepo.findAllByPatientSurnameAndPatient(anotherPatient.getSurname(), patient);
         // act
         final List<Appointment> actual = this.searchAppointments(anotherPatient.getSurname());
         // assert
@@ -719,7 +759,7 @@ class AppointmentServiceTest {
         // arrange
         final Patient patient = this.patients.getFirst();
         // get all patient's appointments by patient email
-        final List<Appointment> expected = this.appointmentRepository.findAllByPatientEmailAndPatient(patient.getEmail(), patient);
+        final List<Appointment> expected = this.appRepo.findAllByPatientEmailAndPatient(patient.getEmail(), patient);
         // act
         final List<Appointment> actual = this.searchAppointments(patient.getEmail());
         // assert
@@ -733,7 +773,7 @@ class AppointmentServiceTest {
         final Patient patient = this.patients.getFirst();
         final Patient anotherPatient = this.patients.getLast();
         // get all patient's appointments by another patient's email (not present)
-        final List<Appointment> expected = this.appointmentRepository.findAllByPatientEmailAndPatient(anotherPatient.getEmail(), patient);
+        final List<Appointment> expected = this.appRepo.findAllByPatientEmailAndPatient(anotherPatient.getEmail(), patient);
         // act
         final List<Appointment> actual = this.searchAppointments(anotherPatient.getEmail());
         // assert
@@ -747,7 +787,7 @@ class AppointmentServiceTest {
         final Patient patient = this.patients.getFirst();
         final Doctor doctor = this.doctors.getFirst();
         // get all patient's appointments by doctor name
-        final List<Appointment> expected = this.appointmentRepository.findAllByDoctorNameAndPatient(doctor.getName(), patient);
+        final List<Appointment> expected = this.appRepo.findAllByDoctorNameAndPatient(doctor.getName(), patient);
         // act
         final List<Appointment> actual = this.searchAppointments(doctor.getName());
         // assert
@@ -761,7 +801,7 @@ class AppointmentServiceTest {
         final Patient patient = this.patients.getFirst();
         final Doctor doctor = this.doctors.getLast();
         // get all patient's appointments by another doctor's name (not present)
-        final List<Appointment> expected = this.appointmentRepository.findAllByDoctorNameAndPatient(doctor.getName(), patient);
+        final List<Appointment> expected = this.appRepo.findAllByDoctorNameAndPatient(doctor.getName(), patient);
         // act
         final List<Appointment> actual = this.searchAppointments(doctor.getName());
         // assert
@@ -775,7 +815,7 @@ class AppointmentServiceTest {
         final Patient patient = this.patients.getFirst();
         final Doctor doctor = this.doctors.getFirst();
         // get all patient's appointments by doctor surname
-        final List<Appointment> expected = this.appointmentRepository.findAllByDoctorSurnameAndPatient(doctor.getSurname(), patient);
+        final List<Appointment> expected = this.appRepo.findAllByDoctorSurnameAndPatient(doctor.getSurname(), patient);
         // act
         final List<Appointment> actual = this.searchAppointments(doctor.getSurname());
         // assert
@@ -789,7 +829,7 @@ class AppointmentServiceTest {
         final Patient patient = this.patients.getFirst();
         final Doctor doctor = this.doctors.getLast();
         // get all patient's appointments by another doctor's surname (not present)
-        final List<Appointment> expected = this.appointmentRepository.findAllByDoctorSurnameAndPatient(doctor.getSurname(), patient);
+        final List<Appointment> expected = this.appRepo.findAllByDoctorSurnameAndPatient(doctor.getSurname(), patient);
         // act
         final List<Appointment> actual = this.searchAppointments(doctor.getSurname());
         this.assertEmptyAppointments(expected, actual, "Patient should not find appointments by another doctor surname");
@@ -802,7 +842,7 @@ class AppointmentServiceTest {
         final Patient patient = this.patients.getFirst();
         final Doctor doctor = this.doctors.getFirst();
         // get all patient's appointments by doctor email
-        final List<Appointment> expected = this.appointmentRepository.findAllByDoctorEmailAndPatient(doctor.getEmail(), patient);
+        final List<Appointment> expected = this.appRepo.findAllByDoctorEmailAndPatient(doctor.getEmail(), patient);
         // act
         final List<Appointment> actual = this.searchAppointments(doctor.getEmail());
         // assert
@@ -816,7 +856,7 @@ class AppointmentServiceTest {
         final Patient patient = this.patients.getFirst();
         final Doctor doctor = this.doctors.getLast();
         // get all patient's appointments by another doctor's email (not present)
-        final List<Appointment> expected = this.appointmentRepository.findAllByDoctorEmailAndPatient(doctor.getEmail(), patient);
+        final List<Appointment> expected = this.appRepo.findAllByDoctorEmailAndPatient(doctor.getEmail(), patient);
         // act
         final List<Appointment> actual = this.searchAppointments(doctor.getEmail());
         // assert
@@ -829,7 +869,7 @@ class AppointmentServiceTest {
         // arrange
         final Patient patient = this.patients.getFirst();
         // get all patient's appointments by the patient full name
-        final List<Appointment> expected = this.appointmentRepository.findAllByPatientNameAndPatientSurnameAndPatient(patient.getName(), patient.getSurname(), patient);
+        final List<Appointment> expected = this.appRepo.findAllByPatientNameAndPatientSurnameAndPatient(patient.getName(), patient.getSurname(), patient);
         // act
         final List<Appointment> actual = this.searchAppointments(patient.getName() + " " + patient.getSurname());
         // assert
@@ -843,7 +883,7 @@ class AppointmentServiceTest {
         final Patient patient = this.patients.getFirst();
         final Patient anotherPatient = this.patients.getLast();
         // get all patient's appointments by another patient's full name (not present)
-        final List<Appointment> expected = this.appointmentRepository.findAllByPatientNameAndPatientSurnameAndPatient(anotherPatient.getName(), anotherPatient.getSurname(), patient);
+        final List<Appointment> expected = this.appRepo.findAllByPatientNameAndPatientSurnameAndPatient(anotherPatient.getName(), anotherPatient.getSurname(), patient);
         // act
         final List<Appointment> actual = this.searchAppointments(anotherPatient.getName() + " " + anotherPatient.getSurname());
         // assert
@@ -857,7 +897,7 @@ class AppointmentServiceTest {
         final Patient patient = this.patients.getFirst();
         final Doctor doctor = this.doctors.getFirst();
         // get all patient's appointments by the doctor's full name
-        final List<Appointment> expected = this.appointmentRepository.findAllByDoctorNameAndDoctorSurnameAndPatient(doctor.getName(), doctor.getSurname(), patient);
+        final List<Appointment> expected = this.appRepo.findAllByDoctorNameAndDoctorSurnameAndPatient(doctor.getName(), doctor.getSurname(), patient);
         // act
         final List<Appointment> actual = this.searchAppointments(doctor.getName() + " " + doctor.getSurname());
         // assert
@@ -871,7 +911,7 @@ class AppointmentServiceTest {
         final Patient patient = this.patients.getFirst();
         final Doctor doctor = this.doctors.getLast();
         // get all patient's appointments by another doctor's full name (not present)
-        final List<Appointment> expected = this.appointmentRepository.findAllByDoctorNameAndDoctorSurnameAndPatient(doctor.getName(), doctor.getSurname(), patient);
+        final List<Appointment> expected = this.appRepo.findAllByDoctorNameAndDoctorSurnameAndPatient(doctor.getName(), doctor.getSurname(), patient);
         // act
         final List<Appointment> actual = this.searchAppointments(doctor.getName() + " " + doctor.getSurname());
         // assert
@@ -882,10 +922,10 @@ class AppointmentServiceTest {
     @WithUserDetails(value = PATIENT_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldFindAppointmentsByCurrentDateAsPatient() {
         // arrange
-        final String date = this.testHelper.getCurrentDate();
+        final String date = DateTimeHelper.getCurrentDate();
         final Patient patient = this.patients.getFirst();
         // get all appointments by the current date (dd-mm-YYYY) for the patient
-        final List<Appointment> expected = this.appointmentRepository.findByDateAppointmentAndPatient(date, patient);
+        final List<Appointment> expected = this.appRepo.findByDateAppointmentAndPatient(date, patient);
         // act
         final List<Appointment> actual = this.searchAppointments(date);
         // assert
@@ -896,10 +936,10 @@ class AppointmentServiceTest {
     @WithUserDetails(value = PATIENT_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldFindAppointmentsByCurrentYearAsPatient() {
         // arrange
-        final String year = this.testHelper.getCurrentYear();
+        final String year = DateTimeHelper.getCurrentYear();
         final Patient patient = this.patients.getFirst();
         // get all appointments by the current year (YYYY) for the patient
-        final List<Appointment> expected = this.appointmentRepository.findByYearAndPatient(year, patient);
+        final List<Appointment> expected = this.appRepo.findByYearAndPatient(year, patient);
         // act
         final List<Appointment> actual = this.searchAppointments(year);
         // assert
@@ -910,10 +950,10 @@ class AppointmentServiceTest {
     @WithUserDetails(value = PATIENT_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
     void shouldFindAppointmentsByCurrentTimeAsPatient() {
         // arrange
-        final String time = this.testHelper.getCurrentTime();
+        final String time = DateTimeHelper.getCurrentTime();
         final Patient patient = this.patients.getFirst();
         // get all appointments by current time (hh:mm) for the patient
-        final List<Appointment> expected = this.appointmentRepository.findByTimeAndPatient(time, patient);
+        final List<Appointment> expected = this.appRepo.findByTimeAndPatient(time, patient);
         // act
         final List<Appointment> actual = this.searchAppointments(time);
         // assert
@@ -927,7 +967,7 @@ class AppointmentServiceTest {
         final String location = this.appointments.getFirst().getLocation();
         final Patient patient = this.patients.getFirst();
         // get all appointments by location for the patient
-        final List<Appointment> expected = this.appointmentRepository.findByLocationAndPatient(location, patient);
+        final List<Appointment> expected = this.appRepo.findByLocationAndPatient(location, patient);
         // act
         final List<Appointment> actual = this.searchAppointments(location);
         // assert
@@ -941,7 +981,7 @@ class AppointmentServiceTest {
         final String location = this.appointments.getLast().getLocation();
         final Patient patient = this.patients.getFirst();
         // get all appointments by location for the patient (not present)
-        final List<Appointment> expected = this.appointmentRepository.findByLocationAndPatient(location, patient);
+        final List<Appointment> expected = this.appRepo.findByLocationAndPatient(location, patient);
         // act
         final List<Appointment> actual = this.searchAppointments(location);
         // assert
@@ -962,7 +1002,7 @@ class AppointmentServiceTest {
         // Arrange
         SecurityContextHolder.clearContext();
         // Act
-        final Executable action = () -> this.appointmentService.searchAppointments(
+        final Executable action = () -> this.appSvc.searchAppointments(
                 "",
                 null,
                 null,
@@ -980,7 +1020,7 @@ class AppointmentServiceTest {
         SecurityContextHolder.clearContext();
 
         // Act
-        final Executable action = () -> this.appointmentService.getAppointmentById(
+        final Executable action = () -> this.appSvc.getAppointmentById(
                 1,
                 null,
                 null,
@@ -1015,12 +1055,12 @@ class AppointmentServiceTest {
     void shouldAllowDoctorToFetchOwnAppointments() {
         // Arrange
         final Doctor doctor = this.doctors.getFirst();
-        final List<Appointment> doctorAppointments = this.appointments.stream()
+        final List<Appointment> doctorApps = this.appointments.stream()
                 .filter(app -> app.getDoctor().getId().equals(doctor.getId()))
                 .toList();
 
         // Act & Assert
-        assertAccessToAppointments(doctorAppointments, id -> () -> assertAppointmentFound(id));
+        assertAccessToAppointments(doctorApps, id -> () -> assertAppointmentFound(id));
     }
 
     @Test
@@ -1041,12 +1081,12 @@ class AppointmentServiceTest {
     void shouldAllowPatientToFetchOwnAppointments() {
         // Arrange
         final Patient patient = this.patients.getFirst();
-        final List<Appointment> patientAppointments = this.appointments.stream()
+        final List<Appointment> patientApps = this.appointments.stream()
                 .filter(app -> app.getPatient().getId().equals(patient.getId()))
                 .toList();
 
         // Act & Assert
-        assertAccessToAppointments(patientAppointments, id -> () -> assertAppointmentFound(id));
+        assertAccessToAppointments(patientApps, id -> () -> assertAppointmentFound(id));
     }
 
 

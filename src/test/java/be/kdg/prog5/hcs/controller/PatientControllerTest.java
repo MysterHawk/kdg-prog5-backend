@@ -7,6 +7,7 @@ import be.kdg.prog5.hcs.domain.Appointment;
 import be.kdg.prog5.hcs.domain.Doctor;
 import be.kdg.prog5.hcs.domain.Patient;
 import be.kdg.prog5.hcs.domain.enums.UserRole;
+import be.kdg.prog5.hcs.helpers.SecurityHelper;
 import be.kdg.prog5.hcs.security.CustomUser;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -22,7 +23,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.util.ArrayList;
 import java.util.List;
 
-import static be.kdg.prog5.hcs.TestHelper.ADMIN_USER;
+import static be.kdg.prog5.hcs.constants.TestUsers.ADMIN_USER;
 import static org.hamcrest.Matchers.hasSize;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -30,18 +31,52 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+/**
+ * Unit tests for the PatientController.
+ */
 @SpringBootTest
 @ActiveProfiles("test")
 @AutoConfigureMockMvc
+@SuppressWarnings({"PMD.TooManyMethods", "PMD.TooManyStaticImports"})
 class PatientControllerTest {
+    /**
+     * MockMvc instance for testing the controller
+     */
     @Autowired
     private MockMvc mockMvc;
+    /**
+     * Helper class for test setup and utilities
+     */
     @Autowired
     private TestHelper testHelper;
+    /**
+     * Helper class for managing security-related operations
+     */
+    @Autowired
+    private SecurityHelper securityHelper;
 
-    private List<Appointment> appointments = new ArrayList<>();
-    private List<Doctor> doctors = new ArrayList<>();
-    private List<Patient> patients = new ArrayList<>();
+    /**
+     * List of appointments created for testing purposes.
+     */
+    private List<Appointment> appointments;
+    /**
+     * List of doctors created for testing purposes.
+     */
+    private List<Doctor> doctors;
+    /**
+     * List of patients created for testing purposes.
+     */
+    private List<Patient> patients;
+
+    /**
+     * Default constructor for the test class.
+     */
+    public PatientControllerTest() {
+        // Default constructor
+        appointments = new ArrayList<>();
+        doctors = new ArrayList<>();
+        patients = new ArrayList<>();
+    }
 
     @BeforeEach
     void setUp() {
@@ -58,11 +93,12 @@ class PatientControllerTest {
 
     // -- Helper Methods --
 
-    private void assertPatientPageAttributes(final Patient patient, final List<Appointment> patientAppointments, final CustomUser user, final String description) throws Exception {
+    @SuppressWarnings("PMD.SignatureDeclareThrowsException")
+    private void assertPatientPageAttributes(final Patient patient, final List<Appointment> patientApps, final CustomUser user, final String description) throws Exception {
         assertAll(description,
                 () -> assertNotNull(patient, "Patient should not be null."),
-                () -> assertNotNull(patientAppointments, "Patient appointments should not be null."),
-                () -> assertFalse(patientAppointments.isEmpty(), "Patient appointments should not be empty."),
+                () -> assertNotNull(patientApps, "Patient appointments should not be null."),
+                () -> assertFalse(patientApps.isEmpty(), "Patient appointments should not be empty."),
                 () -> assertNotNull(user, "User should not be null.")
         );
 
@@ -72,12 +108,11 @@ class PatientControllerTest {
                 .andExpect(model().attributeExists(ModelAttributes.PATIENT))
                 .andExpect(model().attributeExists(ModelAttributes.APPOINTMENTS))
                 .andExpect(model().attribute(ModelAttributes.PATIENT, patient))
-                .andExpect(model().attribute(ModelAttributes.APPOINTMENTS, hasSize(patientAppointments.size())));
+                .andExpect(model().attribute(ModelAttributes.APPOINTMENTS, hasSize(patientApps.size())));
     }
 
+    @SuppressWarnings("PMD.SignatureDeclareThrowsException")
     private void assertPatientsPageAttribute(final CustomUser user) throws Exception {
-        assertNotNull(user, "Test user should not be null.");
-
         // act and assert
         this.mockMvc.perform(get(ApiEndpoints.PATIENTS_BASE).with(csrf())
                         .with(user(user)))
@@ -89,66 +124,66 @@ class PatientControllerTest {
 
     @Test
     @WithUserDetails(value = ADMIN_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
-    void getPatientPageForEachPatientAsAdminShouldWork() throws Exception {
+    void shouldReturnPatientPageForEachPatientAsAdmin() throws Exception {
         // Test as an admin user - should have access to every patient
         // arrange
-        final CustomUser adminUser = this.testHelper.getLoggedInUser();
+        final CustomUser adminUser = this.securityHelper.getLoggedInUser();
 
         for (final Patient patient : this.patients) {
-            final List<Appointment> patientAppointments = this.appointments.stream()
+            final List<Appointment> patientApps = this.appointments.stream()
                     .filter(app -> app.getPatient().getId().equals(patient.getId()))
                     .toList();
 
             // act and assert
-            this.assertPatientPageAttributes(patient, patientAppointments, adminUser, "Admin user should have access to patient page.");
+            this.assertPatientPageAttributes(patient, patientApps, adminUser, "Admin user should have access to patient page.");
         }
     }
 
 
     @Test
-    void getPatientPageAsAnyDoctorForEachPatientShouldWork() throws Exception {
+    void shouldReturnPatientPageAsAnyDoctorForEachPatient() throws Exception {
         // Test as each doctor user - each should have access to each patient
 
         // arrange
         for (final Doctor doctor : this.doctors) {
-            final CustomUser doctorUser = this.testHelper.getLoggedInUser(doctor.getEmail(), UserRole.DOCTOR);
+            final CustomUser doctorUser = this.securityHelper.getLoggedInUser(doctor.getEmail(), UserRole.DOCTOR);
 
             for (final Patient patient : this.patients) {
-                final List<Appointment> patientAppointments = this.appointments.stream()
+                final List<Appointment> patientApps = this.appointments.stream()
                         .filter(app -> app.getPatient().getId().equals(patient.getId()))
                         .toList();
 
                 // act and assert
-                this.assertPatientPageAttributes(patient, patientAppointments, doctorUser, "Doctor user should have access to patient page.");
+                this.assertPatientPageAttributes(patient, patientApps, doctorUser, "Doctor user should have access to patient page.");
             }
         }
     }
 
     @Test
-    void getPatientPageAsAnyPatientShouldHaveAccessToItsData() throws Exception {
+    void shouldReturnPatientPageAsAnyPatientForEachPatientIfItIsThem() throws Exception {
         // Test as patient should have access to their data
 
         // arrange
         for (final Patient patient : this.patients) {
-            final CustomUser patientUser = this.testHelper.getLoggedInUser(patient.getEmail(), UserRole.PATIENT);
+            final CustomUser patientUser = this.securityHelper.getLoggedInUser(patient.getEmail(), UserRole.PATIENT);
 
-            final List<Appointment> patientAppointments = this.appointments.stream()
+            final List<Appointment> patientApps = this.appointments.stream()
                     .filter(app -> app.getPatient().getId().equals(patient.getId()))
                     .toList();
 
             // act and assert
-            this.assertPatientPageAttributes(patient, patientAppointments, patientUser, "Patient should have access to patient page.");
+            this.assertPatientPageAttributes(patient, patientApps, patientUser, "Patient should have access to patient page.");
         }
     }
 
     @Test
-    void getPatientPageAsAnyPatientShouldNotHaveAccessToOtherPatientsData() throws Exception {
+    void shouldNotReturnPatientPageAsAnyPatientForEachPatientIfItIsNotThem() throws Exception {
         // Test as a patient user accessing another patient's record - should be forbidden
 
         // arrange
         for (final Patient patient : this.patients) {
             // get logged in patient CustomUser
-            final CustomUser patientUser = this.testHelper.getLoggedInUser(patient.getEmail(), UserRole.PATIENT);
+            final CustomUser patientUser = this.securityHelper.getLoggedInUser(patient.getEmail(), UserRole.PATIENT);
             // get another patient with id different from the selected user
             final Patient targetPatient = this.patients.stream()
                     .filter(p -> !p.getId().equals(patient.getId()))
@@ -165,13 +200,10 @@ class PatientControllerTest {
     }
 
     @Test
-    void getPatientPageAsUnauthenticatedUserShouldRedirectToLogin() throws Exception {
+    void shouldRedirectToLoginForPatientPageAsUnauthenticatedUser() throws Exception {
         // Test with unauthenticated user - should redirect to log in
-
         // arrange
         final Patient testPatient = this.patients.getFirst();
-
-        assertNotNull(testPatient, "Test patient should not be null.");
 
         // act and assert
         this.mockMvc.perform(get(ApiEndpoints.PATIENT_BY_ID, testPatient.getId()).with(csrf()))
@@ -180,50 +212,46 @@ class PatientControllerTest {
 
     @Test
     @WithUserDetails(value = ADMIN_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
-    void getPatientPageWithNotExistingIdShouldReturnNotFound() throws Exception {
+    void patientPageWithNotExistingIdShouldReturnNotFound() throws Exception {
         // Test with non-existent patient ID - should return error
-
         // arrange
-        final CustomUser adminUser = this.testHelper.getLoggedInUser();
-
-        assertNotNull(adminUser, "Admin test user should not be null.");
+        final CustomUser adminUser = this.securityHelper.getLoggedInUser();
 
         // act and assert
-        this.mockMvc.perform(get(ApiEndpoints.PATIENT_BY_ID, 99999).with(csrf())
+        this.mockMvc.perform(get(ApiEndpoints.PATIENT_BY_ID, 99_999).with(csrf())
                         .with(user(adminUser)))
                 .andExpect(status().isNotFound());
     }
 
     @Test
     @WithUserDetails(value = ADMIN_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
-    void getPatientsPageAsAdminShouldWork() throws Exception {
+    void patientsPageAsAdminShouldWork() throws Exception {
         // Test as admin user - should have access to all patients
         // arrange
-        final CustomUser adminUser = this.testHelper.getLoggedInUser();
+        final CustomUser adminUser = this.securityHelper.getLoggedInUser();
         // act and assert
         this.assertPatientsPageAttribute(adminUser);
     }
 
     @Test
-    void getPatientsPageAsAnyDoctorShouldWork() throws Exception {
+    void patientsPageAsAnyDoctorShouldWork() throws Exception {
         // Test as an admin user - should have access to all patients
 
         // arrange
         for (final Doctor doctor : this.doctors) {
-            final CustomUser doctorUser = this.testHelper.getLoggedInUser(doctor.getEmail(), UserRole.DOCTOR);
+            final CustomUser doctorUser = this.securityHelper.getLoggedInUser(doctor.getEmail(), UserRole.DOCTOR);
             // act and assert
             this.assertPatientsPageAttribute(doctorUser);
         }
     }
 
     @Test
-    void getPatientsPageAsAnyPatientShouldReturnForbidden() throws Exception {
+    void patientsPageAsAnyPatientShouldReturnForbidden() throws Exception {
         // Test as a patient user - should be forbidden
 
         // arrange
         for (final Patient patient : this.patients) {
-            final CustomUser patientUser = this.testHelper.getLoggedInUser(patient.getEmail(), UserRole.PATIENT);
-            assertNotNull(patientUser, "Patient test user should not be null.");
+            final CustomUser patientUser = this.securityHelper.getLoggedInUser(patient.getEmail(), UserRole.PATIENT);
 
             // act and assert
             this.mockMvc.perform(get(ApiEndpoints.PATIENTS_BASE).with(csrf())
@@ -233,7 +261,7 @@ class PatientControllerTest {
     }
 
     @Test
-    void getPatientsPageAsUnauthenticatedUserShouldRedirectToLogin() throws Exception {
+    void patientsPageAsUnauthenticatedUserShouldRedirectToLogin() throws Exception {
         // Test with unauthenticated user - should redirect to log in
 
         // act and assert

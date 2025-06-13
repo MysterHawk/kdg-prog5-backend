@@ -22,31 +22,71 @@ import static be.kdg.prog5.hcs.constants.AppointmentTestConstants.TOTAL_DOCTORS;
 import static be.kdg.prog5.hcs.constants.AppointmentTestConstants.TOTAL_PATIENTS;
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * Unit tests for the AppointmentRepository class.
+ */
 @SpringBootTest
 @ActiveProfiles("test")
 class AppointmentRepositoryTest {
+    /**
+     * Repository for managing appointment data persistence
+     */
     @Autowired
-    private AppointmentRepository appointmentRepository;
+    private AppointmentRepository appRepo;
+    /**
+     * Repository for managing patient data persistence
+     */
     @Autowired
-    private PatientRepository patientRepository;
+    private PatientRepository patRepo;
+    /**
+     * Repository for managing doctor data persistence
+     */
     @Autowired
-    private DoctorRepository doctorRepository;
+    private DoctorRepository docRepo;
+    /**
+     * Repository for managing prescription data persistence
+     */
     @Autowired
-    private PrescriptionRepository prescriptionRepository;
+    private PrescriptionRepository presRepo;
+    /**
+     * Helper class for test setup and utilities
+     */
     @Autowired
     private TestHelper testHelper;
 
-    private List<Appointment> appointments = new ArrayList<>();
-    private List<Patient> patients = new ArrayList<>();
-    private List<Doctor> doctors = new ArrayList<>();
-    private List<List<Prescription>> listPrescriptions = new ArrayList<>();
+    /**
+     * List of appointments created for testing purposes.
+     */
+    private List<Appointment> appointments;
+    /**
+     * List of patients created for testing purposes.
+     */
+    private List<Patient> patients;
+    /**
+     * List of doctors created for testing purposes.
+     */
+    private List<Doctor> doctors;
+    /**
+     * List of prescriptions created for testing purposes.
+     */
+    private List<List<Prescription>> listPres;
+
+    /**
+     * Constructor for AppointmentRepositoryTest.
+     */
+    public AppointmentRepositoryTest() {
+        appointments = new ArrayList<>();
+        patients = new ArrayList<>();
+        doctors = new ArrayList<>();
+        listPres = new ArrayList<>();
+    }
 
     @BeforeEach
     void setUp() {
         this.patients = this.testHelper.createPatients();
         this.doctors = this.testHelper.createDoctors();
         this.appointments = this.testHelper.createAppointments(this.doctors, this.patients);
-        this.listPrescriptions = this.testHelper.createPrescriptions(this.appointments);
+        this.listPres = this.testHelper.createPrescriptions(this.appointments);
     }
 
     @AfterEach
@@ -58,10 +98,10 @@ class AppointmentRepositoryTest {
     void shouldRetrieveAppointmentWithAssociatedDoctor() {
         // Arrange
         final Doctor doctor = this.doctors.getFirst();
-        final Appointment fetchedAppointment = this.appointmentRepository.searchAllAppointments(doctor.getName()).getFirst();
+        final Appointment app = this.appRepo.searchAllAppointments(doctor.getName()).getFirst();
 
         // Assert
-        assertEquals(doctor, fetchedAppointment.getDoctor(), "should retrieve appointment with associated doctor");
+        assertEquals(doctor, app.getDoctor(), "should retrieve appointment with associated doctor");
     }
 
     @Test
@@ -69,29 +109,29 @@ class AppointmentRepositoryTest {
         // Arrange
         final Doctor doctor = this.doctors.getFirst();
         final Patient patient = this.patients.getFirst();
-        final Appointment fetchedAppointment = this.appointmentRepository.searchAllAppointments(doctor.getName()).getFirst();
+        final Appointment app = this.appRepo.searchAllAppointments(doctor.getName()).getFirst();
 
         // Assert
-        assertEquals(patient, fetchedAppointment.getPatient(), "should retrieve appointment with associated patient");
+        assertEquals(patient, app.getPatient(), "should retrieve appointment with associated patient");
     }
 
     @Test
     void shouldRetrieveAppointmentWithAssociatedPrescriptions() {
         // Arrange
         final Doctor doctor = this.doctors.getFirst();
-        final List<Prescription> prescription = this.listPrescriptions.getFirst();
-        final Appointment fetchedAppointment = this.appointmentRepository.searchAllAppointments(doctor.getName()).getFirst();
+        final List<Prescription> prescriptions = this.listPres.getFirst();
+        final Appointment expectedApp = this.appRepo.searchAllAppointments(doctor.getName()).getFirst();
 
         // Assert
         // Using HashSet because order matters in equals of a list
-        assertEquals(new HashSet<>(prescription), new HashSet<>(fetchedAppointment.getPrescriptions()),
+        assertEquals(new HashSet<>(prescriptions), new HashSet<>(expectedApp.getPrescriptions()),
                 "should retrieve appointment with associated prescriptions");
     }
 
     @Test
     void shouldNotAllowCreationAppointmentWithoutDoctorPatientDateAppointment() {
         // Arrange
-        final Appointment invalidAppointment = new Appointment(
+        final Appointment invalidApp = new Appointment(
                 null,
                 null,
                 null,
@@ -101,7 +141,7 @@ class AppointmentRepositoryTest {
         );
 
         // Act
-        final Executable action = () -> this.appointmentRepository.save(invalidAppointment);
+        final Executable action = () -> this.appRepo.save(invalidApp);
 
         // Assert
         assertThrows(DataIntegrityViolationException.class, action, "should not allow creation of appointment without doctor, patient, date or prescriptions");
@@ -111,20 +151,20 @@ class AppointmentRepositoryTest {
     void shouldDeleteAppointment() {
         // Arrange
         final Appointment appointment = this.appointments.getFirst();
-        final Appointment toBeDeleted = this.appointmentRepository.findById(appointment.getId()).orElseThrow();
+        final Appointment toBeDeleted = this.appRepo.findById(appointment.getId()).orElseThrow();
 
         // Act
-        this.appointmentRepository.delete(toBeDeleted);
+        this.appRepo.delete(toBeDeleted);
 
         // Assert
         assertAll("Appointment deletion verification",
-                () -> assertTrue(this.appointmentRepository.findById(toBeDeleted.getId()).isEmpty(),
+                () -> assertTrue(this.appRepo.findById(toBeDeleted.getId()).isEmpty(),
                         "should delete appointment"),
-                () -> assertTrue(this.prescriptionRepository.findByAppointment(toBeDeleted).isEmpty(),
+                () -> assertTrue(this.presRepo.findByAppointment(toBeDeleted).isEmpty(),
                         "should delete prescriptions associated with appointment"),
-                () -> assertEquals(TOTAL_DOCTORS, this.doctorRepository.findAll().size(),
+                () -> assertEquals(TOTAL_DOCTORS, this.docRepo.findAll().size(),
                         "should not delete associated doctor"),
-                () -> assertEquals(TOTAL_PATIENTS, this.patientRepository.findAll().size(),
+                () -> assertEquals(TOTAL_PATIENTS, this.patRepo.findAll().size(),
                         "should not delete associated patient")
         );
     }

@@ -5,6 +5,8 @@ import be.kdg.prog5.hcs.constants.ApiEndpoints;
 import be.kdg.prog5.hcs.domain.Doctor;
 import be.kdg.prog5.hcs.domain.Patient;
 import be.kdg.prog5.hcs.domain.enums.UserRole;
+import be.kdg.prog5.hcs.helpers.DtoHelper;
+import be.kdg.prog5.hcs.helpers.SecurityHelper;
 import be.kdg.prog5.hcs.repository.PatientRepository;
 import be.kdg.prog5.hcs.repository.UserRepository;
 import be.kdg.prog5.hcs.security.CustomUser;
@@ -26,7 +28,7 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import java.util.ArrayList;
 import java.util.List;
 
-import static be.kdg.prog5.hcs.TestHelper.ADMIN_USER;
+import static be.kdg.prog5.hcs.constants.TestUsers.ADMIN_USER;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -34,23 +36,68 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+/**
+ * Unit tests for the PatientApiController class.
+ */
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
+@SuppressWarnings({"PMD.TooManyMethods", "PMD.TooManyStaticImports", "PMD.ExcessiveImports", "PMD.AvoidInstantiatingObjectsInLoops"})
 class PatientApiControllerTest {
+    /**
+     * MockMvc instance for testing the API endpoints
+     */
     @Autowired
     private MockMvc mockMvc;
+    /**
+     * Helper class for test setup and utilities
+     */
     @Autowired
     private TestHelper testHelper;
+    /**
+     * Helper class for converting JSON to DTOs and vice versa
+     */
     @Autowired
-    private PatientRepository patientRepository;
-    @Autowired
-    private UserRepository userRepository;
-    @Autowired
-    private PatientMapper patientMapper;
+    private DtoHelper dtoHelper;
 
-    private List<Doctor> doctors = new ArrayList<>();
-    private List<Patient> patients = new ArrayList<>();
+    /**
+     * Helper class for managing security-related operations
+     */
+    @Autowired
+    private SecurityHelper securityHelper;
+
+    /**
+     * Repository for managing patient data persistence
+     */
+    @Autowired
+    private PatientRepository patRepo;
+    /**
+     * Repository for managing user authentication data
+     */
+    @Autowired
+    private UserRepository userRepo;
+    /**
+     * Mapper for converting between Patient and PatchPatientDto objects
+     */
+    @Autowired
+    private PatientMapper patMapper;
+
+    /**
+     * List of doctors used in the tests
+     */
+    private List<Doctor> doctors;
+    /**
+     * List of patients used in the tests
+     */
+    private List<Patient> patients;
+
+    /**
+     * Constructor for PatientApiControllerTest.
+     */
+    public PatientApiControllerTest() {
+        patients = new ArrayList<>();
+        doctors = new ArrayList<>();
+    }
 
     @BeforeEach
     void setUp() {
@@ -80,13 +127,13 @@ class PatientApiControllerTest {
                         MockMvcRequestBuilders
                                 .patch(ApiEndpoints.API_PATIENT_BY_ID, patient.getId()).with(csrf())
                                 .contentType(MediaType.APPLICATION_JSON)
-                                .content(this.testHelper.asJsonString(patchDto)))
+                                .content(this.dtoHelper.asJsonString(patchDto)))
                 .andExpectAll(
                         status().isNoContent(),
                         result -> {
                             // assert
-                            final Patient updatedPatient = this.patientRepository.findById(patient.getId()).orElseThrow();
-                            final Patient expectedPatient = this.patientMapper.patchDtoToPatient(patchDto);
+                            final Patient updatedPatient = this.patRepo.findById(patient.getId()).orElseThrow();
+                            final Patient expectedPatient = this.patMapper.patchDtoToPatient(patchDto);
                             expectedPatient.setId(patient.getId());
 
                             assertEquals(expectedPatient, updatedPatient, "Patient was not updated correctly, database: " + updatedPatient + ", expected: " + expectedPatient + ".");
@@ -107,12 +154,12 @@ class PatientApiControllerTest {
                             MockMvcRequestBuilders
                                     .patch(ApiEndpoints.API_PATIENT_BY_ID, patient.getId()).with(csrf())
                                     .contentType(MediaType.APPLICATION_JSON)
-                                    .content(this.testHelper.asJsonString(patchDto)))
+                                    .content(this.dtoHelper.asJsonString(patchDto)))
                     .andExpectAll(
                             status().isConflict(),
                             result -> {
                                 // assert
-                                final Patient updatedPatient = this.patientRepository.findById(patient.getId()).orElseThrow();
+                                final Patient updatedPatient = this.patRepo.findById(patient.getId()).orElseThrow();
                                 // assert that the patient has not been updated
                                 assertEquals(patient, updatedPatient, "Patient was updated even though conflict on email");
                             }
@@ -129,9 +176,9 @@ class PatientApiControllerTest {
         // act and assert
         this.mockMvc.perform(
                         MockMvcRequestBuilders
-                                .patch(ApiEndpoints.API_PATIENT_BY_ID, 99999).with(csrf())
+                                .patch(ApiEndpoints.API_PATIENT_BY_ID, 99_999).with(csrf())
                                 .contentType(MediaType.APPLICATION_JSON)
-                                .content(this.testHelper.asJsonString(patchDto)))
+                                .content(this.dtoHelper.asJsonString(patchDto)))
                 .andExpect(status().isNotFound());
     }
 
@@ -146,7 +193,7 @@ class PatientApiControllerTest {
                         MockMvcRequestBuilders
                                 .patch(ApiEndpoints.API_PATIENT_BY_ID, patient.getId()).with(csrf())
                                 .contentType(MediaType.APPLICATION_JSON)
-                                .content(this.testHelper.asJsonString(patchDto)))
+                                .content(this.dtoHelper.asJsonString(patchDto)))
                 .andExpect(status().isForbidden());
     }
 
@@ -183,7 +230,7 @@ class PatientApiControllerTest {
         this.mockMvc.perform(MockMvcRequestBuilders.patch(ApiEndpoints.API_PATIENT_BY_ID, patient.getId()).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON)
-                        .content(this.testHelper.asJsonString(invalidDto)))
+                        .content(this.dtoHelper.asJsonString(invalidDto)))
                 .andExpectAll(
                         status().isBadRequest(),
                         jsonPath("$.errors.name").value("Name must not be blank"),
@@ -219,12 +266,12 @@ class PatientApiControllerTest {
                         MockMvcRequestBuilders
                                 .patch(ApiEndpoints.API_PATIENT_BY_ID, patient.getId()).with(csrf())
                                 .contentType(MediaType.APPLICATION_JSON)
-                                .content(this.testHelper.asJsonString(patchDto)))
+                                .content(this.dtoHelper.asJsonString(patchDto)))
                 .andExpectAll(
                         status().isNoContent(),
                         result -> {
                             // assert
-                            final Patient updatedPatient = this.patientRepository.findById(patient.getId()).orElseThrow();
+                            final Patient updatedPatient = this.patRepo.findById(patient.getId()).orElseThrow();
                             assertEquals(updatedPatient.getName(), patchDto.getName(), "Patients was not updated correctly, name is not the same.");
                         }
                 );
@@ -234,7 +281,7 @@ class PatientApiControllerTest {
     void shouldBeAbleToUpdatePatientAsDoctor() throws Exception {
         for (final Doctor doctor : this.doctors) {
             // arrange
-            final CustomUser userDoctor = this.testHelper.getLoggedInUser(doctor.getEmail(), UserRole.DOCTOR);
+            final CustomUser userDoctor = this.securityHelper.getLoggedInUser(doctor.getEmail(), UserRole.DOCTOR);
 
             for (final Patient patient : this.patients) {
                 final PatchPatientDto patchDto = new PatchPatientDto();
@@ -246,11 +293,11 @@ class PatientApiControllerTest {
                                         .patch(ApiEndpoints.API_PATIENT_BY_ID, patient.getId())
                                         .with(csrf()).with(user(userDoctor))
                                         .contentType(MediaType.APPLICATION_JSON)
-                                        .content(this.testHelper.asJsonString(patchDto)))
+                                        .content(this.dtoHelper.asJsonString(patchDto)))
                         .andExpectAll(
                                 status().isNoContent(),
                                 result -> {
-                                    final Patient updatedPatient = this.patientRepository.findById(patient.getId()).orElseThrow();
+                                    final Patient updatedPatient = this.patRepo.findById(patient.getId()).orElseThrow();
                                     assertEquals(patchDto.getName(), updatedPatient.getName(),
                                             "Patient name was not updated correctly");
                                     assertEquals(patchDto.getSurname(), updatedPatient.getSurname(),
@@ -265,7 +312,7 @@ class PatientApiControllerTest {
     void shouldBeAbleToUpdatePatientAsPatientIfItself() throws Exception {
         for (final Patient patient : this.patients) {
             // arrange
-            final CustomUser userPatient = this.testHelper.getLoggedInUser(patient.getEmail(), UserRole.PATIENT);
+            final CustomUser userPatient = this.securityHelper.getLoggedInUser(patient.getEmail(), UserRole.PATIENT);
             final PatchPatientDto patchDto = new PatchPatientDto();
             patchDto.setName("Victoria");
             patchDto.setSurname("Smith");
@@ -276,11 +323,11 @@ class PatientApiControllerTest {
                                     .patch(ApiEndpoints.API_PATIENT_BY_ID, patient.getId())
                                     .with(csrf()).with(user(userPatient))
                                     .contentType(MediaType.APPLICATION_JSON)
-                                    .content(this.testHelper.asJsonString(patchDto)))
+                                    .content(this.dtoHelper.asJsonString(patchDto)))
                     .andExpectAll(
                             status().isNoContent(),
                             result -> {
-                                final Patient updatedPatient = this.patientRepository.findById(patient.getId()).orElseThrow();
+                                final Patient updatedPatient = this.patRepo.findById(patient.getId()).orElseThrow();
                                 assertEquals(patchDto.getName(), updatedPatient.getName(),
                                         "Patients name was not updated correctly");
                                 assertEquals(patchDto.getSurname(), updatedPatient.getSurname(),
@@ -294,7 +341,7 @@ class PatientApiControllerTest {
     void shouldNotBeAbleToUpdatePatientAsPatientIfNotItself() throws Exception {
         for (final Patient patient : this.patients) {
             // arrange
-            final CustomUser userPatient = this.testHelper.getLoggedInUser(patient.getEmail(), UserRole.PATIENT);
+            final CustomUser userPatient = this.securityHelper.getLoggedInUser(patient.getEmail(), UserRole.PATIENT);
             final PatchPatientDto patchDto = new PatchPatientDto();
             patchDto.setName("John");
             patchDto.setSurname("Smith");
@@ -306,12 +353,12 @@ class PatientApiControllerTest {
                                     .patch(ApiEndpoints.API_PATIENT_BY_ID, otherPatient.getId())
                                     .with(csrf()).with(user(userPatient))
                                     .contentType(MediaType.APPLICATION_JSON)
-                                    .content(this.testHelper.asJsonString(patchDto)))
+                                    .content(this.dtoHelper.asJsonString(patchDto)))
                     .andExpectAll(
                             status().isForbidden(),
                             result -> {
                                 // assert that the patient was not updated
-                                final Patient stayedTheSame = this.patientRepository.findById(otherPatient.getId()).orElseThrow();
+                                final Patient stayedTheSame = this.patRepo.findById(otherPatient.getId()).orElseThrow();
                                 assertEquals(otherPatient, stayedTheSame, "Patients was updated even though the user was not the patient itself. Expected: " + otherPatient + ", Actual: " + stayedTheSame + ".");
                             }
                     );
@@ -323,7 +370,7 @@ class PatientApiControllerTest {
     void shouldIBeAbleToDeletePatientAsAdmin() throws Exception {
         for (final Patient patient : this.patients) {
             // arrange
-            final CustomUser userPatient = this.testHelper.getLoggedInUser(patient.getEmail(), UserRole.PATIENT);
+            final CustomUser userPatient = this.securityHelper.getLoggedInUser(patient.getEmail(), UserRole.PATIENT);
             // act
             this.mockMvc.perform(
                             MockMvcRequestBuilders
@@ -333,8 +380,8 @@ class PatientApiControllerTest {
                             status().isNoContent(),
                             result -> {
                                 // check for patient/user entity if they still exist in the database
-                                assertFalse(this.patientRepository.existsById(patient.getId()), "Patient was not deleted correctly.");
-                                assertFalse(this.userRepository.existsById(userPatient.getId()), "User was not deleted correctly.");
+                                assertFalse(this.patRepo.existsById(patient.getId()), "Patient was not deleted correctly.");
+                                assertFalse(this.userRepo.existsById(userPatient.getId()), "User was not deleted correctly.");
                             }
                     );
         }
@@ -368,7 +415,7 @@ class PatientApiControllerTest {
         // arrange
         for (final Doctor doctor : this.doctors) {
             for (final Patient patient : this.patients) {
-                final CustomUser userDoctor = this.testHelper.getLoggedInUser(doctor.getEmail(), UserRole.DOCTOR);
+                final CustomUser userDoctor = this.securityHelper.getLoggedInUser(doctor.getEmail(), UserRole.DOCTOR);
                 // act and assert
                 this.mockMvc.perform(
                                 MockMvcRequestBuilders
@@ -383,7 +430,7 @@ class PatientApiControllerTest {
     void shouldThrowAForbiddenExceptionAsPatientWhenDeleting() throws Exception {
         // arrange
         for (final Patient patient : this.patients) {
-            final CustomUser userPatient = this.testHelper.getLoggedInUser(patient.getEmail(), UserRole.PATIENT);
+            final CustomUser userPatient = this.securityHelper.getLoggedInUser(patient.getEmail(), UserRole.PATIENT);
             for (final Patient patientToDelete : this.patients) {
                 // act and assert
                 this.mockMvc.perform(
