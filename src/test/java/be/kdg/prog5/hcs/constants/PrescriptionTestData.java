@@ -5,6 +5,9 @@ package be.kdg.prog5.hcs.constants;
  * Used for the generation of test data.
  */
 public class PrescriptionTestData {
+    /**
+     * Predefined prescription names
+     */
     public static final String[] PRESCRIPTION_NAMES = {
             "Amoxicillin", "Ibuprofen", "Lisinopril", "Metformin", "Atorvastatin",
             "Omeprazole", "Levothyroxine", "Azithromycin", "Hydrochlorothiazide", "Gabapentin",
@@ -13,6 +16,9 @@ public class PrescriptionTestData {
             "Metoprolol", "Acetaminophen", "Cephalexin", "Doxycycline", "Pantoprazole"
     };
 
+    /**
+     * Predefined prescription descriptions
+     */
     public static final String[] PRESCRIPTION_DESCRIPTIONS = {
             "Take twice daily with food",
             "Take as needed for pain relief",
