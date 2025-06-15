@@ -1,5 +1,6 @@
 package be.kdg.prog5.hcs.security;
 
+import lombok.NoArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -9,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
  * This controller handles the request for the access denied page.
  */
 @Controller
+@NoArgsConstructor
 @RequestMapping("/access-denied")
 public class AccessDeniedController {
     /**

@@ -2,15 +2,16 @@ package be.kdg.prog5.hcs.domain.enums;
 
 
 /**
- *  This enum is used to determine the role of a user.
+ * This enum is used to determine the role of a user.
  */
+@SuppressWarnings("PMD.DataClass")
 public enum UserRole {
     /**
-     *   ADMIN: Can do everything.
+     * ADMIN: Can do everything.
      */
     ADMIN,
     /**
-     *  DOCTOR: Can do everything except managing users.
+     * DOCTOR: Can do everything except managing users.
      */
     DOCTOR,
     /**
@@ -23,7 +24,7 @@ public enum UserRole {
     GUEST;
 
     /**
-     *  This method is used to determine if the user is an admin.
+     * This method is used to determine if the user is an admin.
      *
      * @return true if the user is an admin.
      */
@@ -32,7 +33,7 @@ public enum UserRole {
     }
 
     /**
-     *  This method is used to determine if the user is a doctor.
+     * This method is used to determine if the user is a doctor.
      *
      * @return true if the user is a doctor.
      */
@@ -41,7 +42,7 @@ public enum UserRole {
     }
 
     /**
-     *  This method is used to determine if the user is a patient.
+     * This method is used to determine if the user is a patient.
      *
      * @return true if the user is a patient.
      */
@@ -50,7 +51,7 @@ public enum UserRole {
     }
 
     /**
-     *  This method is used to determine if the user is a guest.
+     * This method is used to determine if the user is a guest.
      *
      * @return true if the user is a guest.
      */

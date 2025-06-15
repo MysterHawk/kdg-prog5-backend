@@ -6,7 +6,6 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDate;
-import java.util.Date;
 import java.util.List;
 
 /**
@@ -24,22 +23,44 @@ import java.util.List;
         @Index(name = "idx_doctor_email", columnList = "email"),
         @Index(name = "idx_doctor_name_surname", columnList = "name, surname")
 })
-public class Doctor{
-  @Id
-  @GeneratedValue(strategy = GenerationType.IDENTITY)
-  private Integer id;
-  @Column(name = "name")
-  private String name;
-  @Column(name = "surname")
-  private String surname;
-  @Column(name = "email", unique = true)
-  private String email;
-  @Enumerated(EnumType.STRING)
-  private Gender gender;
-  @Column(name = "birthDate")
-  private LocalDate birthDate;
+public class Doctor {
+    /**
+     * The unique identifier for the doctor.
+     */
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @SuppressWarnings("PMD.ShortVariable")
+    private Integer id;
+    /**
+     * The name of the doctor.
+     */
+    @Column(name = "name")
+    private String name;
+    /**
+     * The surname of the doctor.
+     */
+    @Column(name = "surname")
+    private String surname;
+    /**
+     * The email of the doctor.
+     */
+    @Column(name = "email", unique = true)
+    private String email;
+    /**
+     * The gender of the doctor.
+     */
+    @Enumerated(EnumType.STRING)
+    private Gender gender;
+    /**
+     * The birthdate of the doctor.
+     */
+    @Column(name = "birthDate")
+    private LocalDate birthDate;
 
-  @OneToMany(mappedBy = "doctor", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
-  @JsonIgnore
-  private List<Appointment> appointments;
+    /**
+     * The list of appointments associated with the doctor.
+     */
+    @OneToMany(mappedBy = "doctor", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
+    @JsonIgnore
+    private List<Appointment> appointments;
 }

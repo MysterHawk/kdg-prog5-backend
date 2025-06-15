@@ -19,10 +19,23 @@ import org.mapstruct.Named;
 public interface PrescriptionMapper {
 
     /**
+     * * Constant for the appointment field in PrescriptionDto and Prescription.
+     */
+    String APPOINTMENT = "appointment";
+    /**
+     * * Constant for the appointmentId field in PrescriptionDto and Prescription.
+     */
+    String APPOINTMENT_ID = "appointmentId";
+    /**
+     * * Constant for the id of the appointment mapper method.
+     */
+    String APP_MAPPER_ID = "appointmentIdToAppointment";
+
+    /**
      * @param prescription the prescription to map
      * @return the mapped PrescriptionDto
      */
-    @Mapping(source = "appointment.id", target = "appointmentId")
+    @Mapping(source = "appointment.id", target = APPOINTMENT_ID)
     PrescriptionDto toPrescriptionDto(Prescription prescription);
 
     /**
@@ -31,7 +44,7 @@ public interface PrescriptionMapper {
      * @param service     the appointment service
      * @return the mapped Prescription
      */
-    @Mapping(source = "appointmentId", target = "appointment", qualifiedByName = "appointmentIdToAppointment")
+    @Mapping(source = APPOINTMENT_ID, target = APPOINTMENT, qualifiedByName = APP_MAPPER_ID)
     Prescription toPrescription(PrescriptionDto dto, @Context CustomUser userDetails, @Context AppointmentService service);
 
     /**
@@ -39,7 +52,7 @@ public interface PrescriptionMapper {
      * @return the mapped String
      */
     // Custom mapping: enum -> String
-    default String map(PrescriptionType type) {
+    default String map(final PrescriptionType type) {
         return type != null ? type.name() : null;
     }
 
@@ -48,22 +61,22 @@ public interface PrescriptionMapper {
      * @return the mapped PrescriptionType
      */
     // Custom mapping: String -> enum with exception
-    default PrescriptionType map(String type) {
+    default PrescriptionType map(final String type) {
         try {
-            return PrescriptionType.valueOf(type);
-        } catch (IllegalArgumentException | NullPointerException e) {
-            throw NotFoundException.forPrescriptionType(type);
+            return type.isEmpty() ? null : PrescriptionType.valueOf(type);
+        } catch (IllegalArgumentException e) {
+            throw NotFoundException.forPrescriptionType(type, e);
         }
     }
 
     /**
-     * @param id          the appointment id to map
+     * @param appId       the appointment id to map
      * @param userDetails the user details
      * @param service     the appointment service
      * @return the mapped Appointment
      */
-    @Named("appointmentIdToAppointment")
-    default Appointment mapAppointment(Integer id, @Context CustomUser userDetails, @Context AppointmentService service) {
-        return service.getAppointmentById(id, userDetails.getRole(), userDetails.getDoctorId(), userDetails.getPatientId());
+    @Named(APP_MAPPER_ID)
+    default Appointment mapAppointment(final Integer appId, @Context final CustomUser userDetails, @Context final AppointmentService service) {
+        return service.getAppointmentById(appId, userDetails.getRole(), userDetails.getDoctorId(), userDetails.getPatientId());
     }
 }

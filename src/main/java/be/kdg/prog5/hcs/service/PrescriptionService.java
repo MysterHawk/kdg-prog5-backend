@@ -8,6 +8,7 @@ import be.kdg.prog5.hcs.domain.exception.NotFoundException;
 import be.kdg.prog5.hcs.repository.AppointmentRepository;
 import be.kdg.prog5.hcs.repository.PrescriptionRepository;
 import jakarta.validation.constraints.NotNull;
+import lombok.AllArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -16,23 +17,25 @@ import org.springframework.validation.annotation.Validated;
 import java.util.Optional;
 
 /**
- *  Service class for managing prescriptions.
+ * Service class for managing prescriptions.
  */
 @Service
 @Validated
+@AllArgsConstructor
+@SuppressWarnings("PMD.CommentSize")
 public class PrescriptionService {
-    private final Logger logger = LoggerFactory.getLogger(PrescriptionService.class);
-    private final PrescriptionRepository prescriptionRepository;
-    private final AppointmentRepository appointmentRepository;
-
     /**
-     * @param prescriptionRepository - repository for prescriptions
-     * @param appointmentRepository - repository for appointments
+     * Logger for the PrescriptionService
      */
-    public PrescriptionService(final PrescriptionRepository prescriptionRepository, final AppointmentRepository appointmentRepository) {
-        this.prescriptionRepository = prescriptionRepository;
-        this.appointmentRepository = appointmentRepository;
-    }
+    private final Logger logger = LoggerFactory.getLogger(PrescriptionService.class);
+    /**
+     * Repository for prescriptions.
+     */
+    private final PrescriptionRepository presRepo;
+    /**
+     * Repository for appointments.
+     */
+    private final AppointmentRepository appRepo;
 
     /**
      * Checks if a prescription already exists in the database.
@@ -40,8 +43,8 @@ public class PrescriptionService {
      * @param prescription - prescription to check
      * @return optional prescription if it exists
      */
-    private Optional<Prescription> exists(@NotNull final Prescription prescription){
-        return this.prescriptionRepository.findByAppointmentAndPrescriptionTypeAndQuantityAndNameAndDescription(
+    private Optional<Prescription> exists(@NotNull final Prescription prescription) {
+        return this.presRepo.findByAppointmentAndPrescriptionTypeAndQuantityAndNameAndDescription(
                 prescription.getAppointment(),
                 prescription.getPrescriptionType(),
                 prescription.getQuantity(),
@@ -56,7 +59,7 @@ public class PrescriptionService {
      * @param prescription - prescription to check
      * @throws ConflictException - if the prescription already exists
      */
-    private void checkDuplicateNewPrescription(@NotNull final Prescription prescription) throws ConflictException{
+    private void checkDuplicateNewPrescription(@NotNull final Prescription prescription) {
         this.exists(prescription).ifPresent(d -> {
             throw ConflictException.forPrescription();
         });
@@ -74,39 +77,39 @@ public class PrescriptionService {
         // check if the prescription already exists for the same appointment
         this.checkDuplicateNewPrescription(prescription);
 
-        return this.prescriptionRepository.save(prescription);
+        return this.presRepo.save(prescription);
     }
 
     /**
      * Gets a prescription by id.
      *
-     * @param id - id of the prescription to get
-     * @param role - role of the user requesting the prescription
+     * @param presId - id of the prescription to get
+     * @param role   - role of the user requesting the prescription
      * @return prescription with the given id
      */
-    public Prescription getPrescriptionById(@NotNull final Integer id, @NotNull final UserRole role){
-        this.logger.info("Getting prescription by id: {}", id);
-        return this.getPrescriptionByRole(id, role);
+    public Prescription getPrescriptionById(@NotNull final Integer presId, @NotNull final UserRole role) {
+        this.logger.info("Getting prescription by id: {}", presId);
+        return this.getPrescriptionByRole(presId, role);
     }
 
     /**
      * Gets a prescription by id and role.
      *
-     * @param id - id of the prescription to get
-     * @param role - role of the user requesting the prescription
+     * @param presId - id of the prescription to get
+     * @param role   - role of the user requesting the prescription
      * @return prescription with the given id
-     * @throws NotFoundException - if the prescription is not found
+     * @throws NotFoundException        - if the prescription is not found
      * @throws IllegalArgumentException - if the user role is not authorized to get the prescription
      */
-    private Prescription getPrescriptionByRole(@NotNull final Integer id, @NotNull final UserRole role) throws NotFoundException, IllegalArgumentException {
+    private Prescription getPrescriptionByRole(@NotNull final Integer presId, @NotNull final UserRole role) {
         if (role.isAdmin() || role.isDoctor() || role.isPatient()) {
-            return this.prescriptionRepository.findById(id)
+            return this.presRepo.findById(presId)
                     .orElseThrow(() -> {
-                        this.logger.error("Prescription not found with id: {}", id);
-                        return NotFoundException.forPrescription(id);
+                        this.logger.error("Prescription not found with id: {}", presId);
+                        return NotFoundException.forPrescription(presId);
                     });
         } else {
-            this.logger.error("User role is not authorized to get prescription by id: {}", id);
+            this.logger.error("User role is not authorized to get prescription by id: {}", presId);
             throw new IllegalArgumentException("User role is not authorized");
         }
     }
@@ -116,9 +119,9 @@ public class PrescriptionService {
      *
      * @param prescription - prescription to delete
      */
-    public void deletePrescription(@NotNull final Prescription prescription){
+    public void deletePrescription(@NotNull final Prescription prescription) {
         this.logger.info("Deleting prescription: {}", prescription);
-        this.prescriptionRepository.delete(prescription);
+        this.presRepo.delete(prescription);
     }
 
     /**
@@ -127,7 +130,7 @@ public class PrescriptionService {
      * @param prescription - prescription to check for duplicates
      * @throws ConflictException - if a prescription with the same data already exists
      */
-    private void checkDuplicateExistingPrescription(@NotNull final Prescription prescription) throws ConflictException {
+    private void checkDuplicateExistingPrescription(@NotNull final Prescription prescription) {
         this.exists(prescription).ifPresent(p -> {
             if (!p.getId().equals(prescription.getId())) {
                 throw ConflictException.forPrescription();
@@ -137,29 +140,30 @@ public class PrescriptionService {
 
     /**
      * Updates a prescription.
-     * @param oldPrescription - prescription to update
-     * @param updatedPrescription - updated prescription data
+     *
+     * @param oldPres     - prescription to update
+     * @param updatedPres - updated prescription data
      */
-    public void updatePrescription(@NotNull final Prescription oldPrescription, @NotNull final Prescription updatedPrescription) {
-        this.logger.info("Updating prescription: {}", updatedPrescription);
+    public void updatePrescription(@NotNull final Prescription oldPres, @NotNull final Prescription updatedPres) {
+        this.logger.info("Updating prescription: {}", updatedPres);
 
         // check if another prescription with the same data already exists
-        this.checkDuplicateExistingPrescription(updatedPrescription);
+        this.checkDuplicateExistingPrescription(updatedPres);
 
         // override the data
-        oldPrescription.setName(updatedPrescription.getName());
-        oldPrescription.setQuantity(updatedPrescription.getQuantity());
-        oldPrescription.setDescription(updatedPrescription.getDescription());
-        oldPrescription.setPrescriptionType(updatedPrescription.getPrescriptionType());
+        oldPres.setName(updatedPres.getName());
+        oldPres.setQuantity(updatedPres.getQuantity());
+        oldPres.setDescription(updatedPres.getDescription());
+        oldPres.setPrescriptionType(updatedPres.getPrescriptionType());
 
-        if (updatedPrescription.getAppointment() != null) {
-            final int appointmentId = updatedPrescription.getAppointment().getId();
-            final Appointment realAppointment = this.appointmentRepository.findById(appointmentId)
+        if (updatedPres.getAppointment() != null) {
+            final int appointmentId = updatedPres.getAppointment().getId();
+            final Appointment realAppointment = this.appRepo.findById(appointmentId)
                     .orElseThrow(() -> NotFoundException.forAppointment(appointmentId));
-            oldPrescription.setAppointment(realAppointment);
+            oldPres.setAppointment(realAppointment);
         }
 
-        this.prescriptionRepository.save(oldPrescription);
+        this.presRepo.save(oldPres);
     }
 
 }

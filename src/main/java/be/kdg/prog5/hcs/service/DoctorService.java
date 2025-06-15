@@ -8,11 +8,13 @@ import be.kdg.prog5.hcs.repository.DoctorRepository;
 import be.kdg.prog5.hcs.security.UserService;
 import be.kdg.prog5.hcs.utils.UpdateUtils;
 import jakarta.validation.constraints.NotNull;
+import lombok.AllArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
+
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -22,19 +24,21 @@ import java.util.Optional;
  */
 @Service
 @Validated
+@AllArgsConstructor
+@SuppressWarnings("PMD.CommentSize")
 public class DoctorService {
-    private final Logger logger = LoggerFactory.getLogger(DoctorService.class);
-    private final DoctorRepository doctorRepository;
-    private final UserService userService;
-
     /**
-     * @param doctorRepository - The repository for doctors.
-     * @param userService - The service for users.
+     * Logger for the DoctorService
      */
-    public DoctorService(final DoctorRepository doctorRepository, final UserService userService) {
-        this.doctorRepository = doctorRepository;
-        this.userService = userService;
-    }
+    private final Logger logger = LoggerFactory.getLogger(DoctorService.class);
+    /**
+     * Repository for doctors.
+     */
+    private final DoctorRepository docRepo;
+    /**
+     * Service for users, used to manage doctor-related user accounts.
+     */
+    private final UserService userService;
 
     /**
      * Finds a doctor by email.
@@ -43,13 +47,13 @@ public class DoctorService {
      * @return The doctor with the given email.
      */
     private Optional<Doctor> getDoctorByEmail(@NotNull final String email) {
-        return this.doctorRepository.findByEmail(email);
+        return this.docRepo.findByEmail(email);
     }
 
     /**
      * Gets all doctors.
      *
-     * @param role - The role of the current user.
+     * @param role     - The role of the current user.
      * @param doctorId - The id of the doctor.
      * @return The doctor with the given id.
      */
@@ -66,33 +70,37 @@ public class DoctorService {
     /**
      * Gets all doctors by role.
      *
-     * @param role - The role of the current user.
+     * @param role     - The role of the current user.
      * @param doctorId - The id of the doctor.
      * @return The doctor with the given id.
      * @throws IllegalArgumentException - If the role is a doctor and the doctorId is null.
      */
-    private List<Doctor> getDoctorsByRole(final UserRole role, final Integer doctorId) throws IllegalArgumentException {
+    private List<Doctor> getDoctorsByRole(final UserRole role, final Integer doctorId) {
+        this.logger.info("Getting all doctors for role {}", role);
+        final List<Doctor> result;
         if (role != null && role.isDoctor()) {
-            if (doctorId == null)
+            if (doctorId == null) {
                 throw new IllegalArgumentException("doctorId cannot be null");
+            }
             // If current user is a doctor, return only their own record
-            return Collections.singletonList(this.getDoctorById(doctorId, role));
+            result = Collections.singletonList(this.getDoctorById(doctorId, role));
         } else {
             // Otherwise, return all doctors
-            return this.doctorRepository.findAll();
+            result = this.docRepo.findAll();
         }
+        return result;
     }
 
     /**
-     *  Gets a doctor by id.
+     * Gets a doctor by id.
      *
-     * @param id - The id of the doctor.
-     * @param role - The role of the current user.
+     * @param docId - The id of the doctor.
+     * @param role  - The role of the current user.
      * @return The doctor with the given id.
      */
-    public Doctor getDoctorById(@NotNull final Integer id, @NotNull final UserRole role) {
-        this.logger.info("Getting doctor with id {}", id);
-        final Doctor doctor = this.getDoctorByRole(id, role);
+    public Doctor getDoctorById(@NotNull final Integer docId, @NotNull final UserRole role) {
+        this.logger.info("Getting doctor with id {}", docId);
+        final Doctor doctor = this.getDoctorByRole(docId, role);
         this.logger.debug("Found doctor {}", doctor);
         return doctor;
     }
@@ -100,15 +108,15 @@ public class DoctorService {
     /**
      * Gets a doctor by role.
      *
-     * @param id - The id of the doctor.
-     * @param role - The role of the current user.
+     * @param docId - The id of the doctor.
+     * @param role  - The role of the current user.
      * @return The doctor with the given id.
-     * @throws NotFoundException - If the doctor with the given id does not exist.
+     * @throws NotFoundException        - If the doctor with the given id does not exist.
      * @throws IllegalArgumentException - If the role is not a doctor, patient or admin.
      */
-    private Doctor getDoctorByRole(@NotNull final Integer id, @NotNull final UserRole role) throws NotFoundException, IllegalArgumentException {
+    private Doctor getDoctorByRole(@NotNull final Integer docId, @NotNull final UserRole role) {
         if (role.isPatient() || role.isDoctor() || role.isAdmin()) {
-            return this.doctorRepository.findById(id).orElseThrow(() -> NotFoundException.forPatient(id));
+            return this.docRepo.findById(docId).orElseThrow(() -> NotFoundException.forPatient(docId));
         } else {
             throw new IllegalArgumentException("Other roles still not implemented in getDoctorById");
         }
@@ -120,8 +128,8 @@ public class DoctorService {
      * @param email - The email of the doctor.
      * @throws ConflictException - If the email is already in use.
      */
-    private void checkEmailConflictNewDoctor(@NotNull final String email) throws ConflictException {
-         // Check if the email is already in use in case throw an error
+    private void checkEmailConflictNewDoctor(@NotNull final String email) {
+        // Check if the email is already in use in case throw an error
         this.getDoctorByEmail(email).ifPresent(d -> {
             throw ConflictException.forDoctorEmail(email);
         });
@@ -133,26 +141,26 @@ public class DoctorService {
      * @param doctor - The doctor to create.
      * @return The created doctor.
      */
-    public Doctor createDoctor(@NotNull final Doctor doctor){
+    public Doctor createDoctor(@NotNull final Doctor doctor) {
         this.logger.info("Creating doctor {}", doctor);
 
         // Check if the email is already in use in case throw an error
         this.checkEmailConflictNewDoctor(doctor.getEmail());
 
-        return this.doctorRepository.save(doctor);
+        return this.docRepo.save(doctor);
     }
 
     /**
      * Checks if the email is already in use (for an existing doctor).
      *
-     * @param id - The id of the doctor.
+     * @param docId - The id of the doctor.
      * @param email - The email of the doctor.
      * @throws ConflictException - If the email is already in use.
      */
-    private void checkEmailConflictExistingDoctor(@NotNull final Integer id, @NotNull final String email) throws ConflictException {
+    private void checkEmailConflictExistingDoctor(@NotNull final Integer docId, @NotNull final String email) {
         // Check if the email is already in use in case throw an error
         this.getDoctorByEmail(email).ifPresent(d -> {
-            if (!d.getId().equals(id)) {
+            if (!d.getId().equals(docId)) {
                 throw ConflictException.forDoctorEmail(email);
             }
         });
@@ -161,11 +169,11 @@ public class DoctorService {
     /**
      * Updates a doctor.
      *
-     * @param oldDoctor - The doctor to update.
+     * @param oldDoctor     - The doctor to update.
      * @param updatedDoctor - The updated doctor.
      * @throws AccessDeniedException - If the doctor is not found.
      */
-    public void updateDoctor(@NotNull final Doctor oldDoctor, @NotNull final Doctor updatedDoctor) throws AccessDeniedException {
+    public void updateDoctor(@NotNull final Doctor oldDoctor, @NotNull final Doctor updatedDoctor) {
         this.logger.info("Updating doctor with id {}", oldDoctor.getId());
 
         // Check if the email is already in use in case throw an error
@@ -178,21 +186,22 @@ public class DoctorService {
         UpdateUtils.updateIfChanged(oldDoctor::getBirthDate, oldDoctor::setBirthDate, updatedDoctor.getBirthDate());
         UpdateUtils.updateIfChanged(oldDoctor::getGender, oldDoctor::setGender, updatedDoctor.getGender());
 
-        this.doctorRepository.save(oldDoctor);
+        this.docRepo.save(oldDoctor);
 
     }
 
     /**
      * Deletes a doctor.
+     *
      * @param doctor - The doctor to delete.
      */
     // admin only other users can't touch this
-    public void deleteDoctor(@NotNull final Doctor doctor){
+    public void deleteDoctor(@NotNull final Doctor doctor) {
         this.logger.info("Deleting doctor {}", doctor);
 
         // Delete the associated user if it exists
         this.userService.deleteDoctor(doctor);
 
-        this.doctorRepository.delete(doctor);
+        this.docRepo.delete(doctor);
     }
 }

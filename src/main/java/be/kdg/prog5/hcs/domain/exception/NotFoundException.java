@@ -5,6 +5,7 @@ import java.io.Serial;
 /**
  * This exception is thrown when a resource is not found.
  */
+@SuppressWarnings("PMD.CommentSize")
 public class NotFoundException extends RuntimeException {
     @Serial
     private static final long serialVersionUID = 1L;
@@ -14,6 +15,14 @@ public class NotFoundException extends RuntimeException {
      */
     public NotFoundException(final String message) {
         super(message);
+    }
+
+    /**
+     * @param message the message to be displayed
+     * @param cause   the throwable cause error
+     */
+    public NotFoundException(final String message, final Throwable cause) {
+        super(message, cause);
     }
 
     /**
@@ -74,9 +83,7 @@ public class NotFoundException extends RuntimeException {
      * @param prescriptionType the type of the prescription that was not found
      * @return a new NotFoundException with a message that the prescription with the given type was not found
      */
-    public static NotFoundException forPrescriptionType(final String prescriptionType){
-        return new NotFoundException("PrescriptionType %s does not exist.".formatted(prescriptionType)
-        );
+    public static NotFoundException forPrescriptionType(final String prescriptionType, final Throwable cause) {
+        return new NotFoundException("PrescriptionType %s does not exist.".formatted(prescriptionType), cause);
     }
-
 }

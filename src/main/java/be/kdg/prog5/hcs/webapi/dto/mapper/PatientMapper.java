@@ -1,50 +1,60 @@
 package be.kdg.prog5.hcs.webapi.dto.mapper;
 
 import be.kdg.prog5.hcs.domain.Patient;
-import be.kdg.prog5.hcs.webapi.dto.PatientDto;
 import be.kdg.prog5.hcs.webapi.dto.PatchPatientDto;
+import be.kdg.prog5.hcs.webapi.dto.PatientDto;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
-import org.mapstruct.Mappings;
 
 import static org.mapstruct.MappingConstants.ComponentModel.SPRING;
 
 /**
- *  Mapper for Patient dto
+ * Mapper for Patient dto
  */
 @Mapper(componentModel = SPRING)
 public interface PatientMapper {
     /**
+     * * Constant for the appointments' field in DoctorDto and Doctor.
+     */
+    String APPOINTMENTS = "appointments";
+    /**
+     * * Constant for the birthDate field in DoctorDto and Doctor.
+     */
+    String BIRTH_DATE = "birthDate";
+    /**
+     * * Constant for the date format used in DoctorDto and Doctor.
+     */
+    String DATE_FORMAT = "yyyy-MM-dd";
+    /**
+     * * Constant for the gender field in DoctorDto and Doctor.
+     */
+    String GENDER = "gender";
+
+    /**
      * @param patient Patient object
      * @return PatientDto object
      */
-    @Mappings({
-            @Mapping(target = "birthDate", source = "birthDate", dateFormat = "yyyy-MM-dd"),
-            @Mapping(target = "gender", source = "gender")
-    })
+    @Mapping(target = BIRTH_DATE, source = BIRTH_DATE, dateFormat = DATE_FORMAT)
+    @Mapping(target = GENDER, source = GENDER)
     PatientDto toPatientDto(Patient patient);
 
     /**
      * @param patientDto PatientDto object
      * @return Patient object
      */
-    @Mappings({
-            @Mapping(target = "birthDate", source = "birthDate", dateFormat = "yyyy-MM-dd"),
-            @Mapping(target = "gender", source = "gender"),
-            @Mapping(target = "appointments", ignore = true)
-    })
+    @Mapping(target = BIRTH_DATE, source = BIRTH_DATE, dateFormat = DATE_FORMAT)
+    @Mapping(target = GENDER, source = GENDER)
+    @Mapping(target = APPOINTMENTS, ignore = true)
     Patient toPatient(PatientDto patientDto);
 
     /**
      * @param patchPatientDto PatchPatientDto object
      * @return Patient object
      */
-    @Mappings({
-            @Mapping(target = "birthDate", source = "birthDate", dateFormat = "yyyy-MM-dd"),
-            @Mapping(target = "gender", source = "gender"),
-            @Mapping(target = "appointments", ignore = true),
-            @Mapping(target = "id", ignore = true)
-    })
+    @Mapping(target = BIRTH_DATE, source = BIRTH_DATE, dateFormat = DATE_FORMAT)
+    @Mapping(target = GENDER, source = GENDER)
+    @Mapping(target = APPOINTMENTS, ignore = true)
+    @Mapping(target = "id", ignore = true)
     Patient patchDtoToPatient(PatchPatientDto patchPatientDto);
 }
 

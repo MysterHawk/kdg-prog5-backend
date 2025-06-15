@@ -13,6 +13,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Component;
 
 import java.util.HashSet;
@@ -100,7 +101,29 @@ public class SecurityHelper {
             throw new IllegalArgumentException("Admin/other role is not supported");
         }
 
+        return this.createCustomUser(user);
+    }
 
+    /**
+     * Retrieves the logged-in user by username.
+     *
+     * @param username the username of the user
+     * @return the logged-in user with the specified username
+     */
+    public CustomUser getLoggedInUser(final String username) {
+        final User user = this.userRepo.findByUsername(username)
+                .orElseThrow(() -> new UsernameNotFoundException("No user found with username: " + username));
+
+        return this.createCustomUser(user);
+    }
+
+    /**
+     * Creates a CustomUser object from a User object.
+     *
+     * @param user the user to create a CustomUser from
+     * @return a CustomUser object based on the provided User
+     */
+    private CustomUser createCustomUser(final User user) {
         final Set<GrantedAuthority> authorities = new HashSet<>();
         authorities.add(new SimpleGrantedAuthority("ROLE_" + getUserRole(user).name()));
 

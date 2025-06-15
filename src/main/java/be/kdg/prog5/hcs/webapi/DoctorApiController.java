@@ -2,11 +2,12 @@ package be.kdg.prog5.hcs.webapi;
 
 import be.kdg.prog5.hcs.domain.enums.UserRole;
 import be.kdg.prog5.hcs.security.CustomUser;
+import be.kdg.prog5.hcs.service.DoctorService;
 import be.kdg.prog5.hcs.webapi.dto.DoctorDto;
 import be.kdg.prog5.hcs.webapi.dto.PatchDoctorDto;
 import be.kdg.prog5.hcs.webapi.dto.mapper.DoctorMapper;
-import be.kdg.prog5.hcs.service.DoctorService;
 import jakarta.validation.Valid;
+import lombok.AllArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -18,23 +19,24 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 /**
- *  Controller for the Doctor API REST endpoints.
+ * Controller for the Doctor API REST endpoints.
  */
 @RestController
+@AllArgsConstructor
 @RequestMapping("/api/doctors")
 public class DoctorApiController {
-    private final Logger logger = LoggerFactory.getLogger(DoctorApiController.class);
-    private final DoctorService doctorService;
-    private final DoctorMapper doctorMapper;
-
     /**
-     * @param doctorService The service to use for doctor related operations.
-     * @param doctorMapper  The mapper to use for mapping between DTOs and domain objects.
+     * Logger for the DoctorApiController
      */
-    public DoctorApiController(final DoctorService doctorService, final DoctorMapper doctorMapper) {
-        this.doctorService = doctorService;
-        this.doctorMapper = doctorMapper;
-    }
+    private final Logger logger = LoggerFactory.getLogger(DoctorApiController.class);
+    /**
+     * Service for handling doctor related operations.
+     */
+    private final DoctorService doctorService;
+    /**
+     * Mapper for converting between Doctor and DoctorDto.
+     */
+    private final DoctorMapper doctorMapper;
 
     /**
      * GET /api/doctors
@@ -46,6 +48,8 @@ public class DoctorApiController {
     @PreAuthorize("@authorizationService.canReadAllDoctors(principal)")
     public ResponseEntity<List<DoctorDto>> getDoctors(@AuthenticationPrincipal final CustomUser userDetails) {
         this.logger.info("GET /api/doctors");
+
+        final ResponseEntity<List<DoctorDto>> body;
 
         final UserRole role;
         final Integer doctorId;
@@ -67,26 +71,28 @@ public class DoctorApiController {
                 .toList();
 
         if (doctors.isEmpty()) {
-            return ResponseEntity.noContent().build(); // 204 No Content
+            body = ResponseEntity.noContent().build(); // 204 No Content
+        } else {
+            body = ResponseEntity.ok(doctors); // 200 OK
         }
 
-        return ResponseEntity.ok(doctors); // 200 OK
+        return body;
     }
 
     /**
      * GET /api/doctor/{id}
      *
-     * @param id The id of the doctor to get.
+     * @param docId       The id of the doctor to get.
      * @param userDetails The user details of the authenticated user.
      * @return The doctor with the given id.
      */
     @GetMapping("{id}")
-    @PreAuthorize("@authorizationService.canReadDoctor(principal, #id)")
-    public ResponseEntity<DoctorDto> getDoctor(@PathVariable final Integer id, @AuthenticationPrincipal final CustomUser userDetails) {
+    @PreAuthorize("@authorizationService.canReadDoctor(principal, #docId)")
+    public ResponseEntity<DoctorDto> getDoctor(@PathVariable("id") final Integer docId, @AuthenticationPrincipal final CustomUser userDetails) {
         this.logger.info("GET /api/doctor");
         return ResponseEntity.ok(
                 this.doctorMapper.toDoctorDto(
-                        this.doctorService.getDoctorById(id, userDetails.getRole())
+                        this.doctorService.getDoctorById(docId, userDetails.getRole())
                 )
         );
     }
@@ -113,20 +119,20 @@ public class DoctorApiController {
     /**
      * PATCH /api/doctor/{id}
      *
-     * @param id The id of the doctor to update.
+     * @param docId          The id of the doctor to update.
      * @param patchDoctorDto The doctor to update.
-     * @param userDetails The user details of the authenticated user.
+     * @param userDetails    The user details of the authenticated user.
      * @return No content.
      */
     @PatchMapping("{id}")
-    @PreAuthorize("@authorizationService.canUpdateDoctor(principal, #id)")
-    public ResponseEntity<Void> updateDoctor(@PathVariable final Integer id,
+    @PreAuthorize("@authorizationService.canUpdateDoctor(principal, #docId)")
+    public ResponseEntity<Void> updateDoctor(@PathVariable("id") final Integer docId,
                                              @RequestBody @Valid final PatchDoctorDto patchDoctorDto,
                                              @AuthenticationPrincipal final CustomUser userDetails) {
         this.logger.info("PATCH /api/doctor");
 
         this.doctorService.updateDoctor(
-                this.doctorService.getDoctorById(id, userDetails.getRole()),
+                this.doctorService.getDoctorById(docId, userDetails.getRole()),
                 this.doctorMapper.patchDtoToDoctor(patchDoctorDto)
         );
 
@@ -136,17 +142,17 @@ public class DoctorApiController {
     /**
      * DELETE /api/doctor/{id}
      *
-     * @param id The id of the doctor to delete.
+     * @param docId       The id of the doctor to delete.
      * @param userDetails The user details of the authenticated user.
      * @return No content.
      */
     @DeleteMapping("{id}")
-    @PreAuthorize("@authorizationService.canDeleteDoctor(principal, #id)")
-    public ResponseEntity<Void> deleteDoctor(@PathVariable final Integer id, @AuthenticationPrincipal final CustomUser userDetails) {
+    @PreAuthorize("@authorizationService.canDeleteDoctor(principal, #docId)")
+    public ResponseEntity<Void> deleteDoctor(@PathVariable("id") final Integer docId, @AuthenticationPrincipal final CustomUser userDetails) {
         this.logger.info("DELETE /api/doctor");
 
         this.doctorService.deleteDoctor(
-                this.doctorService.getDoctorById(id, userDetails.getRole()
+                this.doctorService.getDoctorById(docId, userDetails.getRole()
                 )
         );
 

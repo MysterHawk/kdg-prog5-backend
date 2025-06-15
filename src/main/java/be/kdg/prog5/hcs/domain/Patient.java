@@ -6,7 +6,6 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDate;
-import java.util.Date;
 import java.util.List;
 
 /**
@@ -24,21 +23,43 @@ import java.util.List;
         @Index(name = "idx_patient_name_surname", columnList = "name, surname")
 })
 @EqualsAndHashCode(of = {"id", "name", "surname", "email", "gender", "birthDate"})
-public class Patient{
+public class Patient {
+    /**
+     * The unique identifier for the patient.
+     */
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @SuppressWarnings("PMD.ShortVariable")
     private Integer id;
+    /**
+     * The name of the patient.
+     */
     @Column(name = "name")
     private String name;
+    /**
+     * The surname of the patient.
+     */
     @Column(name = "surname")
     private String surname;
+    /**
+     * The email of the patient.
+     */
     @Column(name = "email", unique = true)
     private String email;
+    /**
+     * The gender of the patient.
+     */
     @Enumerated(EnumType.STRING)
     private Gender gender;
+    /**
+     * The birthdate of the patient.
+     */
     @Column(name = "birthDate")
     private LocalDate birthDate;
 
+    /**
+     * The list of appointments associated with the patient.
+     */
     @OneToMany(mappedBy = "patient", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @JsonIgnore
     private List<Appointment> appointments;

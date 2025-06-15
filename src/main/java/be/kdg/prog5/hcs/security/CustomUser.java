@@ -14,25 +14,41 @@ import java.util.Collection;
  */
 @Getter
 @EqualsAndHashCode(callSuper = true, of = {"id", "patientId", "doctorId", "role"})
+@SuppressWarnings("PMD.ShortVariable")
 public class CustomUser extends User {
     @Serial
     private static final long serialVersionUID = 1L;
 
+    /**
+     * Identifier for the user
+     */
     private final Integer id;
+    /**
+     * Identifier for the patient, if the user is a patient
+     */
     private final Integer patientId;
+    /**
+     * Identifier for the doctor, if the user is a doctor
+     */
     private final Integer doctorId;
+    /**
+     * Role of the user in the system, e.g. "DOCTOR", "PATIENT", "ADMIN" or "GUEST"
+     */
     private final UserRole role;
 
     /**
-     * @param id          - user id
-     * @param username    - username
-     * @param password    - password
-     * @param authorities - authorities
-     * @param patientId   - patient id
-     * @param doctorId    - doctor id
-     * @param role        - role
+     * Constructor for creating a CustomUser instance
+     *
+     * @param userId      the unique identifier for the user
+     * @param username    the username of the user
+     * @param password    the password of the user
+     * @param authorities the authorities granted to the user
+     * @param patientId   the identifier for the patient, if applicable
+     * @param doctorId    the identifier for the doctor, if applicable
+     * @param role        the role of the user in the system
      */
-    public CustomUser(final Integer id,
+    @SuppressWarnings("PMD.CommentSize")
+    public CustomUser(final Integer userId,
                       final String username,
                       final String password,
                       final Collection<? extends GrantedAuthority> authorities,
@@ -40,7 +56,7 @@ public class CustomUser extends User {
                       final Integer doctorId,
                       final UserRole role) {
         super(username, password, authorities);
-        this.id = id;
+        this.id = userId;
         this.patientId = patientId;
         this.doctorId = doctorId;
         this.role = role;

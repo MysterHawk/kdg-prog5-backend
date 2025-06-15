@@ -1,60 +1,50 @@
 package be.kdg.prog5.hcs.security;
 
 import be.kdg.prog5.hcs.controller.viewmodel.NewUserViewModel;
-import be.kdg.prog5.hcs.domain.enums.Gender;
 import be.kdg.prog5.hcs.domain.enums.UserRole;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import lombok.AllArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 
-import java.time.LocalDate;
-
 /**
  * Controller for the registration of new users.
  */
 @Controller
+@AllArgsConstructor
 public class RegisterController {
-    private final Logger logger = LoggerFactory.getLogger(RegisterController.class);
-    private final UserService userService;
-
     /**
-     * @param userService the user service to use
+     * Logger for the RegisterController
      */
-    public RegisterController(final UserService userService) {
-        this.userService = userService;
-    }
+    private final Logger logger = LoggerFactory.getLogger(RegisterController.class);
+    /**
+     * Service for handling user registration and management
+     */
+    private final UserService userService;
 
     /**
      * Post mapping for the registration of new users.
      *
-     * @param userViewModel the user view model to use
-     * @param request       - the request to use
+     * @param newUser the user view model to use
+     * @param request - the request to use
      * @return the redirect to the home page
      * @throws ServletException - if the user could not be registered
      */
     @PostMapping("/register")
     public String registerNewUser(
-            @Valid final NewUserViewModel userViewModel,
+            @Valid final NewUserViewModel newUser,
             final HttpServletRequest request) throws ServletException {
-        this.logger.info("Registering new user: {}", userViewModel.getUsername());
-        this.userService.createNewUser(
-                userViewModel.getUsername(),
-                userViewModel.getPassword(),
-                userViewModel.getEmail(),
-                userViewModel.getName(),
-                userViewModel.getSurname(),
-                Gender.fromValue(userViewModel.getGender()),
-                LocalDate.parse(userViewModel.getBirthDate()),
-                UserRole.PATIENT);
+        this.logger.info("Registering new user: {}", newUser.getUsername());
+        this.userService.createNewUser(newUser, UserRole.PATIENT);
 
         request.login(
-                userViewModel.getUsername(),
-                userViewModel.getPassword());
+                newUser.getUsername(),
+                newUser.getPassword());
         return "redirect:/";
     }
 

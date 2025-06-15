@@ -17,25 +17,43 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 @Table(name = "application_user")
+@SuppressWarnings({"PMD.ShortVariable", "PMD.ShortClassName"})
 public class User {
-
+    /**
+     * The unique identifier for the user.
+     */
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
+    /**
+     * The username of the user.
+     */
     @Column(nullable = false, unique = true)
     private String username;
 
+    /**
+     * The password of the user.
+     */
     @Column(nullable = false)
     private String password;
 
+    /**
+     * The role of the user in the system.
+     */
     @Enumerated(EnumType.STRING)
     private UserRole role; // e.g. "DOCTOR", "PATIENT", "ADMIN", "GUEST
 
+    /**
+     * The doctor associated with the user.
+     */
     @OneToOne
     @JoinColumn(name = "doctor_id")
     private Doctor doctor;
 
+    /**
+     * The patient associated with the user.
+     */
     @OneToOne
     @JoinColumn(name = "patient_id")
     private Patient patient;

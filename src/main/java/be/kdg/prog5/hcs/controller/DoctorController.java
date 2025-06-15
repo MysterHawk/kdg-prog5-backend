@@ -6,6 +6,7 @@ import be.kdg.prog5.hcs.domain.enums.UserRole;
 import be.kdg.prog5.hcs.security.CustomUser;
 import be.kdg.prog5.hcs.service.AppointmentService;
 import be.kdg.prog5.hcs.service.DoctorService;
+import lombok.AllArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -22,35 +23,36 @@ import java.util.List;
  * Controller for the doctor pages
  */
 @Controller
+@AllArgsConstructor
 @RequestMapping("/doctors")
 public class DoctorController {
-    private final Logger logger = LoggerFactory.getLogger(DoctorController.class);
-    private final DoctorService doctorService;
-    private final AppointmentService appointmentService;
-
     /**
-     * @param doctorService the doctor service
-     * @param appointmentService the appointment service
+     * Logger for the DoctorController
      */
-    public DoctorController(final DoctorService doctorService, final AppointmentService appointmentService) {
-        this.doctorService = doctorService;
-        this.appointmentService = appointmentService;
-    }
+    private final Logger logger = LoggerFactory.getLogger(DoctorController.class);
+    /**
+     * Service for handling doctors and their appointments
+     */
+    private final DoctorService docService;
+    /**
+     * Service for handling appointments related to doctors
+     */
+    private final AppointmentService appService;
 
     /**
      * Getter for the doctor page
      *
-     * @param id the id of the doctor
+     * @param docId       the id of the doctor
      * @param userDetails the user details of the logged in user
      * @return the doctor page
      */
     @GetMapping("{id}")
     // anyone can see the doctor page
-    public ModelAndView getDoctorPage(@PathVariable final int id, @AuthenticationPrincipal final CustomUser userDetails){
-        this.logger.info("Getting doctor page for doctor with id: {}", id);
+    public ModelAndView getDoctorPage(@PathVariable("id") final int docId, @AuthenticationPrincipal final CustomUser userDetails) {
+        this.logger.info("Getting doctor page for doctor with id: {}", docId);
 
-        final Doctor doctor = this.doctorService.getDoctorById(id, userDetails.getRole());
-        final List<Patient> patients = this.appointmentService.getAllPatientsForDoctor(doctor);
+        final Doctor doctor = this.docService.getDoctorById(docId, userDetails.getRole());
+        final List<Patient> patients = this.appService.getAllPatientsForDoctor(doctor);
 
         this.logger.debug("Doctor: {}", doctor);
         this.logger.debug("Patients: {}", patients);
@@ -62,14 +64,14 @@ public class DoctorController {
     }
 
     /**
-     *  Getter for the doctors page
+     * Getter for the doctors page
      *
      * @param userDetails the user details of the logged in user
      * @return the doctors page
      */
     @GetMapping
     // anyone can see the doctors page
-    public ModelAndView getAllDoctorsPage(@AuthenticationPrincipal final CustomUser userDetails){
+    public ModelAndView getAllDoctorsPage(@AuthenticationPrincipal final CustomUser userDetails) {
         this.logger.info("Getting all doctors page");
 
         final UserRole role;
@@ -83,7 +85,7 @@ public class DoctorController {
             doctorId = userDetails.getDoctorId();
         }
 
-        final List<Doctor> doctors = this.doctorService.getAllDoctors(role, doctorId);
+        final List<Doctor> doctors = this.docService.getAllDoctors(role, doctorId);
 
         this.logger.debug("Doctors: {}", doctors);
 
@@ -99,7 +101,7 @@ public class DoctorController {
      */
     @GetMapping("/new")
     @PreAuthorize("@authorizationService.canCreateDoctor(principal)")
-    public String getNewDoctorPage(){
+    public String getNewDoctorPage() {
         this.logger.info("Getting new doctor page");
         return "create_doctor";
     }
@@ -124,15 +126,15 @@ public class DoctorController {
     /**
      * Getter for the update doctor page
      *
-     * @param id the id of the doctor to edit
+     * @param docId the id of the doctor to edit
      * @return the update doctor page
      */
     @RequestMapping("edit/{id}")
-    @PreAuthorize("@authorizationService.canAccessEditPageDoctor(principal, #id)")
-    public ModelAndView editProfile(@PathVariable("id") final Integer id) {
+    @PreAuthorize("@authorizationService.canAccessEditPageDoctor(principal, #docId)")
+    public ModelAndView editProfile(@PathVariable("id") final Integer docId) {
         final ModelAndView modelAndView = new ModelAndView("update_doctor");
 
-        modelAndView.addObject("doctor_id", id);
+        modelAndView.addObject("doctor_id", docId);
 
         return modelAndView;
     }

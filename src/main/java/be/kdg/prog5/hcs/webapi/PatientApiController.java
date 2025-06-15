@@ -1,11 +1,12 @@
 package be.kdg.prog5.hcs.webapi;
 
 import be.kdg.prog5.hcs.security.CustomUser;
-import be.kdg.prog5.hcs.webapi.dto.PatientDto;
-import be.kdg.prog5.hcs.webapi.dto.PatchPatientDto;
-import be.kdg.prog5.hcs.webapi.dto.mapper.PatientMapper;
 import be.kdg.prog5.hcs.service.PatientService;
+import be.kdg.prog5.hcs.webapi.dto.PatchPatientDto;
+import be.kdg.prog5.hcs.webapi.dto.PatientDto;
+import be.kdg.prog5.hcs.webapi.dto.mapper.PatientMapper;
 import jakarta.validation.Valid;
+import lombok.AllArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -20,39 +21,40 @@ import java.util.List;
  * Controller for the patient API REST endpoints
  */
 @RestController
+@AllArgsConstructor
 @RequestMapping("/api/patients")
 public class PatientApiController {
-    private final Logger logger = LoggerFactory.getLogger(PatientApiController.class);
-    private final PatientService patientService;
-    private final PatientMapper patientMapper;
-
     /**
-     * @param patientService the service to use for patient operations
-     * @param patientMapper the mapper to use for patient DTOs
+     * * Logger for the PatientApiController
      */
-    public PatientApiController(final PatientService patientService, final PatientMapper patientMapper) {
-        this.patientService = patientService;
-        this.patientMapper = patientMapper;
-    }
+    private final Logger logger = LoggerFactory.getLogger(PatientApiController.class);
+    /**
+     * * Service for handling patient-related operations.
+     */
+    private final PatientService patientService;
+    /**
+     * * Mapper for converting between Patient and PatientDto.
+     */
+    private final PatientMapper patientMapper;
 
     /**
      * PATCH /api/patients/{id}
      *
-     * @param id the id of the patient to update
-     * @param patientDto the patient data to update
+     * @param patId       the id of the patient to update
+     * @param patientDto  the patient data to update
      * @param userDetails the user details of the authenticated user
      * @return a response entity with no content
      */
     @PatchMapping("{id}")
-    @PreAuthorize("@authorizationService.canUpdatePatient(principal, #id)")
+    @PreAuthorize("@authorizationService.canUpdatePatient(principal, #patId)")
     public ResponseEntity<Void> updatePatient(
-            @PathVariable final Integer id,
+            @PathVariable("id") final Integer patId,
             @RequestBody @Valid final PatchPatientDto patientDto,
             @AuthenticationPrincipal final CustomUser userDetails) {
         this.logger.info("updatePatient api called");
 
         this.patientService.updatePatient(
-                this.patientService.getPatientById(id, userDetails.getRole()),
+                this.patientService.getPatientById(patId, userDetails.getRole()),
                 this.patientMapper.patchDtoToPatient(patientDto)
         );
 
@@ -70,6 +72,8 @@ public class PatientApiController {
     public ResponseEntity<List<PatientDto>> getAllPatients(@AuthenticationPrincipal final CustomUser userDetails) {
         this.logger.info("getAllPatients api called");
 
+        final ResponseEntity<List<PatientDto>> body;
+
         final List<PatientDto> patients = this.patientService
                 .getAllPatients(
                         userDetails.getRole(),
@@ -78,27 +82,29 @@ public class PatientApiController {
                 .map(this.patientMapper::toPatientDto)
                 .toList();
 
-        if(patients.isEmpty()){
-            return ResponseEntity.noContent().build(); // 204 No Content
+        if (patients.isEmpty()) {
+            body = ResponseEntity.noContent().build(); // 204 No Content
+        } else {
+            body = ResponseEntity.ok(patients); // 200 OK
         }
 
-        return ResponseEntity.ok(patients); // 200 OK
+        return body;
     }
 
     /**
      * GET /api/patients/{id}
      *
-     * @param id the id of the patient to be retrieved
+     * @param patId       the id of the patient to be retrieved
      * @param userDetails the user details of the authenticated user
      * @return a response entity with a patient DTO
      */
     @GetMapping("/{id}")
-    @PreAuthorize("@authorizationService.canReadPatient(principal, #id)")
-    public ResponseEntity<PatientDto> getPatientById(@PathVariable final Integer id, @AuthenticationPrincipal final CustomUser userDetails) {
+    @PreAuthorize("@authorizationService.canReadPatient(principal, #patId)")
+    public ResponseEntity<PatientDto> getPatientById(@PathVariable("id") final Integer patId, @AuthenticationPrincipal final CustomUser userDetails) {
         this.logger.info("getPatientById api called");
         return ResponseEntity.ok(
                 this.patientMapper.toPatientDto(
-                        this.patientService.getPatientById(id, userDetails.getRole())
+                        this.patientService.getPatientById(patId, userDetails.getRole())
                 )
         ); // 200 OK
     }
@@ -106,17 +112,17 @@ public class PatientApiController {
     /**
      * DELETE /api/patients/{id}
      *
-     * @param id the id of the patient to be deleted
+     * @param patId       the id of the patient to be deleted
      * @param userDetails the user details of the authenticated user
      * @return a response entity with no content
      */
     @DeleteMapping("/{id}")
-    @PreAuthorize("@authorizationService.canDeletePatient(principal, #id)")
-    public ResponseEntity<Void> deletePatient(@PathVariable final Integer id, @AuthenticationPrincipal final CustomUser userDetails) {
+    @PreAuthorize("@authorizationService.canDeletePatient(principal, #patId)")
+    public ResponseEntity<Void> deletePatient(@PathVariable("id") final Integer patId, @AuthenticationPrincipal final CustomUser userDetails) {
         this.logger.info("deletePatient api called");
 
         this.patientService.deletePatient(
-                this.patientService.getPatientById(id, userDetails.getRole())
+                this.patientService.getPatientById(patId, userDetails.getRole())
         );
 
         return ResponseEntity.noContent().build(); // 204 No Content

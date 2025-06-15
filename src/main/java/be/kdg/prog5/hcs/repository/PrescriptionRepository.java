@@ -14,11 +14,11 @@ import java.util.Optional;
 public interface PrescriptionRepository extends JpaRepository<Prescription, Integer> {
 
     /**
-     * @param appointment - the appointment to which the prescription belongs
+     * @param appointment      - the appointment to which the prescription belongs
      * @param prescriptionType - the type of the prescription
-     * @param quantity - the quantity of the prescription
-     * @param name - the name of the prescription
-     * @param description - the description of the prescription
+     * @param quantity         - the quantity of the prescription
+     * @param name             - the name of the prescription
+     * @param description      - the description of the prescription
      * @return an optional prescription
      */
     Optional<Prescription> findByAppointmentAndPrescriptionTypeAndQuantityAndNameAndDescription(

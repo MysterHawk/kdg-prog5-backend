@@ -13,9 +13,10 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- *  AppointmentRepository is the JPA repository for the Appointment entity.
+ * AppointmentRepository is the JPA repository for the Appointment entity.
  */
 @Repository
+@SuppressWarnings({"PMD.TooManyMethods", "PMD.ExcessivePublicCount"})
 public interface AppointmentRepository extends JpaRepository<Appointment, Integer> {
     /**
      * @param doctor the doctor to find appointments for
@@ -39,8 +40,8 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Intege
 
     /**
      * @param searchTerm the search term to search for
-     * @param patientId the patient id to search for
-     * @param doctorId the doctor id to search for
+     * @param patientId  the patient id to search for
+     * @param doctorId   the doctor id to search for
      * @return a list of appointments that match the search term, patient id or doctor id
      */
     @Query("select a from Appointment a " +
@@ -62,6 +63,7 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Intege
             "   a.location ilike %:searchTerm%) " +
             "and (:patientId is null or a.patient.id = :patientId) " +
             "and (:doctorId is null or a.doctor.id = :doctorId)")
+    @SuppressWarnings("PMD.CommentSize")
     List<Appointment> searchAppointments(@Param("searchTerm") String searchTerm,
                                          @Param("patientId") Integer patientId,
                                          @Param("doctorId") Integer doctorId);
@@ -71,16 +73,16 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Intege
      * @param patientId  patient id
      * @return list of appointments
      */
-    default List<Appointment> searchAllAppointmentsForPatient(String searchTerm, Integer patientId) {
+    default List<Appointment> searchAllAppointmentsForPatient(final String searchTerm, final Integer patientId) {
         return searchAppointments(searchTerm, patientId, null);
     }
 
     /**
      * @param searchTerm - search term
-     * @param doctorId  - doctor id
+     * @param doctorId   - doctor id
      * @return list of appointments
      */
-    default List<Appointment> searchAllAppointmentsForDoctor(String searchTerm, Integer doctorId) {
+    default List<Appointment> searchAllAppointmentsForDoctor(final String searchTerm, final Integer doctorId) {
         return searchAppointments(searchTerm, null, doctorId);
     }
 
@@ -88,15 +90,15 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Intege
      * @param searchTerm - search term
      * @return list of appointments
      */
-    default List<Appointment> searchAllAppointments(String searchTerm) {
+    default List<Appointment> searchAllAppointments(final String searchTerm) {
         return searchAppointments(searchTerm, null, null);
     }
 
     /**
-     * @param doctor - doctor
-     * @param patient - patient
+     * @param doctor          - doctor
+     * @param patient         - patient
      * @param dateAppointment - date of appointment
-     * @param location - location
+     * @param location        - location
      * @return Optional of appointment
      */
     @Query("select a from Appointment a where a.doctor = :doctor and a.patient = :patient and DATE_TRUNC('second', CAST(a.dateAppointment AS timestamp)) = DATE_TRUNC('second', CAST(:dateAppointment AS timestamp)) and a.location = :location")
@@ -109,14 +111,14 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Intege
 
     /**
      * @param appointmentId - appointment id
-     * @param patientId - patient id
+     * @param patientId     - patient id
      * @return Optional of appointment
      */
     Optional<Appointment> findByIdAndPatientId(Integer appointmentId, Integer patientId);
 
     /**
      * @param appointmentId - appointment id
-     * @param doctorId - doctor id
+     * @param doctorId      - doctor id
      * @return Optional of appointment
      */
     Optional<Appointment> findByIdAndDoctorId(Integer appointmentId, Integer doctorId);
@@ -174,14 +176,14 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Intege
     List<Appointment> findAllByDoctorEmail(String email);
 
     /**
-     * @param name   - patient name
+     * @param name    - patient name
      * @param surname - patient surname
      * @return list of appointments
      */
     List<Appointment> findAllByPatientNameAndPatientSurname(String name, String surname);
 
     /**
-     * @param name   - doctor name
+     * @param name    - doctor name
      * @param surname - doctor surname
      * @return list of appointments
      */
@@ -217,7 +219,7 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Intege
 //    -- for doctor testing on search appointments --
 
     /**
-     * @param name - name of patient
+     * @param name   - name of patient
      * @param doctor - doctor who is logged in
      * @return list of appointments
      */
@@ -225,20 +227,20 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Intege
 
     /**
      * @param surname - surname of patient
-     * @param doctor - doctor who is logged in
+     * @param doctor  - doctor who is logged in
      * @return list of appointments
      */
     List<Appointment> findAllByPatientSurnameAndDoctor(String surname, Doctor doctor);
 
     /**
-     * @param email - email of patient
+     * @param email  - email of patient
      * @param doctor - doctor who is logged in
      * @return list of appointments
      */
     List<Appointment> findAllByPatientEmailAndDoctor(String email, Doctor doctor);
 
     /**
-     * @param name - name of doctor
+     * @param name   - name of doctor
      * @param doctor - doctor who is logged in
      * @return list of appointments
      */
@@ -246,61 +248,61 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Intege
 
     /**
      * @param surname - surname of doctor
-     * @param doctor - doctor who is logged in
+     * @param doctor  - doctor who is logged in
      * @return list of appointments
      */
     List<Appointment> findAllByDoctorSurnameAndDoctor(String surname, Doctor doctor);
 
     /**
-     * @param email - email of doctor
+     * @param email  - email of doctor
      * @param doctor - doctor who is logged in
      * @return list of appointments
      */
     List<Appointment> findAllByDoctorEmailAndDoctor(String email, Doctor doctor);
 
     /**
-     * @param name - name of patient
+     * @param name    - name of patient
      * @param surname - surname of patient
-     * @param doctor - doctor who is logged in
+     * @param doctor  - doctor who is logged in
      * @return list of appointments
      */
     List<Appointment> findAllByPatientNameAndPatientSurnameAndDoctor(String name, String surname, Doctor doctor);
 
     /**
-     * @param name - name of doctor
+     * @param name    - name of doctor
      * @param surname - surname of doctor
-     * @param doctor - doctor who is logged in
+     * @param doctor  - doctor who is logged in
      * @return list of appointments
      */
     List<Appointment> findAllByDoctorNameAndDoctorSurnameAndDoctor(String name, String surname, Doctor doctor);
 
     /**
      * @param dateAppointment - date of appointment (DD-MM-YYYY)
-     * @param doctor - doctor who is logged in
+     * @param doctor          - doctor who is logged in
      * @return list of appointments
      */
     @Query("SELECT a FROM Appointment a WHERE to_char(a.dateAppointment, 'DD-MM-YYYY') ilike :dateAppointment AND a.doctor = :doctor")
     List<Appointment> findByDateAppointmentAndDoctor(String dateAppointment, Doctor doctor);
 
     /**
-     * @param year - year of appointment (YYYY)
+     * @param year   - year of appointment (YYYY)
      * @param doctor - doctor who is logged in
-     * @return  list of appointments
+     * @return list of appointments
      */
     @Query("SELECT a FROM Appointment a WHERE to_char(a.dateAppointment, 'YYYY') ilike :year AND a.doctor = :doctor")
     List<Appointment> findByYearAndDoctor(String year, Doctor doctor);
 
     /**
-     * @param time - time of appointment (HH:MM)
+     * @param time   - time of appointment (HH:MM)
      * @param doctor - doctor who is logged in
-     * @return  list of appointments
+     * @return list of appointments
      */
     @Query("SELECT a FROM Appointment a WHERE to_char(a.dateAppointment, 'HH24:MI') ilike :time AND a.doctor = :doctor")
     List<Appointment> findByTimeAndDoctor(String time, Doctor doctor);
 
     /**
      * @param location - location of appointment
-     * @param doctor - doctor who is logged in
+     * @param doctor   - doctor who is logged in
      * @return list of appointments
      */
     List<Appointment> findByLocationAndDoctor(String location, Doctor doctor);
@@ -308,7 +310,7 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Intege
     //    -- for patient testing on search appointments --
 
     /**
-     * @param name - name of patient
+     * @param name    - name of patient
      * @param patient - patient who is logged in
      * @return list of appointments
      */
@@ -322,14 +324,14 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Intege
     List<Appointment> findAllByPatientSurnameAndPatient(String surname, Patient patient);
 
     /**
-     * @param email - email of patient
+     * @param email   - email of patient
      * @param patient - patient who is logged in
      * @return list of appointments
      */
     List<Appointment> findAllByPatientEmailAndPatient(String email, Patient patient);
 
     /**
-     * @param name - name of doctor
+     * @param name    - name of doctor
      * @param patient - patient who is logged in
      * @return list of appointments
      */
@@ -343,14 +345,14 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Intege
     List<Appointment> findAllByDoctorSurnameAndPatient(String surname, Patient patient);
 
     /**
-     * @param email - email of doctor
+     * @param email   - email of doctor
      * @param patient - patient who is logged in
      * @return list of appointments
      */
     List<Appointment> findAllByDoctorEmailAndPatient(String email, Patient patient);
 
     /**
-     * @param name - name of doctor
+     * @param name    - name of doctor
      * @param surname - surname of doctor
      * @param patient - patient who is logged in
      * @return list of appointments
@@ -358,7 +360,7 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Intege
     List<Appointment> findAllByPatientNameAndPatientSurnameAndPatient(String name, String surname, Patient patient);
 
     /**
-     * @param name - name of doctor
+     * @param name    - name of doctor
      * @param surname - surname of doctor
      * @param patient - patient who is logged in
      * @return list of appointments
@@ -367,14 +369,14 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Intege
 
     /**
      * @param dateAppointment - date of appointment (DD-MM-YYYY)
-     * @param patient - patient who is logged in
+     * @param patient         - patient who is logged in
      * @return list of appointments
      */
     @Query("SELECT a FROM Appointment a WHERE to_char(a.dateAppointment, 'DD-MM-YYYY') ilike :dateAppointment and a.patient = :patient")
     List<Appointment> findByDateAppointmentAndPatient(String dateAppointment, Patient patient);
 
     /**
-     * @param year - year of appointment (YYYY)
+     * @param year    - year of appointment (YYYY)
      * @param patient - patient who is logged in
      * @return list of appointments
      */
@@ -382,7 +384,7 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Intege
     List<Appointment> findByYearAndPatient(String year, Patient patient);
 
     /**
-     * @param time - time of appointment (HH:MM)
+     * @param time    - time of appointment (HH:MM)
      * @param patient - patient who is logged in
      * @return list of appointments
      */
@@ -391,7 +393,7 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Intege
 
     /**
      * @param location - location of appointment
-     * @param patient - patient who is logged in
+     * @param patient  - patient who is logged in
      * @return list of appointments
      */
     List<Appointment> findByLocationAndPatient(String location, Patient patient);

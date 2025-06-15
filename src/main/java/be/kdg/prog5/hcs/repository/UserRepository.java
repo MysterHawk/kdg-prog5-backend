@@ -4,7 +4,6 @@ import be.kdg.prog5.hcs.domain.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import javax.print.Doc;
 import java.util.Optional;
 
 
@@ -26,10 +25,10 @@ public interface UserRepository extends JpaRepository<User, Integer> {
     Optional<User> findByDoctorId(Integer doctorId);
 
     /**
-     * @param id the id of the patient
+     * @param patId the id of the patient
      * @return the optional user with the given patient id
      */
-    Optional<User> findByPatientId(Integer id);
+    Optional<User> findByPatientId(Integer patId);
 
     /**
      * @param patientEmail the email of the patient

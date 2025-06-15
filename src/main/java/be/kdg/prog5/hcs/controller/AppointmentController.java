@@ -3,6 +3,7 @@ package be.kdg.prog5.hcs.controller;
 import be.kdg.prog5.hcs.domain.Appointment;
 import be.kdg.prog5.hcs.security.CustomUser;
 import be.kdg.prog5.hcs.service.AppointmentService;
+import lombok.AllArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -18,34 +19,34 @@ import org.springframework.web.servlet.ModelAndView;
  * Controller for the appointment pages
  */
 @Controller
+@AllArgsConstructor
 @RequestMapping("appointments")
 public class AppointmentController {
-    private final Logger logger = LoggerFactory.getLogger(AppointmentController.class);
-    private final AppointmentService appointmentService;
-
     /**
-     * @param appointmentService the service for appointments
+     * Logger for the AppointmentController
      */
-    public AppointmentController(final AppointmentService appointmentService) {
-        this.appointmentService = appointmentService;
-    }
+    private final Logger logger = LoggerFactory.getLogger(AppointmentController.class);
+    /**
+     * Service for handling appointments
+     */
+    private final AppointmentService appService;
 
     /**
-     *  Getter for the appointment page
+     * Getter for the appointment page
      *
-     * @param id the id of the appointment
+     * @param appId       the id of the appointment
      * @param userDetails the user details of the logged-in user
      * @return the appointment page
      */
     @GetMapping("{id}")
-    @PreAuthorize("@authorizationService.canReadAppointment(principal, #id)")
+    @PreAuthorize("@authorizationService.canReadAppointment(principal, #appId)")
     public ModelAndView getAppointmentPage(
-            @PathVariable("id") final int id,
+            @PathVariable("id") final int appId,
             @AuthenticationPrincipal final CustomUser userDetails) {
-        this.logger.info("Called appointment page with id {}", id);
+        this.logger.info("Called appointment page with id {}", appId);
 
-        final Appointment appointment = this.appointmentService.getAppointmentById(
-                id,
+        final Appointment appointment = this.appService.getAppointmentById(
+                appId,
                 userDetails.getRole(),
                 userDetails.getDoctorId(),
                 userDetails.getPatientId()
@@ -86,16 +87,16 @@ public class AppointmentController {
     /**
      * Getter for the edit appointment page
      *
-     * @param id the id of the appointment
+     * @param appId the id of the appointment
      * @return the edit appointment page
      */
     @GetMapping("edit/{id}")
-    @PreAuthorize("@authorizationService.canUpdateAppointment(principal, #id)")
-    public ModelAndView getEditAppointmentPage(@PathVariable("id") final int id) {
-        this.logger.info("Called edit appointment page with id {}", id);
+    @PreAuthorize("@authorizationService.canUpdateAppointment(principal, #appId)")
+    public ModelAndView getEditAppointmentPage(@PathVariable("id") final int appId) {
+        this.logger.info("Called edit appointment page with id {}", appId);
 
         final ModelAndView model = new ModelAndView("update_appointment");
-        model.addObject("appointment_id", id);
+        model.addObject("appointment_id", appId);
         return model;
     }
 }

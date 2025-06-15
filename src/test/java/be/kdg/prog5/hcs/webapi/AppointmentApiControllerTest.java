@@ -17,6 +17,9 @@ import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -30,6 +33,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.stream.Stream;
 
 import static be.kdg.prog5.hcs.constants.AppointmentTestConstants.*;
 import static be.kdg.prog5.hcs.constants.TestUsers.*;
@@ -239,40 +243,24 @@ class AppointmentApiControllerTest {
         this.assertAppointments(apps, SINGLE_APPOINTMENT, doctor.getName());
     }
 
-    @Test
-    @WithUserDetails(value = ADMIN_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
-    void searchAppointmentsForAdminShouldReturnNoAppointments() throws Exception {
-        // Arrange
-        final String searchTerm = "nonexistent_doctor";
+    @ParameterizedTest
+    @MethodSource("searchAppointmentsTestData")
+    void searchAppointmentsShouldReturnNoAppointments(String userDetails, String searchTerm) throws Exception {
+        // Arrange - Set up security context for the test user
+        final CustomUser user = this.securityHelper.getLoggedInUser(userDetails);
 
         // Act & Assert
         this.mockMvc.perform(
-                get(ApiEndpoints.API_SEARCH_APPOINTMENTS, searchTerm)
+                get(ApiEndpoints.API_SEARCH_APPOINTMENTS, searchTerm).with(user(user))
         ).andExpect(status().isNoContent());
     }
 
-    @Test
-    @WithUserDetails(value = DOCTOR_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
-    void searchAppointmentsForDoctorShouldReturnNoAppointments() throws Exception {
-        // Arrange
-        final String searchTerm = "nonexistent.patient@example.com";
-
-        // Act & Assert
-        this.mockMvc.perform(
-                get(ApiEndpoints.API_SEARCH_APPOINTMENTS, searchTerm)
-        ).andExpect(status().isNoContent());
-    }
-
-    @Test
-    @WithUserDetails(value = PATIENT_USER, setupBefore = TestExecutionEvent.TEST_EXECUTION)
-    void searchAppointmentsForPatientShouldReturnNoAppointments() throws Exception {
-        // Arrange
-        final String searchTerm = "Dr. Nonexistent";
-
-        // Act & Assert
-        this.mockMvc.perform(
-                get(ApiEndpoints.API_SEARCH_APPOINTMENTS, searchTerm)
-        ).andExpect(status().isNoContent());
+    private static Stream<Arguments> searchAppointmentsTestData() {
+        return Stream.of(
+                Arguments.of(ADMIN_USER, "nonexistent_doctor"),
+                Arguments.of(DOCTOR_USER, "nonexistent.patient@example.com"),
+                Arguments.of(PATIENT_USER, "Dr. Nonexistent")
+        );
     }
 
     @Test

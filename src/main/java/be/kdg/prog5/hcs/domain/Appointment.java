@@ -3,7 +3,6 @@ package be.kdg.prog5.hcs.domain;
 import jakarta.persistence.*;
 import lombok.*;
 
-import javax.print.Doc;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -18,6 +17,7 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@SuppressWarnings({"PMD.CommentSize", "PMD.ShortVariable"})
 @EqualsAndHashCode(of = {"id", "doctor", "patient", "dateAppointment", "location"})
 @Table(name = "appointments", indexes = {
         @Index(name = "idx_appointment_date", columnList = "date_appointment"),
@@ -28,24 +28,42 @@ import java.util.List;
         @Index(name = "idx_appointment_date_patient", columnList = "date_appointment, patient_id")
 })
 public class Appointment {
+    /**
+     * The unique identifier for the appointment.
+     */
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
+    /**
+     * The doctor associated with the appointment.
+     */
     @ManyToOne
     @JoinColumn(name = "doctor_id", nullable = false)
     private Doctor doctor;
 
+    /**
+     * The patient associated with the appointment.
+     */
     @ManyToOne
     @JoinColumn(name = "patient_id", nullable = false)
     private Patient patient;
 
+    /**
+     * The date and time of the appointment.
+     */
     @Column(name = "date_appointment", nullable = false)
     private LocalDateTime dateAppointment;
 
+    /**
+     * The list of prescriptions associated with the appointment.
+     */
     @OneToMany(mappedBy = "appointment", fetch = FetchType.LAZY, cascade = {CascadeType.MERGE, CascadeType.REFRESH, CascadeType.REMOVE})
     private List<Prescription> prescriptions;
 
+    /**
+     * The location where the appointment takes place.
+     */
     @Column(name = "location")
     private String location;
 }

@@ -3,86 +3,121 @@ package be.kdg.prog5.hcs.webapi.dto.mapper;
 import be.kdg.prog5.hcs.domain.Appointment;
 import be.kdg.prog5.hcs.domain.Doctor;
 import be.kdg.prog5.hcs.domain.Patient;
-import be.kdg.prog5.hcs.domain.Prescription;
 import be.kdg.prog5.hcs.domain.enums.UserRole;
-import be.kdg.prog5.hcs.security.CustomUser;
-import be.kdg.prog5.hcs.webapi.dto.AppointmentDto;
-import be.kdg.prog5.hcs.webapi.dto.PatchAppointmentDto;
-import be.kdg.prog5.hcs.webapi.dto.NewAppointmentDto;
 import be.kdg.prog5.hcs.service.DoctorService;
 import be.kdg.prog5.hcs.service.PatientService;
-import be.kdg.prog5.hcs.service.PrescriptionService;
-import org.mapstruct.*;
-
-import java.util.List;
+import be.kdg.prog5.hcs.webapi.dto.AppointmentDto;
+import be.kdg.prog5.hcs.webapi.dto.NewAppointmentDto;
+import be.kdg.prog5.hcs.webapi.dto.PatchAppointmentDto;
+import org.mapstruct.Context;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.Named;
 
 import static org.mapstruct.MappingConstants.ComponentModel.SPRING;
 
 /**
- *  Mapper for Appointment dto
+ * Mapper for Appointment dto
  */
 @Mapper(componentModel = SPRING, uses = {DoctorMapper.class, PatientMapper.class, PrescriptionMapper.class})
 public interface AppointmentMapper {
     /**
+     * * Constant for the dateAppointment field in AppointmentDto.
+     */
+    String DATE_APPOINTMENT = "dateAppointment";
+    /**
+     * * Constant for the datetime format used in AppointmentDto and Appointment.
+     */
+    String DATE_TIME_FORMAT = "yyyy-MM-dd HH:mm:ss";
+    /**
+     * * Constant for the prescription field in AppointmentDto and Appointment.
+     */
+    String PRESCRIPTIONS = "prescriptions";
+    /**
+     * * Constant for the doctor field in AppointmentDto and Appointment.
+     */
+    String DOCTOR = "doctor";
+    /**
+     * * Constant for the doctorId field in AppointmentDto and Appointment.
+     */
+    String DOCTOR_ID = "doctorId";
+    /**
+     * * Constant for the patient field in AppointmentDto and Appointment.
+     */
+    String PATIENT = "patient";
+    /**
+     * * Constant for the patientId field in AppointmentDto and Appointment.
+     */
+    String PATIENT_ID = "patientId";
+    /**
+     * * Constant for the qualified names used in mappings to convert IDs to entities.
+     */
+    String DOC_MAPPER_ID = "doctorIdToDoctor";
+    /**
+     * * Constant for id of the patient mapper method.
+     */
+    String PAT_MAPPER_ID = "patientIdToPatient";
+
+    /**
      * @param appointment appointment to map
      * @return appointmentDto
      */
-    @Mapping(target = "dateAppointment", source = "dateAppointment", dateFormat = "yyyy-MM-dd HH:mm:ss")
+    @Mapping(target = DATE_APPOINTMENT, source = DATE_APPOINTMENT, dateFormat = DATE_TIME_FORMAT)
     AppointmentDto toAppointmentDto(Appointment appointment);
 
     /**
-     * @param dto appointmentDto to map
-     * @param doctorService doctorService to get doctor
+     * @param dto            appointmentDto to map
+     * @param doctorService  doctorService to get doctor
      * @param patientService patientService to get patient
-     * @param role role of the user
+     * @param role           role of the user
      * @return appointment
      */
-    @Mapping(source = "doctorId", target = "doctor", qualifiedByName = "doctorIdToDoctor")
-    @Mapping(source = "patientId", target = "patient", qualifiedByName = "patientIdToPatient")
-    @Mapping(target = "dateAppointment", source = "dateAppointment", dateFormat = "yyyy-MM-dd HH:mm:ss")
+    @Mapping(source = DOCTOR_ID, target = DOCTOR, qualifiedByName = DOC_MAPPER_ID)
+    @Mapping(source = PATIENT_ID, target = PATIENT, qualifiedByName = PAT_MAPPER_ID)
+    @Mapping(target = DATE_APPOINTMENT, source = DATE_APPOINTMENT, dateFormat = DATE_TIME_FORMAT)
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "prescriptions", ignore = true)
+    @Mapping(target = PRESCRIPTIONS, ignore = true)
     Appointment newDtoToAppointment(NewAppointmentDto dto,
-                                     @Context DoctorService doctorService,
+                                    @Context DoctorService doctorService,
                                     @Context PatientService patientService,
                                     @Context UserRole role);
 
     /**
-     * @param patchAppointmentDto appointmentDto to map
-     * @param doctorService doctorService to get doctor
+     * @param patchAppDto    appointmentDto to map
+     * @param doctorService  doctorService to get doctor
      * @param patientService patientService to get patient
-     * @param role role of the user
+     * @param role           role of the user
      * @return appointment
      */
-    @Mapping(source = "doctorId", target = "doctor", qualifiedByName = "doctorIdToDoctor")
-    @Mapping(source = "patientId", target = "patient", qualifiedByName = "patientIdToPatient")
-    @Mapping(target = "dateAppointment", source = "dateAppointment", dateFormat = "yyyy-MM-dd HH:mm:ss")
+    @Mapping(source = DOCTOR_ID, target = DOCTOR, qualifiedByName = DOC_MAPPER_ID)
+    @Mapping(source = PATIENT_ID, target = PATIENT, qualifiedByName = PAT_MAPPER_ID)
+    @Mapping(target = DATE_APPOINTMENT, source = DATE_APPOINTMENT, dateFormat = DATE_TIME_FORMAT)
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "prescriptions", ignore = true)
-    Appointment patchDtoToAppointment(PatchAppointmentDto patchAppointmentDto,
+    @Mapping(target = PRESCRIPTIONS, ignore = true)
+    Appointment patchDtoToAppointment(PatchAppointmentDto patchAppDto,
                                       @Context DoctorService doctorService,
                                       @Context PatientService patientService,
                                       @Context UserRole role);
 
     /**
-     * @param id id of the patient
+     * @param patId          id of the patient
      * @param patientService patientService to get patient
-     * @param role role of the user
+     * @param role           role of the user
      * @return patient
      */
-    @Named("patientIdToPatient")
-    default Patient mapPatient(Integer id, @Context PatientService patientService, @Context UserRole role) {
-        return id == null ? null : patientService.getPatientById(id, role);
+    @Named(PAT_MAPPER_ID)
+    default Patient mapPatient(final Integer patId, @Context final PatientService patientService, @Context final UserRole role) {
+        return patId == null ? null : patientService.getPatientById(patId, role);
     }
 
     /**
-     * @param id id of the doctor
+     * @param docId         id of the doctor
      * @param doctorService doctorService to get doctor
-     * @param role role of the user
+     * @param role          role of the user
      * @return doctor
      */
-    @Named("doctorIdToDoctor")
-    default Doctor mapDoctor(Integer id, @Context DoctorService doctorService, @Context UserRole role) {
-        return id == null ? null : doctorService.getDoctorById(id, role);
+    @Named(DOC_MAPPER_ID)
+    default Doctor mapDoctor(final Integer docId, @Context final DoctorService doctorService, @Context final UserRole role) {
+        return docId == null ? null : doctorService.getDoctorById(docId, role);
     }
 }

@@ -1,5 +1,6 @@
 package be.kdg.prog5.hcs;
 
+import be.kdg.prog5.hcs.controller.viewmodel.NewUserViewModel;
 import be.kdg.prog5.hcs.domain.*;
 import be.kdg.prog5.hcs.domain.enums.Gender;
 import be.kdg.prog5.hcs.domain.enums.PrescriptionType;
@@ -87,13 +88,15 @@ public class TestHelper {
      */
     private User createUser(final String name, final String surname, final Gender gender, final UserRole role) {
         return this.userSvc.createNewUser(
-                name + "_" + surname,
-                "pass",
-                name + "." + surname + "@example.com",
-                name,
-                surname,
-                gender,
-                LocalDate.now(),
+                new NewUserViewModel(
+                        name,
+                        surname,
+                        name + "." + surname + "@example.com",
+                        gender.toString(),
+                        LocalDate.now().toString(),
+                        name + "_" + surname,
+                        "pass"
+                ),
                 role
         );
     }

@@ -6,7 +6,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 /**
- *  The Prescription class represents a prescription entity in the system.
+ * The Prescription class represents a prescription entity in the system.
  */
 @Entity
 @Getter
@@ -16,20 +16,53 @@ import lombok.*;
 @NoArgsConstructor
 @EqualsAndHashCode(of = {"id", "name", "quantity", "description", "prescriptionType"})
 public class Prescription {
+    /**
+     * The unique identifier for the prescription.
+     */
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @SuppressWarnings("PMD.ShortVariable")
     private Integer id;
+    /**
+     * The name of the prescription.
+     */
     @Column(name = "name")
     private String name;
+    /**
+     * The quantity of the prescription.
+     */
     @Column(name = "quantity")
     private int quantity;
+    /**
+     * The description of the prescription.
+     */
     @Column(name = "description")
     private String description;
+    /**
+     * The type of the prescription, which can be one of the predefined types.
+     */
     @Enumerated(EnumType.STRING)
     private PrescriptionType prescriptionType;
 
+    /**
+     * The appointment associated with the prescription.
+     */
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.REFRESH})
     @JoinColumn(name = "appointment_id")
     @JsonIgnore
     private Appointment appointment;
+
+    /**
+     * @return the ID of the doctor associated with this prescription
+     */
+    public Integer getDoctorId() {
+        return this.appointment.getDoctor().getId();
+    }
+
+    /**
+     * @return the ID of the patient associated with this prescription
+     */
+    public Integer getPatientId() {
+        return this.appointment.getPatient().getId();
+    }
 }

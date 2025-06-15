@@ -2,8 +2,6 @@ package be.kdg.prog5.hcs.domain.enums;
 
 import lombok.Getter;
 
-import java.util.Arrays;
-
 /**
  * The Gender enum represents the gender of a person (Doctor/Patient).
  */
@@ -23,6 +21,9 @@ public enum Gender {
      */
     OTHER("OTHER");
 
+    /**
+     * The string representation
+     */
     private final String value;
 
     /**
@@ -33,20 +34,23 @@ public enum Gender {
     }
 
     /**
-     *  Converts a string to a Gender.
+     * Converts a string to a Gender.
      *
      * @param value The string to convert to a Gender.
      * @return The Gender corresponding to the given string.
      */
+    @SuppressWarnings("PMD.UnnecessaryFullyQualifiedName")
     public static Gender fromValue(final String value) {
+        // Default to OTHER if the value does not match any known gender
+        Gender result = Gender.OTHER;
+
         for (final Gender gender : Gender.values()) {
             if (gender.value.equalsIgnoreCase(value)) {
-                return gender;
+                result = gender;
             }
         }
 
-        // Default to OTHER if the value does not match any known gender
-        return Gender.OTHER;
+        return result;
     }
 
 }

@@ -1,5 +1,6 @@
 package be.kdg.prog5.hcs.security;
 
+import lombok.NoArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -7,9 +8,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configurers.AbstractAuthenticationFilterConfigurer;
-import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
-import org.springframework.security.config.annotation.web.configurers.LogoutConfigurer;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
@@ -17,11 +15,12 @@ import static org.springframework.security.web.util.matcher.AntPathRequestMatche
 import static org.springframework.security.web.util.matcher.RegexRequestMatcher.regexMatcher;
 
 /**
- *  This class is used to configure the security of the application.
- *  It is used to configure the security filter chain.
+ * This class is used to configure the security of the application.
+ * It is used to configure the security filter chain.
  */
 @Configuration
 @EnableWebSecurity
+@NoArgsConstructor
 @EnableMethodSecurity
 public class SecurityConfig {
 
@@ -33,6 +32,7 @@ public class SecurityConfig {
      * @throws Exception if an error occurs
      */
     @Bean
+    @SuppressWarnings("PMD.SignatureDeclareThrowsException")
     public SecurityFilterChain filterChain(final HttpSecurity http)
             throws Exception {
         http.authorizeHttpRequests(
