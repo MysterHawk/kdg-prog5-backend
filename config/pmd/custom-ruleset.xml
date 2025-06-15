@@ -31,6 +31,7 @@
     </rule>
     <rule ref="category/java/bestpractices.xml">
         <exclude name="UnitTestShouldIncludeAssert"/>
+        <exclude name="GuardLogStatement"/>
     </rule>
 
     <rule ref="category/java/bestpractices.xml/UnitTestShouldIncludeAssert">
