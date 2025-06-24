@@ -298,7 +298,7 @@ public class AuthorizationService {
      */
     public boolean canReadDoctor(final CustomUser user, @NotNull final Integer doctorId) {
         return this.isValidUser(user) && (
-                user.isAdmin() || user.isDoctor() ||
+                user.isAdmin() || user.isPatient() ||
                         user.isDoctor() && this.isDoctorOwner(user, this.getDoctorById(doctorId))
         );
     }
