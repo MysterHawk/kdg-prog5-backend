@@ -60,7 +60,7 @@ public class Patient {
     /**
      * The list of appointments associated with the patient.
      */
-    @OneToMany(mappedBy = "patient", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "patient", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
     @JsonIgnore
     private List<Appointment> appointments;
 }
