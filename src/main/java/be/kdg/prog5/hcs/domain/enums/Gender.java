@@ -22,15 +22,17 @@ public enum Gender {
     OTHER("OTHER");
 
     /**
-     * The string representation
+     * The string representation.
      */
     private final String value;
 
     /**
-     * @param value The string representation of the gender.
+     * Constructor
+     *
+     * @param genderValue The string representation of the gender.
      */
-    Gender(final String value) {
-        this.value = value;
+    Gender(final String genderValue) {
+        this.value = genderValue;
     }
 
     /**
@@ -52,5 +54,4 @@ public enum Gender {
 
         return result;
     }
-
 }

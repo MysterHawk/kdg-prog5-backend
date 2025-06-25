@@ -9,7 +9,7 @@ public enum PrescriptionType {
      */
     MEDICATION,
     /**
-     * Represents a prescription for therapy (e.g., physical therapy, counseling)
+     * Represents a prescription for therapy (e.g., physical therapy, counseling).
      */
     THERAPY,
     /**

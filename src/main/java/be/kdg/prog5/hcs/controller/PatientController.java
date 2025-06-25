@@ -1,5 +1,6 @@
 package be.kdg.prog5.hcs.controller;
 
+import java.util.List;
 import be.kdg.prog5.hcs.domain.Appointment;
 import be.kdg.prog5.hcs.domain.Patient;
 import be.kdg.prog5.hcs.security.CustomUser;
@@ -13,10 +14,12 @@ import org.slf4j.LoggerFactory;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.ModelAndView;
-
-import java.util.List;
 
 /**
  * Controller for the patient pages.
@@ -26,22 +29,24 @@ import java.util.List;
 @RequestMapping("/patients")
 public class PatientController {
     /**
-     * Logger for the PatientController
+     * Logger for the PatientController.
      */
     private final Logger logger = LoggerFactory.getLogger(PatientController.class);
     /**
-     * Service for handling patients and their appointments
+     * Service for handling patients and their appointments.
      */
     private final PatientService patService;
     /**
-     * Service for handling appointments related to patients
+     * Service for handling appointments related to patients.
      */
     private final AppointmentService appService;
     /**
-     * Mapper for converting between Patient and PatientDto
+     * Mapper for converting between Patient and PatientDto.
      */
     private final PatientMapper patMapper;
-
+    /**
+     *  Constant for the patient page view name.
+     */
     private static final String PATIENT = "patient";
 
 

@@ -1,5 +1,7 @@
 package be.kdg.prog5.hcs.utils;
 
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import be.kdg.prog5.hcs.controller.ErrorHandler;
 import be.kdg.prog5.hcs.webapi.dto.ValidationErrorDto;
 import jakarta.servlet.http.HttpServletRequest;
@@ -10,9 +12,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.servlet.ModelAndView;
 
-import java.io.PrintWriter;
-import java.io.StringWriter;
-
 /**
  * Factory class to create error responses for both API and web requests.
  */
@@ -20,6 +19,8 @@ import java.io.StringWriter;
 @NoArgsConstructor
 public class ErrorResponseFactory {
     /**
+     * Checks if the request is an API request based on the request URI.
+     *
      * @param request the HttpServletRequest to check if the request is an API request
      * @return true if the request is an API request, false otherwise
      */
@@ -29,6 +30,8 @@ public class ErrorResponseFactory {
     }
 
     /**
+     * Gets the error cause message from the exception.
+     *
      * @param cause the cause of the exception
      * @return the details of the exception's cause
      */
@@ -37,6 +40,8 @@ public class ErrorResponseFactory {
     }
 
     /**
+     * Returns the view name based on the HTTP status.
+     *
      * @param status httpStatus number
      * @return view to use in case of that error
      */
@@ -49,6 +54,8 @@ public class ErrorResponseFactory {
     }
 
     /**
+     * Creates a ModelAndView object for error handling in web requests.
+     *
      * @param status    httpStatus number
      * @param exception exception
      * @return Error's ModelAndView
@@ -69,6 +76,8 @@ public class ErrorResponseFactory {
     }
 
     /**
+     * Creates a ResponseEntity containing an error message for API requests.
+     *
      * @param status    httpStatus
      * @param exception exception
      * @return error's ResponseEntity
@@ -78,11 +87,14 @@ public class ErrorResponseFactory {
     }
 
     /**
+     * Handles exceptions by creating an appropriate response based on the request type.
+     *
      * @param status    httpStatus of the error
      * @param exception exception
      * @param request   request
      * @return return error ResponseEntity or ModelAndView
      */
+    @SuppressWarnings("PMD.CommentSize")
     public Object handleException(final HttpStatus status, final Exception exception, final HttpServletRequest request) {
         final Object body;
         if (this.isApi(request)) {

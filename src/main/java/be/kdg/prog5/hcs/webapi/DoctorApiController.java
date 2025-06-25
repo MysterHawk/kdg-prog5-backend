@@ -1,5 +1,6 @@
 package be.kdg.prog5.hcs.webapi;
 
+import java.util.List;
 import be.kdg.prog5.hcs.domain.enums.UserRole;
 import be.kdg.prog5.hcs.security.CustomUser;
 import be.kdg.prog5.hcs.service.DoctorService;
@@ -14,9 +15,14 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
  * Controller for the Doctor API REST endpoints.
@@ -26,7 +32,7 @@ import java.util.List;
 @RequestMapping("/api/doctors")
 public class DoctorApiController {
     /**
-     * Logger for the DoctorApiController
+     * Logger for the DoctorApiController.
      */
     private final Logger logger = LoggerFactory.getLogger(DoctorApiController.class);
     /**
@@ -39,7 +45,7 @@ public class DoctorApiController {
     private final DoctorMapper doctorMapper;
 
     /**
-     * GET /api/doctors
+     * GET /api/doctors.
      *
      * @param userDetails The user details of the authenticated user.
      * @return A list of all doctors.
@@ -80,7 +86,7 @@ public class DoctorApiController {
     }
 
     /**
-     * GET /api/doctor/{id}
+     * GET /api/doctor/{id}.
      *
      * @param docId       The id of the doctor to get.
      * @param userDetails The user details of the authenticated user.
@@ -98,7 +104,7 @@ public class DoctorApiController {
     }
 
     /**
-     * POST /api/doctor
+     * POST /api/doctor.
      *
      * @param doctorDto The doctor to create.
      * @return The created doctor.
@@ -117,7 +123,7 @@ public class DoctorApiController {
     }
 
     /**
-     * PATCH /api/doctor/{id}
+     * PATCH /api/doctor/{id}.
      *
      * @param docId          The id of the doctor to update.
      * @param patchDoctorDto The doctor to update.
@@ -140,7 +146,7 @@ public class DoctorApiController {
     }
 
     /**
-     * DELETE /api/doctor/{id}
+     * DELETE /api/doctor/{id}.
      *
      * @param docId       The id of the doctor to delete.
      * @param userDetails The user details of the authenticated user.

@@ -13,7 +13,7 @@ import org.mapstruct.Mapping;
 import org.mapstruct.Named;
 
 /**
- * Mapper for Prescription and PrescriptionDto
+ * Mapper for Prescription and PrescriptionDto.
  */
 @Mapper(componentModel = "spring")
 public interface PrescriptionMapper {
@@ -32,6 +32,8 @@ public interface PrescriptionMapper {
     String APP_MAPPER_ID = "appointmentIdToAppointment";
 
     /**
+     * Maps a Prescription to a PrescriptionDto.
+     *
      * @param prescription the prescription to map
      * @return the mapped PrescriptionDto
      */
@@ -39,6 +41,8 @@ public interface PrescriptionMapper {
     PrescriptionDto toPrescriptionDto(Prescription prescription);
 
     /**
+     * Maps a PrescriptionDto to a Prescription.
+     *
      * @param dto         the PrescriptionDto to map
      * @param userDetails the user details
      * @param service     the appointment service
@@ -48,6 +52,8 @@ public interface PrescriptionMapper {
     Prescription toPrescription(PrescriptionDto dto, @Context CustomUser userDetails, @Context AppointmentService service);
 
     /**
+     * Maps a PrescriptionType to a String.
+     *
      * @param type the PrescriptionType to map
      * @return the mapped String
      */
@@ -57,6 +63,8 @@ public interface PrescriptionMapper {
     }
 
     /**
+     * Maps a String to a PrescriptionType.
+     *
      * @param type the String to map
      * @return the mapped PrescriptionType
      */
@@ -70,6 +78,7 @@ public interface PrescriptionMapper {
     }
 
     /**
+     * Maps an appointment id to an Appointment.
      * @param appId       the appointment id to map
      * @param userDetails the user details
      * @param service     the appointment service

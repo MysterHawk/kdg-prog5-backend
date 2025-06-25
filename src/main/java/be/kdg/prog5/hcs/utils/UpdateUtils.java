@@ -1,9 +1,8 @@
 package be.kdg.prog5.hcs.utils;
 
-import jakarta.validation.constraints.NotNull;
-
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import jakarta.validation.constraints.NotNull;
 
 /**
  * Utility class for updating objects.

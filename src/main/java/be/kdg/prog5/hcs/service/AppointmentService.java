@@ -1,5 +1,7 @@
 package be.kdg.prog5.hcs.service;
 
+import java.util.List;
+import java.util.Optional;
 import be.kdg.prog5.hcs.domain.Appointment;
 import be.kdg.prog5.hcs.domain.Doctor;
 import be.kdg.prog5.hcs.domain.Patient;
@@ -16,9 +18,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
-import java.util.List;
-import java.util.Optional;
-
 /**
  * Service class that handles the business logic for appointments.
  */
@@ -28,11 +27,11 @@ import java.util.Optional;
 @SuppressWarnings({"PMD.CommentSize", "PMD.TooManyMethods"})
 public class AppointmentService {
     /**
-     * Logger for the AppointmentService
+     * Logger for the AppointmentService.
      */
     private final Logger logger = LoggerFactory.getLogger(AppointmentService.class);
     /**
-     * Repository for appointments
+     * Repository for appointments.
      */
     private final AppointmentRepository appRepo;
 
@@ -151,7 +150,7 @@ public class AppointmentService {
     }
 
     /**
-     * Finds all appointments by the given search term and user role
+     * Finds all appointments by the given search term and user role.
      *
      * @param searchTerm the search term
      * @param role       - the role of the user
@@ -184,7 +183,7 @@ public class AppointmentService {
     }
 
     /**
-     * Finds all appointments by the given search term and user role (contains the logic for the search)
+     * Finds all appointments by the given search term and user role (contains the logic for the search).
      *
      * @param searchParameter the search parameter
      * @param role            the role of the user
@@ -228,7 +227,7 @@ public class AppointmentService {
 
 
     /**
-     * Function to delete an appointment from the database
+     * Function to delete an appointment from the database.
      *
      * @param appointment the appointment to delete
      */
@@ -239,7 +238,7 @@ public class AppointmentService {
     }
 
     /**
-     * Function to check if another appointment with the same data exists already (for create)
+     * Function to check if another appointment with the same data exists already (for creating).
      *
      * @param newAppointment the appointment to check
      * @throws ConflictException if another appointment with the same data exists already
@@ -251,7 +250,7 @@ public class AppointmentService {
     }
 
     /**
-     * Function to create a new appointment
+     * Function to create a new appointment.
      *
      * @param newAppointment the appointment to create
      * @return the created appointment
@@ -265,7 +264,7 @@ public class AppointmentService {
     }
 
     /**
-     * Function to check if another appointment with the same data exists already (for update)
+     * Function to check if another appointment with the same data exists already (for update).
      *
      * @param updatedApp    the appointment with the new data
      * @param appointmentId the id of the appointment to update
@@ -280,20 +279,20 @@ public class AppointmentService {
     }
 
     /**
-     * Function to check if the appointment is full (has all fields filled)
+     * Function to check if the appointment is full (has all fields filled).
      *
      * @param updatedApp the appointment with the new data
      * @return true if the appointment is full, false otherwise
      */
     private boolean checkIfUpdatedAppointmentIsFull(@NotNull final Appointment updatedApp) {
-        return updatedApp.getDateAppointment() != null &&
-                updatedApp.getDoctor() != null &&
-                updatedApp.getPatient() != null &&
-                updatedApp.getLocation() != null;
+        return updatedApp.getDateAppointment() != null
+                && updatedApp.getDoctor() != null
+                && updatedApp.getPatient() != null
+                && updatedApp.getLocation() != null;
     }
 
     /**
-     * Function to update an appointment
+     * Function to update an appointment.
      *
      * @param oldApp     the appointment to update
      * @param updatedApp the appointment with the new data

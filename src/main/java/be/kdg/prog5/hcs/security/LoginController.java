@@ -7,18 +7,18 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
 /**
- * LoginController manages the login page
+ * LoginController manages the login page.
  */
 @Controller
 @NoArgsConstructor
 public class LoginController {
     /**
-     * Logger for the LoginController
+     * Logger for the LoginController.
      */
     private final Logger logger = LoggerFactory.getLogger(LoginController.class);
 
     /**
-     * Getter for the login page
+     * Getter for the login page.
      *
      * @return the page name of the login page
      */

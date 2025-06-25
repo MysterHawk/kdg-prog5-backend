@@ -19,11 +19,11 @@ import org.springframework.web.bind.annotation.PostMapping;
 @AllArgsConstructor
 public class RegisterController {
     /**
-     * Logger for the RegisterController
+     * Logger for the RegisterController.
      */
     private final Logger logger = LoggerFactory.getLogger(RegisterController.class);
     /**
-     * Service for handling user registration and management
+     * Service for handling user registration and management.
      */
     private final UserService userService;
 

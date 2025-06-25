@@ -1,15 +1,14 @@
 package be.kdg.prog5.hcs.webapi.dto.mapper;
 
+import static org.mapstruct.MappingConstants.ComponentModel.SPRING;
 import be.kdg.prog5.hcs.domain.Doctor;
 import be.kdg.prog5.hcs.webapi.dto.DoctorDto;
 import be.kdg.prog5.hcs.webapi.dto.PatchDoctorDto;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
-import static org.mapstruct.MappingConstants.ComponentModel.SPRING;
-
 /**
- * Mapper for Doctor dto
+ * Mapper for Doctor dto.
  */
 @Mapper(componentModel = SPRING)
 public interface DoctorMapper {
@@ -31,6 +30,8 @@ public interface DoctorMapper {
     String GENDER = "gender";
 
     /**
+     * Maps a Doctor to a DoctorDto.
+     *
      * @param doctor doctor to map
      * @return mapped doctor dto
      */
@@ -39,6 +40,8 @@ public interface DoctorMapper {
     DoctorDto toDoctorDto(Doctor doctor);
 
     /**
+     * Maps a DoctorDto to a Doctor.
+     *
      * @param doctorDto doctor dto to map
      * @return mapped doctor
      */
@@ -48,6 +51,8 @@ public interface DoctorMapper {
     Doctor toDoctor(DoctorDto doctorDto);
 
     /**
+     * Maps a PatchDoctorDto to a Doctor.
+     *
      * @param patchDoctorDto doctor dto to map
      * @return mapped doctor
      */

@@ -1,5 +1,6 @@
 package be.kdg.prog5.hcs.webapi.dto.mapper;
 
+import static org.mapstruct.MappingConstants.ComponentModel.SPRING;
 import be.kdg.prog5.hcs.domain.Appointment;
 import be.kdg.prog5.hcs.domain.Doctor;
 import be.kdg.prog5.hcs.domain.Patient;
@@ -14,10 +15,8 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
 
-import static org.mapstruct.MappingConstants.ComponentModel.SPRING;
-
 /**
- * Mapper for Appointment dto
+ * Mapper for Appointment dto.
  */
 @Mapper(componentModel = SPRING, uses = {DoctorMapper.class, PatientMapper.class, PrescriptionMapper.class})
 public interface AppointmentMapper {
@@ -59,6 +58,8 @@ public interface AppointmentMapper {
     String PAT_MAPPER_ID = "patientIdToPatient";
 
     /**
+     * Maps an Appointment to an AppointmentDto.
+     *
      * @param appointment appointment to map
      * @return appointmentDto
      */
@@ -66,6 +67,8 @@ public interface AppointmentMapper {
     AppointmentDto toAppointmentDto(Appointment appointment);
 
     /**
+     * Maps a NewAppointmentDto to an Appointment.
+     *
      * @param dto            appointmentDto to map
      * @param doctorService  doctorService to get doctor
      * @param patientService patientService to get patient
@@ -77,12 +80,15 @@ public interface AppointmentMapper {
     @Mapping(target = DATE_APPOINTMENT, source = DATE_APPOINTMENT, dateFormat = DATE_TIME_FORMAT)
     @Mapping(target = "id", ignore = true)
     @Mapping(target = PRESCRIPTIONS, ignore = true)
+    @SuppressWarnings("PMD.CommentSize")
     Appointment newDtoToAppointment(NewAppointmentDto dto,
                                     @Context DoctorService doctorService,
                                     @Context PatientService patientService,
                                     @Context UserRole role);
 
     /**
+     * Maps a PatchAppointmentDto to an Appointment.
+     *
      * @param patchAppDto    appointmentDto to map
      * @param doctorService  doctorService to get doctor
      * @param patientService patientService to get patient
@@ -94,12 +100,15 @@ public interface AppointmentMapper {
     @Mapping(target = DATE_APPOINTMENT, source = DATE_APPOINTMENT, dateFormat = DATE_TIME_FORMAT)
     @Mapping(target = "id", ignore = true)
     @Mapping(target = PRESCRIPTIONS, ignore = true)
+    @SuppressWarnings("PMD.CommentSize")
     Appointment patchDtoToAppointment(PatchAppointmentDto patchAppDto,
                                       @Context DoctorService doctorService,
                                       @Context PatientService patientService,
                                       @Context UserRole role);
 
     /**
+     * Maps a Patient ID to a Patient entity.
+     *
      * @param patId          id of the patient
      * @param patientService patientService to get patient
      * @param role           role of the user
@@ -111,6 +120,8 @@ public interface AppointmentMapper {
     }
 
     /**
+     * Maps a Doctor ID to a Doctor entity.
+     *
      * @param docId         id of the doctor
      * @param doctorService doctorService to get doctor
      * @param role          role of the user

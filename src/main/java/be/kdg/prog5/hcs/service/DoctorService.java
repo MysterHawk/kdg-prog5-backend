@@ -1,5 +1,8 @@
 package be.kdg.prog5.hcs.service;
 
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
 import be.kdg.prog5.hcs.domain.Doctor;
 import be.kdg.prog5.hcs.domain.enums.UserRole;
 import be.kdg.prog5.hcs.domain.exception.ConflictException;
@@ -11,13 +14,8 @@ import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
-
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
 
 /**
  * Service class for managing doctors.
@@ -28,7 +26,7 @@ import java.util.Optional;
 @SuppressWarnings("PMD.CommentSize")
 public class DoctorService {
     /**
-     * Logger for the DoctorService
+     * Logger for the DoctorService.
      */
     private final Logger logger = LoggerFactory.getLogger(DoctorService.class);
     /**
@@ -171,7 +169,6 @@ public class DoctorService {
      *
      * @param oldDoctor     - The doctor to update.
      * @param updatedDoctor - The updated doctor.
-     * @throws AccessDeniedException - If the doctor is not found.
      */
     public void updateDoctor(@NotNull final Doctor oldDoctor, @NotNull final Doctor updatedDoctor) {
         this.logger.info("Updating doctor with id {}", oldDoctor.getId());

@@ -1,5 +1,6 @@
 package be.kdg.prog5.hcs.controller;
 
+import java.util.List;
 import be.kdg.prog5.hcs.domain.Doctor;
 import be.kdg.prog5.hcs.domain.Patient;
 import be.kdg.prog5.hcs.domain.enums.UserRole;
@@ -17,30 +18,28 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.ModelAndView;
 
-import java.util.List;
-
 /**
- * Controller for the doctor pages
+ * Controller for the doctor pages.
  */
 @Controller
 @AllArgsConstructor
 @RequestMapping("/doctors")
 public class DoctorController {
     /**
-     * Logger for the DoctorController
+     * Logger for the DoctorController.
      */
     private final Logger logger = LoggerFactory.getLogger(DoctorController.class);
     /**
-     * Service for handling doctors and their appointments
+     * Service for handling doctors and their appointments.
      */
     private final DoctorService docService;
     /**
-     * Service for handling appointments related to doctors
+     * Service for handling appointments related to doctors.
      */
     private final AppointmentService appService;
 
     /**
-     * Getter for the doctor page
+     * Getter for the doctor page.
      *
      * @param docId       the id of the doctor
      * @param userDetails the user details of the logged in user
@@ -64,10 +63,10 @@ public class DoctorController {
     }
 
     /**
-     * Getter for the doctors page
+     * Getter for the doctor's page.
      *
      * @param userDetails the user details of the logged in user
-     * @return the doctors page
+     * @return the doctor's page
      */
     @GetMapping
     // anyone can see the doctors page
@@ -95,7 +94,7 @@ public class DoctorController {
     }
 
     /**
-     * Getter for the new doctor page
+     * Getter for the new doctor page.
      *
      * @return the new doctor page
      */
@@ -108,7 +107,7 @@ public class DoctorController {
 
 
     /**
-     * Getter for the update doctor page
+     * Getter for the update doctor page.
      *
      * @param userDetails the user details of the logged in user
      * @return the update doctor page
@@ -124,7 +123,7 @@ public class DoctorController {
     }
 
     /**
-     * Getter for the update doctor page
+     * Getter for the update doctor page.
      *
      * @param docId the id of the doctor to edit
      * @return the update doctor page

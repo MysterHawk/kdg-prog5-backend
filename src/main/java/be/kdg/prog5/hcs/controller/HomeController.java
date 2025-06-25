@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 @RequestMapping("/")
 public class HomeController {
     /**
-     * Logger for the HomeController
+     * Logger for the HomeController.
      */
     private final Logger logger = LoggerFactory.getLogger(HomeController.class);
 

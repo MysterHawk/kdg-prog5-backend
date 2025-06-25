@@ -1,5 +1,6 @@
 package be.kdg.prog5.hcs.webapi;
 
+import java.util.List;
 import be.kdg.prog5.hcs.security.CustomUser;
 import be.kdg.prog5.hcs.service.PatientService;
 import be.kdg.prog5.hcs.webapi.dto.PatchPatientDto;
@@ -13,19 +14,24 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Controller for the patient API REST endpoints
+ * Controller for the patient API REST endpoints.
  */
 @RestController
 @AllArgsConstructor
 @RequestMapping("/api/patients")
 public class PatientApiController {
     /**
-     * * Logger for the PatientApiController
+     * * Logger for the PatientApiController.
      */
     private final Logger logger = LoggerFactory.getLogger(PatientApiController.class);
     /**
@@ -38,7 +44,7 @@ public class PatientApiController {
     private final PatientMapper patientMapper;
 
     /**
-     * PATCH /api/patients/{id}
+     * PATCH /api/patients/{id}.
      *
      * @param patId       the id of the patient to update
      * @param patientDto  the patient data to update
@@ -62,7 +68,7 @@ public class PatientApiController {
     }
 
     /**
-     * GET /api/patients
+     * GET /api/patients.
      *
      * @param userDetails the user details of the authenticated user
      * @return a response entity with a list of patient DTOs
@@ -92,7 +98,7 @@ public class PatientApiController {
     }
 
     /**
-     * GET /api/patients/{id}
+     * GET /api/patients/{id}.
      *
      * @param patId       the id of the patient to be retrieved
      * @param userDetails the user details of the authenticated user
@@ -110,7 +116,7 @@ public class PatientApiController {
     }
 
     /**
-     * DELETE /api/patients/{id}
+     * DELETE /api/patients/{id}.
      *
      * @param patId       the id of the patient to be deleted
      * @param userDetails the user details of the authenticated user
@@ -129,7 +135,7 @@ public class PatientApiController {
     }
 
     /**
-     * POST /api/patients
+     * POST /api/patients.
      *
      * @param patientDto the patient DTO to be created
      * @return a response entity with a patient DTO

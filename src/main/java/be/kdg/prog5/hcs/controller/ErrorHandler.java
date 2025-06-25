@@ -123,8 +123,8 @@ public class ErrorHandler {
         final HttpStatus status;
 
         // Check if this is a @PreAuthorize evaluation failure
-        if (exception.getMessage() != null &&
-                exception.getMessage().contains("Failed to evaluate expression")) {
+        if (exception.getMessage() != null
+                && exception.getMessage().contains("Failed to evaluate expression")) {
             // Try to extract the underlying cause
             this.handleExceptionCause(exception, request);
             // If we can't find a specific cause, return 403 for authorization failures
@@ -164,9 +164,7 @@ public class ErrorHandler {
     }
 
     /**
-     * Checks for additional exception cause
-     * sometimes it happens that an exception is thrown,
-     * but in reality the cause is something else
+     * Checks for additional exception cause sometimes it happens that an exception is thrown, but in reality the cause is something else.
      *
      * @param exception exception
      * @param request   request

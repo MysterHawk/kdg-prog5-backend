@@ -1,10 +1,9 @@
 package be.kdg.prog5.hcs.webapi.dto;
 
-import lombok.Data;
-import lombok.NoArgsConstructor;
-
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 /**
  * A DTO for validation errors.
@@ -18,6 +17,7 @@ public class ValidationErrorDto {
     private final Map<String, String> errors = new ConcurrentHashMap<>();
 
     /**
+     * Adds an error message for a specific field.
      * @param field   the field that has the error
      * @param message the error message for the field
      */

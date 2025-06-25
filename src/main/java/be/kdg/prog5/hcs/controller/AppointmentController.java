@@ -16,23 +16,23 @@ import org.springframework.web.servlet.ModelAndView;
 
 
 /**
- * Controller for the appointment pages
+ * Controller for the appointment pages.
  */
 @Controller
 @AllArgsConstructor
 @RequestMapping("appointments")
 public class AppointmentController {
     /**
-     * Logger for the AppointmentController
+     * Logger for the AppointmentController.
      */
     private final Logger logger = LoggerFactory.getLogger(AppointmentController.class);
     /**
-     * Service for handling appointments
+     * Service for handling appointments.
      */
     private final AppointmentService appService;
 
     /**
-     * Getter for the appointment page
+     * Getter for the appointment page.
      *
      * @param appId       the id of the appointment
      * @param userDetails the user details of the logged-in user
@@ -61,7 +61,7 @@ public class AppointmentController {
     }
 
     /**
-     * Getter for the appointments' page
+     * Getter for the appointments' page.
      *
      * @return the appointments' page
      */
@@ -73,7 +73,7 @@ public class AppointmentController {
     }
 
     /**
-     * Getter for the new appointment page
+     * Getter for the new appointment page.
      *
      * @return the new appointment page
      */
@@ -85,7 +85,7 @@ public class AppointmentController {
     }
 
     /**
-     * Getter for the edit appointment page
+     * Getter for the edit appointment page.
      *
      * @param appId the id of the appointment
      * @return the edit appointment page

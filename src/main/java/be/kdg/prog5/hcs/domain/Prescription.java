@@ -2,8 +2,22 @@ package be.kdg.prog5.hcs.domain;
 
 import be.kdg.prog5.hcs.domain.enums.PrescriptionType;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import jakarta.persistence.*;
-import lombok.*;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 /**
  * The Prescription class represents a prescription entity in the system.
@@ -53,6 +67,8 @@ public class Prescription {
     private Appointment appointment;
 
     /**
+     * Get the doctorId from the associated appointment connected to this prescription.
+     *
      * @return the ID of the doctor associated with this prescription
      */
     public Integer getDoctorId() {
@@ -60,6 +76,9 @@ public class Prescription {
     }
 
     /**
+     * Get the patientId from the associated appointment
+     * connected to this prescription.
+     *
      * @return the ID of the patient associated with this prescription
      */
     public Integer getPatientId() {

@@ -1,5 +1,6 @@
 package be.kdg.prog5.hcs.security;
 
+import java.time.LocalDate;
 import be.kdg.prog5.hcs.controller.viewmodel.NewUserViewModel;
 import be.kdg.prog5.hcs.domain.Doctor;
 import be.kdg.prog5.hcs.domain.Patient;
@@ -16,8 +17,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
-
 /**
  * This class is used to create new users.
  */
@@ -31,7 +30,7 @@ public class UserService {
      */
     private PasswordEncoder passwordEncoder;
     /**
-     * Logger for the UserService
+     * Logger for the UserService.
      */
     private final Logger logger = LoggerFactory.getLogger(UserService.class);
     /**
@@ -48,6 +47,8 @@ public class UserService {
     private final DoctorRepository doctorRepository;
 
     /**
+     * Function to create a new user based on the provided NewUserViewModel and role.
+     *
      * @param newUserViewModel - the user view model to use
      * @param role             - the role of the user to create (DOCTOR, PATIENT, ADMIN)
      * @return the created user
@@ -94,7 +95,7 @@ public class UserService {
     }
 
     /**
-     * Function to create a new doctor entity and save it in the database
+     * Function to create a new doctor entity and save it in the database.
      *
      * @param name      - the name of the doctor
      * @param surname   - the surname of the doctor
@@ -110,7 +111,7 @@ public class UserService {
     }
 
     /**
-     * Function to create a new patient entity and save it in the database
+     * Function to create a new patient entity and save it in the database.
      *
      * @param name      - the name of the patient
      * @param surname   - the surname of the patient
@@ -126,7 +127,7 @@ public class UserService {
     }
 
     /**
-     * Function to check if the username is unique
+     * Function to check if the username is unique.
      *
      * @param username - the username of the user
      * @throws ConflictException if the username already exists for a user
@@ -139,7 +140,7 @@ public class UserService {
     }
 
     /**
-     * Function to check if the email is unique for the specified role
+     * Function to check if the email is unique for the specified role.
      *
      * @param email - the email to check for uniqueness
      * @param role  - the role of the user (DOCTOR or PATIENT)
@@ -164,7 +165,7 @@ public class UserService {
     }
 
     /**
-     * Function to delete a doctor from the user repository
+     * Function to delete a doctor from the user repository.
      *
      * @param doctor the doctor to delete
      */
@@ -175,7 +176,7 @@ public class UserService {
     }
 
     /**
-     * Function to delete a patient from the user repository
+     * Function to delete a patient from the user repository.
      *
      * @param patient the patient to delete
      */

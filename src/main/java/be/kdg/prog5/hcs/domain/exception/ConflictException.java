@@ -10,6 +10,8 @@ public class ConflictException extends RuntimeException {
     private static final long serialVersionUID = 1L;
 
     /**
+     * Creates a new ConflictException with a default message.
+     *
      * @param message the message to be displayed
      */
     public ConflictException(final String message) {
@@ -17,6 +19,8 @@ public class ConflictException extends RuntimeException {
     }
 
     /**
+     * Creates a new ConflictException for a doctor with the given email.
+     *
      * @param email the email of the doctor
      * @return a new ConflictException
      */
@@ -25,6 +29,8 @@ public class ConflictException extends RuntimeException {
     }
 
     /**
+     * Creates a new ConflictException for a patient with the given email.
+     *
      * @param email the email of the patient
      * @return a new ConflictException
      */
@@ -33,6 +39,8 @@ public class ConflictException extends RuntimeException {
     }
 
     /**
+     * Creates a new ConflictException for a user with the given username.
+     *
      * @param username the username of the user
      * @return a new ConflictException
      */
@@ -41,6 +49,8 @@ public class ConflictException extends RuntimeException {
     }
 
     /**
+     * Creates a new ConflictException for an appointment with the same exact data.
+     *
      * @return a new ConflictException
      */
     public static ConflictException forAppointment() {
@@ -48,6 +58,8 @@ public class ConflictException extends RuntimeException {
     }
 
     /**
+     * Creates a new ConflictException for a prescription with the same exact data.
+     *
      * @return a new ConflictException
      */
     public static ConflictException forPrescription() {

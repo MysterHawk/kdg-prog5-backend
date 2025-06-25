@@ -1,5 +1,7 @@
 package be.kdg.prog5.hcs.service;
 
+import java.util.List;
+import java.util.Optional;
 import be.kdg.prog5.hcs.domain.Patient;
 import be.kdg.prog5.hcs.domain.enums.UserRole;
 import be.kdg.prog5.hcs.domain.exception.ConflictException;
@@ -14,9 +16,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
-import java.util.List;
-import java.util.Optional;
-
 /**
  * Service class for managing patients.
  */
@@ -26,7 +25,7 @@ import java.util.Optional;
 @SuppressWarnings("PMD.CommentSize")
 public class PatientService {
     /**
-     * Logger for the PatientService
+     * Logger for the PatientService.
      */
     private final Logger logger = LoggerFactory.getLogger(PatientService.class);
     /**
@@ -108,6 +107,9 @@ public class PatientService {
 
     /**
      * Gets a patient by id with the given role.
+     * @param patId - The id of the patient to get.
+     * @param role  - The role of the user requesting the patient.
+     * @return Patient with the given id.
      */
     private Patient getPatientByRole(@NotNull final Integer patId, @NotNull final UserRole role) {
         if (role.isPatient() || role.isDoctor() || role.isAdmin()) {

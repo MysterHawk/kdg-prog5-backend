@@ -1,5 +1,6 @@
 package be.kdg.prog5.hcs.webapi;
 
+import java.util.List;
 import be.kdg.prog5.hcs.security.CustomUser;
 import be.kdg.prog5.hcs.service.AppointmentService;
 import be.kdg.prog5.hcs.service.DoctorService;
@@ -16,9 +17,15 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
  * Controller for the appointments API REST endpoints.
@@ -28,7 +35,7 @@ import java.util.List;
 @RequestMapping("/api/appointments")
 public class AppointmentApiController {
     /**
-     * Logger for the AppointmentApiController
+     * Logger for the AppointmentApiController.
      */
     private final Logger logger = LoggerFactory.getLogger(AppointmentApiController.class);
     /**
@@ -49,7 +56,7 @@ public class AppointmentApiController {
     private final AppointmentMapper appMapper;
 
     /**
-     * GET /api/appointments
+     * GET /api/appointments.
      *
      * @param searchTerm  the search term to filter the appointments
      * @param userDetails the user details of the authenticated user
@@ -87,7 +94,7 @@ public class AppointmentApiController {
     }
 
     /**
-     * GET /api/appointments/{id}
+     * GET /api/appointments/{id}.
      *
      * @param appId       the id of the appointment to fetch
      * @param userDetails the user details of the authenticated user
@@ -110,7 +117,7 @@ public class AppointmentApiController {
     }
 
     /**
-     * DELETE /api/appointments/{id}
+     * DELETE /api/appointments/{id}.
      *
      * @param appId       the id of the appointment to delete
      * @param userDetails the user details of the authenticated user
@@ -133,7 +140,7 @@ public class AppointmentApiController {
     }
 
     /**
-     * POST /api/appointments
+     * POST /api/appointments.
      *
      * @param newAppointmentDto the new appointment to create
      * @param userDetails       the user details of the authenticated user
@@ -160,7 +167,7 @@ public class AppointmentApiController {
     }
 
     /**
-     * PATCH /api/appointments/{id}
+     * PATCH /api/appointments/{id}.
      *
      * @param appId       the id of the appointment to update
      * @param patchAppDto the appointment to update

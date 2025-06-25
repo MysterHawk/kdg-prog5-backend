@@ -12,7 +12,13 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
  * This class is the controller for the Prescription API REST endpoints.
@@ -22,7 +28,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/prescriptions")
 public class PrescriptionApiController {
     /**
-     * * Logger for the PrescriptionApiController
+     * * Logger for the PrescriptionApiController.
      */
     private final Logger logger = LoggerFactory.getLogger(PrescriptionApiController.class);
     /**
@@ -39,7 +45,7 @@ public class PrescriptionApiController {
     private final PrescriptionMapper presMapper;
 
     /**
-     * POST /api/prescriptions
+     * POST /api/prescriptions.
      *
      * @param prescriptionDto the prescription to create
      * @param userDetails     the user that is creating the prescription
@@ -60,7 +66,7 @@ public class PrescriptionApiController {
     }
 
     /**
-     * PUT /api/prescriptions/{id}
+     * PUT /api/prescriptions/{id}.
      *
      * @param presId          the id of the prescription to update
      * @param prescriptionDto the prescription to update
@@ -83,7 +89,7 @@ public class PrescriptionApiController {
     }
 
     /**
-     * DELETE /api/prescriptions/{id}
+     * DELETE /api/prescriptions/{id}.
      *
      * @param presId      the id of the prescription to delete
      * @param userDetails the user that is deleting the prescription

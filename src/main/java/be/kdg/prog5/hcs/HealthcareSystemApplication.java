@@ -11,6 +11,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 public class HealthcareSystemApplication {
 
     /**
+     * The main method that starts the Spring Boot application.
+     *
      * @param args the command line arguments.
      */
     public static void main(final String[] args) {

@@ -17,33 +17,33 @@ import lombok.NoArgsConstructor;
 @SuppressWarnings("PMD.CommentSize")
 public class PrescriptionDto {
     /**
-     * Unique identifier for the prescription
+     * Unique identifier for the prescription.
      */
     @SuppressWarnings("PMD.ShortVariable")
     private Integer id;
     /**
-     * Name of the prescription item
+     * Name of the prescription item.
      */
     @NotBlank(message = "Name cannot be blank")
     private String name;
     /**
-     * Quantity of the prescription item
+     * Quantity of the prescription item.
      */
     @NotNull(message = "Quantity cannot be null")
     @Positive(message = "Quantity must be greater than 0")
     private int quantity;
     /**
-     * Description of the prescription item
+     * Description of the prescription item.
      */
     @NotBlank(message = "Description cannot be blank")
     private String description;
     /**
-     * Type of the prescription item
+     * Type of the prescription item.
      */
     @Pattern(regexp = "^(MEDICATION|THERAPY|DIET|LAB_TEST|REFILL|MEDICAL_LEAVE|OTHER)$", message = "Prescription type must be one of: MEDICATION, THERAPY, DIET, LAB_TEST, REFILL, MEDICAL_LEAVE, OTHER")
     private String prescriptionType;
     /**
-     * ID of the appointment associated with this prescription
+     * ID of the appointment associated with this prescription.
      */
     @NotNull(message = "Appointment ID cannot be null")
     @Positive(message = "Appointment ID must be greater than 0")

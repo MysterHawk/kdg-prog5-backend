@@ -1,5 +1,6 @@
 package be.kdg.prog5.hcs.service;
 
+import java.util.Optional;
 import be.kdg.prog5.hcs.domain.Appointment;
 import be.kdg.prog5.hcs.domain.Prescription;
 import be.kdg.prog5.hcs.domain.enums.UserRole;
@@ -14,8 +15,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
-import java.util.Optional;
-
 /**
  * Service class for managing prescriptions.
  */
@@ -25,7 +24,7 @@ import java.util.Optional;
 @SuppressWarnings("PMD.CommentSize")
 public class PrescriptionService {
     /**
-     * Logger for the PrescriptionService
+     * Logger for the PrescriptionService.
      */
     private final Logger logger = LoggerFactory.getLogger(PrescriptionService.class);
     /**
