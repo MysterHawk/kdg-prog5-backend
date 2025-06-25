@@ -245,7 +245,7 @@ class AppointmentApiControllerTest {
 
     @ParameterizedTest
     @MethodSource("searchAppointmentsTestData")
-    void searchAppointmentsShouldReturnNoAppointments(String userDetails, String searchTerm) throws Exception {
+    void searchAppointmentsShouldReturnNoAppointments(final String userDetails, final String searchTerm) throws Exception {
         // Arrange - Set up security context for the test user
         final CustomUser user = this.securityHelper.getLoggedInUser(userDetails);
 
