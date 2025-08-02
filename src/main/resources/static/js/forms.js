@@ -1,4 +1,4 @@
-import {formatDateForBackend, getUrlParameter, safeFetch} from "./tools.js";
+import {formatDateForBackend, getLoggedUserRole, getUrlParameter, safeFetch} from "./tools.js";
 
 // Constants
 const REQUEST_TYPES = {
@@ -318,8 +318,19 @@ export async function formAppointment(typeRequest = REQUEST_TYPES.CREATE, appoin
             data.dateAppointment = formatDateForBackend(original);
         }
 
+        // Ignore form role — use logged-in role is used only to call correct endpoint.
+        // Backend enforces access; wrong endpoint for logged-in user gets a 403.
+        const userRole = getLoggedUserRole();
+
+        // if userRole is not set, alert the user
+        // and do not proceed with appointment creation
+        if(!userRole) {
+            alert("You must be logged in to create an appointment.");
+            return;
+        }
+
         // Create the appointment first
-        const response = await safeFetch("/api/appointments", 'POST', data);
+        const response = await safeFetch(`/api/appointments/${userRole}`, 'POST', data);
 
         if (!response.ok) {
             throw new Error("Failed to create appointment");

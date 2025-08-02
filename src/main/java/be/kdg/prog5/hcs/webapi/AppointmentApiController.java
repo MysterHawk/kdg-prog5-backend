@@ -1,13 +1,16 @@
 package be.kdg.prog5.hcs.webapi;
 
 import java.util.List;
+import be.kdg.prog5.hcs.domain.Appointment;
 import be.kdg.prog5.hcs.security.CustomUser;
 import be.kdg.prog5.hcs.service.AppointmentService;
 import be.kdg.prog5.hcs.service.DoctorService;
 import be.kdg.prog5.hcs.service.PatientService;
+import be.kdg.prog5.hcs.webapi.dto.AdminNewAppointmentDto;
 import be.kdg.prog5.hcs.webapi.dto.AppointmentDto;
-import be.kdg.prog5.hcs.webapi.dto.NewAppointmentDto;
+import be.kdg.prog5.hcs.webapi.dto.DoctorNewAppointmentDto;
 import be.kdg.prog5.hcs.webapi.dto.PatchAppointmentDto;
+import be.kdg.prog5.hcs.webapi.dto.PatientNewAppointmentDto;
 import be.kdg.prog5.hcs.webapi.dto.mapper.AppointmentMapper;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -140,30 +143,68 @@ public class AppointmentApiController {
     }
 
     /**
-     * POST /api/appointments.
+     * POST /api/appointments/doctor - Doctor creates appointment for a patient.
      *
-     * @param newAppointmentDto the new appointment to create
-     * @param userDetails       the user details of the authenticated user
+     * @param dto the new appointment to create
+     * @param userDetails the authenticated doctor
      * @return a response entity with the created appointment
      */
-    @PostMapping
-    @PreAuthorize("@authorizationService.canCreateAppointment(principal)")
-    public ResponseEntity<AppointmentDto> createAppointment(
-            @RequestBody @Valid final NewAppointmentDto newAppointmentDto,
+    @PostMapping("/doctor")
+    @PreAuthorize("hasRole('DOCTOR')")
+    public ResponseEntity<AppointmentDto> createAppointmentAsDoctor(
+            @RequestBody @Valid final DoctorNewAppointmentDto dto,
             @AuthenticationPrincipal final CustomUser userDetails) {
-        this.logger.info("Called restApi to create appointment {}", newAppointmentDto);
-        return ResponseEntity.status(HttpStatus.CREATED).body(
-                this.appMapper.toAppointmentDto(
-                        this.appService.createAppointment(
-                                this.appMapper.newDtoToAppointment(
-                                        newAppointmentDto,
-                                        this.docService,
-                                        this.patService,
-                                        userDetails.getRole()
-                                )
-                        )
-                )
-        ); // 201 Created
+
+        this.logger.info("Doctor {} creating appointment {}", userDetails.getDoctorId(), dto);
+
+        final Appointment appointment = this.appService.createAppointmentAsDoctor(
+                dto, userDetails.getDoctorId());
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(this.appMapper.toAppointmentDto(appointment));
+    }
+
+    /**
+     * POST /api/appointments/patient - Patient creates appointment with a doctor.
+     *
+     * @param dto the new appointment to create
+     * @param userDetails the authenticated patient
+     * @return a response entity with the created appointment
+     */
+    @PostMapping("/patient")
+    @PreAuthorize("hasRole('PATIENT')")
+    public ResponseEntity<AppointmentDto> createAppointmentAsPatient(
+            @RequestBody @Valid final PatientNewAppointmentDto dto,
+            @AuthenticationPrincipal final CustomUser userDetails) {
+
+        this.logger.info("Patient {} creating appointment {}", userDetails.getPatientId(), dto);
+
+        final Appointment appointment = this.appService.createAppointmentAsPatient(
+                dto, userDetails.getPatientId());
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(this.appMapper.toAppointmentDto(appointment));
+    }
+
+    /**
+     * POST /api/appointments/admin - Admin creates appointment with a patient.
+     *
+     * @param dto the new appointment to create
+     * @param userDetails the authenticated admin
+     * @return a response entity with the created appointment
+     */
+    @PostMapping("/admin")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<AppointmentDto> createAppointmentAsAdmin(
+            @RequestBody @Valid final AdminNewAppointmentDto dto,
+            @AuthenticationPrincipal final CustomUser userDetails) {
+
+        this.logger.info("Admin {} creating appointment {}", userDetails.getId(), dto);
+
+        final Appointment appointment = this.appService.createAppointmentAsAdmin(dto);
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(this.appMapper.toAppointmentDto(appointment));
     }
 
     /**

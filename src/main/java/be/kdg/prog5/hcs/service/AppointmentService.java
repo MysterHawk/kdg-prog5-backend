@@ -10,6 +10,10 @@ import be.kdg.prog5.hcs.domain.exception.ConflictException;
 import be.kdg.prog5.hcs.domain.exception.NotFoundException;
 import be.kdg.prog5.hcs.repository.AppointmentRepository;
 import be.kdg.prog5.hcs.utils.UpdateUtils;
+import be.kdg.prog5.hcs.webapi.dto.AdminNewAppointmentDto;
+import be.kdg.prog5.hcs.webapi.dto.DoctorNewAppointmentDto;
+import be.kdg.prog5.hcs.webapi.dto.PatientNewAppointmentDto;
+import be.kdg.prog5.hcs.webapi.dto.mapper.AppointmentMapper;
 import jakarta.transaction.Transactional;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -34,6 +38,21 @@ public class AppointmentService {
      * Repository for appointments.
      */
     private final AppointmentRepository appRepo;
+
+    /**
+     *  AppointmentMapper for converting between Appointment and DTOs.
+     */
+    private final AppointmentMapper appMapper;
+
+    /**
+     *  Service for handling patient-related operations.
+     */
+    private final PatientService patService;
+
+    /**
+     *  Service for handling doctor-related operations.
+     */
+    private final DoctorService docService;
 
     /**
      * Function to check if an appointment already exists in the database.
@@ -250,17 +269,66 @@ public class AppointmentService {
     }
 
     /**
-     * Function to create a new appointment.
+     * Creates an appointment as a doctor for a specific patient.
      *
-     * @param newAppointment the appointment to create
+     * @param dto the appointment DTO
+     * @param doctorId the ID of the authenticated doctor
      * @return the created appointment
      */
-    public Appointment createAppointment(@NotNull final Appointment newAppointment) {
-        this.logger.info("Creating appointment: {}", newAppointment);
-        // check if another appointment with the same data exists already
-        this.checkNewAppointmentDuplicate(newAppointment);
-        // save the appointment
-        return this.appRepo.save(newAppointment);
+    public Appointment createAppointmentAsDoctor(final DoctorNewAppointmentDto dto,
+                                                 final Integer doctorId) {
+        this.logger.info("Creating appointment as doctor {} for patient {}",
+                doctorId, dto.getPatientId());
+
+        final Appointment appointment = this.appMapper.doctorDtoToAppointment(
+                dto, doctorId, this.docService, this.patService, UserRole.DOCTOR);
+
+        return this.createAppointment(appointment);
+    }
+
+    /**
+     * Creates an appointment as a patient with a specific doctor.
+     *
+     * @param dto the appointment DTO
+     * @param patientId the ID of the authenticated patient
+     * @return the created appointment
+     */
+    public Appointment createAppointmentAsPatient(final PatientNewAppointmentDto dto,
+                                                  final Integer patientId) {
+        this.logger.info("Creating appointment as patient {} with doctor {}",
+                patientId, dto.getDoctorId());
+
+        final Appointment appointment = this.appMapper.patientDtoToAppointment(
+                dto, patientId, this.docService, this.patService, UserRole.PATIENT);
+
+        return this.createAppointment(appointment);
+    }
+
+    /**
+     * Creates an appointment as an admin between any doctor and patient.
+     *
+     * @param dto the appointment DTO
+     * @return the created appointment
+     */
+    public Appointment createAppointmentAsAdmin(final AdminNewAppointmentDto dto) {
+        this.logger.info("Creating appointment as admin between doctor {} and patient {}",
+                dto.getDoctorId(), dto.getPatientId());
+
+        final Appointment appointment = this.appMapper.adminDtoToAppointment(
+                dto, this.docService, this.patService, UserRole.ADMIN);
+
+        return this.createAppointment(appointment);
+    }
+
+    /**
+     * Common method to create an appointment with duplicate checking.
+     *
+     * @param appointment the appointment to create
+     * @return the created appointment
+     */
+    private Appointment createAppointment(final Appointment appointment) {
+        this.checkNewAppointmentDuplicate(appointment);
+        return this.appRepo.save(appointment);
     }
 
     /**

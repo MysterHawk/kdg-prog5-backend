@@ -7,9 +7,11 @@ import be.kdg.prog5.hcs.domain.Patient;
 import be.kdg.prog5.hcs.domain.enums.UserRole;
 import be.kdg.prog5.hcs.service.DoctorService;
 import be.kdg.prog5.hcs.service.PatientService;
+import be.kdg.prog5.hcs.webapi.dto.AdminNewAppointmentDto;
 import be.kdg.prog5.hcs.webapi.dto.AppointmentDto;
-import be.kdg.prog5.hcs.webapi.dto.NewAppointmentDto;
+import be.kdg.prog5.hcs.webapi.dto.DoctorNewAppointmentDto;
 import be.kdg.prog5.hcs.webapi.dto.PatchAppointmentDto;
+import be.kdg.prog5.hcs.webapi.dto.PatientNewAppointmentDto;
 import org.mapstruct.Context;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -19,6 +21,7 @@ import org.mapstruct.Named;
  * Mapper for Appointment dto.
  */
 @Mapper(componentModel = SPRING, uses = {DoctorMapper.class, PatientMapper.class, PrescriptionMapper.class})
+@SuppressWarnings("PMD.CommentSize")
 public interface AppointmentMapper {
     /**
      * * Constant for the dateAppointment field in AppointmentDto.
@@ -58,6 +61,11 @@ public interface AppointmentMapper {
     String PAT_MAPPER_ID = "patientIdToPatient";
 
     /**
+     * * Constant for the prefix used in DTO mappings.
+     */
+    String DTO = "dto.";
+
+    /**
      * Maps an Appointment to an AppointmentDto.
      *
      * @param appointment appointment to map
@@ -67,12 +75,54 @@ public interface AppointmentMapper {
     AppointmentDto toAppointmentDto(Appointment appointment);
 
     /**
-     * Maps a NewAppointmentDto to an Appointment.
+     * Maps a DoctorNewAppointmentDto to an Appointment.
      *
-     * @param dto            appointmentDto to map
+     * @param dto            doctorNewAppointmentDto to map
+     * @param doctorId       id of the authenticated doctor
      * @param doctorService  doctorService to get doctor
      * @param patientService patientService to get patient
-     * @param role           role of the user
+     * @param role           role of the user that is asking for the mapping
+     * @return appointment
+     */
+    @Mapping(target = DOCTOR, source = DOCTOR_ID, qualifiedByName = DOC_MAPPER_ID)
+    @Mapping(source = DTO + PATIENT_ID, target = PATIENT, qualifiedByName = PAT_MAPPER_ID)
+    @Mapping(target = DATE_APPOINTMENT, source = DTO + DATE_APPOINTMENT, dateFormat = DATE_TIME_FORMAT)
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = PRESCRIPTIONS, ignore = true)
+    Appointment doctorDtoToAppointment(DoctorNewAppointmentDto dto,
+                                       Integer doctorId,
+                                       @Context DoctorService doctorService,
+                                       @Context PatientService patientService,
+                                       @Context UserRole role);
+
+    /**
+     * Maps a PatientNewAppointmentDto to an Appointment.
+     *
+     * @param dto            patientNewAppointmentDto to map
+     * @param patientId      id of the authenticated patient
+     * @param doctorService  doctorService to get doctor
+     * @param patientService patientService to get patient
+     * @param role           role of the user that is asking for the mapping
+     * @return appointment
+     */
+    @Mapping(source = DTO + DOCTOR_ID, target = DOCTOR, qualifiedByName = DOC_MAPPER_ID)
+    @Mapping(target = PATIENT, source = PATIENT_ID, qualifiedByName = PAT_MAPPER_ID)
+    @Mapping(target = DATE_APPOINTMENT, source = DTO + DATE_APPOINTMENT, dateFormat = DATE_TIME_FORMAT)
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = PRESCRIPTIONS, ignore = true)
+    Appointment patientDtoToAppointment(PatientNewAppointmentDto dto,
+                                        Integer patientId,
+                                        @Context DoctorService doctorService,
+                                        @Context PatientService patientService,
+                                        @Context UserRole role);
+
+    /**
+     * Maps an AdminNewAppointmentDto to an Appointment.
+     *
+     * @param dto            adminNewAppointmentDto to map
+     * @param doctorService  doctorService to get doctor
+     * @param patientService patientService to get patient
+     * @param role           role of the user that is asking for the mapping
      * @return appointment
      */
     @Mapping(source = DOCTOR_ID, target = DOCTOR, qualifiedByName = DOC_MAPPER_ID)
@@ -80,11 +130,10 @@ public interface AppointmentMapper {
     @Mapping(target = DATE_APPOINTMENT, source = DATE_APPOINTMENT, dateFormat = DATE_TIME_FORMAT)
     @Mapping(target = "id", ignore = true)
     @Mapping(target = PRESCRIPTIONS, ignore = true)
-    @SuppressWarnings("PMD.CommentSize")
-    Appointment newDtoToAppointment(NewAppointmentDto dto,
-                                    @Context DoctorService doctorService,
-                                    @Context PatientService patientService,
-                                    @Context UserRole role);
+    Appointment adminDtoToAppointment(AdminNewAppointmentDto dto,
+                                      @Context DoctorService doctorService,
+                                      @Context PatientService patientService,
+                                      @Context UserRole role);
 
     /**
      * Maps a PatchAppointmentDto to an Appointment.

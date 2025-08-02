@@ -85,3 +85,18 @@ export function getUrlParameter(name) {
     const urlParams = new URLSearchParams(window.location.search);
     return parseInt(urlParams.get(name)) || null;
 }
+
+// Function to get the logged-in user's role from the navbar text
+// Assumes the role is displayed in the format "Logged in as ... (ROLE_PATIENT
+export function getLoggedUserRole() {
+    // Use optional chaining to get the navbar text
+    const text = document.querySelector('.navbar-text')?.textContent;
+    if (!text) return null;
+
+    // Use RegExp.exec() instead of String.match()
+    const regex = /\(ROLE_(\w+)\)/;
+    const match = regex.exec(text);
+
+    const role = match?.[1]?.toLowerCase();
+    return ['admin', 'doctor', 'patient'].includes(role) ? role : null;
+}
