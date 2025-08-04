@@ -643,6 +643,23 @@ When you sign up in the platform, you will be automatically assigned to the `PAT
 
 - `test`: Postgres database from the docker compose file that is used for testing.
 
+## Week 8:
+
+Instructions for testing the application didn't change. Refer to the readme "How to test" section.
+
+### Code coverage
+
+![summary of the code coverage](img/cc.png)
+
+### Test added
+
+- MVC integration tests:
+  - `controller/PatientControllerTest`
+- API integration/role verification tests:
+  - `webapi/AppointmentApiControllerTest`
+  - `webapi/DoctorApiControllerTest`
+  - `webapi/PatientApiControllerTest`
+  - `webapi/PrescriptionApiControllerTest`
 
 ## Requirements:
 
@@ -650,7 +667,7 @@ When you sign up in the platform, you will be automatically assigned to the `PAT
 - Docker
 - Docker compose
 
-## Testing instructions
+## How to test:
 
 Run:
 
