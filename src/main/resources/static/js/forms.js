@@ -487,7 +487,9 @@ export async function formAppointment(typeRequest = REQUEST_TYPES.CREATE, appoin
             const response = await safeFetch(endpoint, method, body);
 
             if (!response.ok) {
-                throw new Error(`Failed to save prescription: ${prescriptionData.name}`);
+                const data = await response.json();
+                const errorMessage = data.message || `Failed to save prescription: ${prescriptionData.name}`;
+                throw new Error(errorMessage);
             }
         }
     }
