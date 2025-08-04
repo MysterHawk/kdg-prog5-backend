@@ -1,10 +1,12 @@
 package be.kdg.prog5.hcs.webapi;
 
 import java.util.List;
+import be.kdg.prog5.hcs.domain.Doctor;
 import be.kdg.prog5.hcs.domain.enums.UserRole;
 import be.kdg.prog5.hcs.security.CustomUser;
 import be.kdg.prog5.hcs.service.DoctorService;
 import be.kdg.prog5.hcs.webapi.dto.DoctorDto;
+import be.kdg.prog5.hcs.webapi.dto.NewDoctorDto;
 import be.kdg.prog5.hcs.webapi.dto.PatchDoctorDto;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -97,16 +99,16 @@ public class DoctorApiController {
     /**
      * POST /api/doctor.
      *
-     * @param doctorDto The doctor to create.
+     * @param newDocDto The doctor to create.
      * @return The created doctor.
      */
     @PostMapping
     @PreAuthorize("@authorizationService.canCreateDoctor(principal)")
-    public ResponseEntity<DoctorDto> createDoctor(@RequestBody @Valid final DoctorDto doctorDto) {
+    public ResponseEntity<DoctorDto> createDoctor(@RequestBody @Valid final NewDoctorDto newDocDto) {
         this.logger.info("POST /api/doctor");
 
         return ResponseEntity.status(HttpStatus.CREATED).body(
-                this.doctorService.createDoctor(doctorDto)
+                this.doctorService.createDoctor(newDocDto)
         );
     }
 
@@ -125,10 +127,11 @@ public class DoctorApiController {
                                              @AuthenticationPrincipal final CustomUser userDetails) {
         this.logger.info("PATCH /api/doctor");
 
-        final DoctorDto docDtoToUpdate = this.doctorService.getDoctorById(docId, userDetails.getRole());
+        // returns 404 if the doctor does not exist
+        final Doctor docToUpdate = this.doctorService.getDoctorEntityById(docId, userDetails.getRole());
 
         this.doctorService.updateDoctor(
-                docDtoToUpdate,
+                docToUpdate,
                 patchDoctorDto
         );
 

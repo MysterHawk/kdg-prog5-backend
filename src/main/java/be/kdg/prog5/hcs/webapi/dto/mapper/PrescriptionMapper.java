@@ -6,7 +6,9 @@ import be.kdg.prog5.hcs.domain.enums.PrescriptionType;
 import be.kdg.prog5.hcs.domain.exception.NotFoundException;
 import be.kdg.prog5.hcs.security.CustomUser;
 import be.kdg.prog5.hcs.service.AppointmentService;
+import be.kdg.prog5.hcs.webapi.dto.NewPrescriptionDto;
 import be.kdg.prog5.hcs.webapi.dto.PrescriptionDto;
+import be.kdg.prog5.hcs.webapi.dto.PutPrescriptionDto;
 import org.mapstruct.Context;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -50,6 +52,30 @@ public interface PrescriptionMapper {
      */
     @Mapping(source = APPOINTMENT_ID, target = APPOINTMENT, qualifiedByName = APP_MAPPER_ID)
     Prescription toPrescription(PrescriptionDto dto, @Context CustomUser userDetails, @Context AppointmentService service);
+
+    /**
+     * Maps a PutPrescriptionDto to a Prescription.
+     *
+     * @param dto         the PrescriptionDto to map
+     * @param userDetails the user details
+     * @param service     the appointment service
+     * @return the mapped Prescription
+     */
+    @Mapping(source = APPOINTMENT_ID, target = APPOINTMENT, qualifiedByName = APP_MAPPER_ID)
+    @Mapping(target = "id", ignore = true) // Ignore id for updates
+    Prescription toPrescription(PutPrescriptionDto dto, @Context CustomUser userDetails, @Context AppointmentService service);
+
+    /**
+     * Maps a PutPrescriptionDto to a Prescription.
+     *
+     * @param dto         the PrescriptionDto to map
+     * @param userDetails the user details
+     * @param service     the appointment service
+     * @return the mapped Prescription
+     */
+    @Mapping(source = APPOINTMENT_ID, target = APPOINTMENT, qualifiedByName = APP_MAPPER_ID)
+    @Mapping(target = "id", ignore = true) // Ignore id for new prescriptions
+    Prescription toPrescription(NewPrescriptionDto dto, @Context CustomUser userDetails, @Context AppointmentService service);
 
     /**
      * Maps a PrescriptionType to a String.

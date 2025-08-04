@@ -11,6 +11,7 @@ import be.kdg.prog5.hcs.repository.DoctorRepository;
 import be.kdg.prog5.hcs.security.UserService;
 import be.kdg.prog5.hcs.utils.UpdateUtils;
 import be.kdg.prog5.hcs.webapi.dto.DoctorDto;
+import be.kdg.prog5.hcs.webapi.dto.NewDoctorDto;
 import be.kdg.prog5.hcs.webapi.dto.PatchDoctorDto;
 import be.kdg.prog5.hcs.webapi.dto.mapper.DoctorMapper;
 import jakarta.validation.constraints.NotNull;
@@ -174,14 +175,14 @@ public class DoctorService {
     /**
      * Creates a new doctor.
      *
-     * @param docDto - The doctor to create.
+     * @param newDocDto - The doctor to create.
      * @return The created doctor.
      */
-    public DoctorDto createDoctor(@NotNull final DoctorDto docDto) {
-        this.logger.info("Creating doctor {}", docDto);
+    public DoctorDto createDoctor(@NotNull final NewDoctorDto newDocDto) {
+        this.logger.info("Creating doctor {}", newDocDto);
 
         // Convert the DTO to an entity
-        final Doctor doctor = this.docMapper.toDoctor(docDto);
+        final Doctor doctor = this.docMapper.toDoctor(newDocDto);
 
         // Check if the email is already in use in case throw an error
         this.checkEmailConflictNewDoctor(doctor.getEmail());
@@ -211,14 +212,13 @@ public class DoctorService {
     /**
      * Updates a doctor.
      *
-     * @param oldDoctorDto     - The doctorDto to update.
+     * @param oldDoctor     - The doctor to update.
      * @param updatedDoctorDto - The updated doctor dto.
      */
-    public void updateDoctor(@NotNull final DoctorDto oldDoctorDto, @NotNull final PatchDoctorDto updatedDoctorDto) {
-        this.logger.info("Updating doctor with id {}", oldDoctorDto.getId());
+    public void updateDoctor(@NotNull final Doctor oldDoctor, @NotNull final PatchDoctorDto updatedDoctorDto) {
+        this.logger.info("Updating doctor with id {}", oldDoctor.getId());
 
-        // convert the DTOs to entities
-        final Doctor oldDoctor = this.docMapper.toDoctor(oldDoctorDto);
+        // convert the DTO to entity
         final Doctor updatedDoctor = this.docMapper.patchDtoToDoctor(updatedDoctorDto);
 
         // Check if the email is already in use in case throw an error

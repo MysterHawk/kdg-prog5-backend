@@ -9,7 +9,9 @@ import be.kdg.prog5.hcs.domain.exception.NotFoundException;
 import be.kdg.prog5.hcs.repository.AppointmentRepository;
 import be.kdg.prog5.hcs.repository.PrescriptionRepository;
 import be.kdg.prog5.hcs.security.CustomUser;
+import be.kdg.prog5.hcs.webapi.dto.NewPrescriptionDto;
 import be.kdg.prog5.hcs.webapi.dto.PrescriptionDto;
+import be.kdg.prog5.hcs.webapi.dto.PutPrescriptionDto;
 import be.kdg.prog5.hcs.webapi.dto.mapper.PrescriptionMapper;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -75,38 +77,24 @@ public class PrescriptionService {
     /**
      * Creates a new prescription.
      *
-     * @param presDto     - prescription dto to create
+     * @param newPresDto     - prescription dto to create
      * @param userDetails - user details of the user creating the prescription
      * @param appService  - appointment service to get the appointment for the prescription
      * @return created prescription
      */
-    public PrescriptionDto createPrescription(@NotNull final PrescriptionDto presDto,
+    public PrescriptionDto createPrescription(@NotNull final NewPrescriptionDto newPresDto,
                                               @NotNull final CustomUser userDetails,
                                               @NotNull final AppointmentService appService) {
-        this.logger.info("Adding prescription: {}", presDto);
+        this.logger.info("Adding prescription: {}", newPresDto);
 
         // convert DTO to entity
-        final Prescription prescription = this.presMapper.toPrescription(presDto, userDetails, appService);
+        final Prescription prescription = this.presMapper.toPrescription(newPresDto, userDetails, appService);
 
         // check if the prescription already exists for the same appointment
         this.checkDuplicateNewPrescription(prescription);
 
         return this.presMapper.toPrescriptionDto(
                 this.presRepo.save(prescription)
-        );
-    }
-
-    /**
-     * Gets a prescription dto by id.
-     *
-     * @param presId - id of the prescription to get
-     * @param role   - role of the user requesting the prescription
-     * @return prescription with the given id
-     */
-    public PrescriptionDto getPrescriptionById(@NotNull final Integer presId, @NotNull final UserRole role) {
-        this.logger.info("Getting prescription by id: {}", presId);
-        return this.presMapper.toPrescriptionDto(
-                this.getPrescriptionByRole(presId, role)
         );
     }
 
@@ -170,20 +158,21 @@ public class PrescriptionService {
     /**
      * Updates a prescription.
      *
-     * @param oldPresDto     - the old prescription data
+     * @param oldPres     - the old prescription data
      * @param updatedPresDto - the updated prescription data
      * @param userDetails    - user details of the user updating the prescription
      * @param appService     - appointment service to get the appointment for the prescription
      */
-    public void updatePrescription(@NotNull final PrescriptionDto oldPresDto,
-                                   @NotNull final PrescriptionDto updatedPresDto,
+    public void updatePrescription(@NotNull final Prescription oldPres,
+                                   @NotNull final PutPrescriptionDto updatedPresDto,
                                    @NotNull final CustomUser userDetails,
                                    @NotNull final AppointmentService appService) {
         this.logger.info("Updating prescription: {}", updatedPresDto);
 
-        // convert DTOs to entities
-        final Prescription oldPres = this.presMapper.toPrescription(oldPresDto, userDetails, appService);
+        // convert DTO to entity
         final Prescription updatedPres = this.presMapper.toPrescription(updatedPresDto, userDetails, appService);
+        // ensure the updated prescription has the same id as the old prescription
+        updatedPres.setId(oldPres.getId());
 
         // check if another prescription with the same data already exists
         this.checkDuplicateExistingPrescription(updatedPres);

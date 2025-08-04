@@ -1,8 +1,10 @@
 package be.kdg.prog5.hcs.webapi;
 
 import java.util.List;
+import be.kdg.prog5.hcs.domain.Patient;
 import be.kdg.prog5.hcs.security.CustomUser;
 import be.kdg.prog5.hcs.service.PatientService;
+import be.kdg.prog5.hcs.webapi.dto.NewPatientDto;
 import be.kdg.prog5.hcs.webapi.dto.PatchPatientDto;
 import be.kdg.prog5.hcs.webapi.dto.PatientDto;
 import jakarta.validation.Valid;
@@ -54,8 +56,11 @@ public class PatientApiController {
             @AuthenticationPrincipal final CustomUser userDetails) {
         this.logger.info("updatePatient api called");
 
+        // fetch the patient entity by id, returning 404 if not found
+        final Patient patToUpdate = this.patientService.getPatientEntityById(patId, userDetails.getRole());
+
         this.patientService.updatePatient(
-                this.patientService.getPatientById(patId, userDetails.getRole()),
+                patToUpdate,
                 patientDto
         );
 
@@ -128,15 +133,15 @@ public class PatientApiController {
     /**
      * POST /api/patients.
      *
-     * @param patientDto the patient DTO to be created
+     * @param newPatDto the patient DTO to be created
      * @return a response entity with a patient DTO
      */
     @PostMapping
     @PreAuthorize("@authorizationService.canCreatePatient(principal)")
-    public ResponseEntity<PatientDto> createPatient(@RequestBody @Valid final PatientDto patientDto) {
+    public ResponseEntity<PatientDto> createPatient(@RequestBody @Valid final NewPatientDto newPatDto) {
         this.logger.info("createPatient api called");
         return ResponseEntity.status(HttpStatus.CREATED).body(
-                this.patientService.createPatient(patientDto)
+                this.patientService.createPatient(newPatDto)
         ); // 201 Created
     }
 }

@@ -6,7 +6,7 @@ import be.kdg.prog5.hcs.domain.Patient;
 import be.kdg.prog5.hcs.security.CustomUser;
 import be.kdg.prog5.hcs.service.AppointmentService;
 import be.kdg.prog5.hcs.service.PatientService;
-import be.kdg.prog5.hcs.webapi.dto.PatientDto;
+import be.kdg.prog5.hcs.webapi.dto.NewPatientDto;
 import lombok.AllArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -116,7 +116,7 @@ public class PatientController {
      */
     @PostMapping
     @PreAuthorize("@authorizationService.canCreatePatient(principal)")
-    public String createPatient(@ModelAttribute final PatientDto patient) {
+    public String createPatient(@ModelAttribute final NewPatientDto patient) {
         this.logger.info("Creating patient: {}", patient);
         this.patService.createPatient(patient);
         return "redirect:/patients"; // or wherever you want after saving

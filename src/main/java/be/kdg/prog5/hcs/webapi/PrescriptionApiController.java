@@ -1,9 +1,12 @@
 package be.kdg.prog5.hcs.webapi;
 
+import be.kdg.prog5.hcs.domain.Prescription;
 import be.kdg.prog5.hcs.security.CustomUser;
 import be.kdg.prog5.hcs.service.AppointmentService;
 import be.kdg.prog5.hcs.service.PrescriptionService;
+import be.kdg.prog5.hcs.webapi.dto.NewPrescriptionDto;
 import be.kdg.prog5.hcs.webapi.dto.PrescriptionDto;
+import be.kdg.prog5.hcs.webapi.dto.PutPrescriptionDto;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.slf4j.Logger;
@@ -42,18 +45,18 @@ public class PrescriptionApiController {
     /**
      * POST /api/prescriptions.
      *
-     * @param prescriptionDto the prescription to create
+     * @param newPresDto the prescription to create
      * @param userDetails     the user that is creating the prescription
      * @return the created prescription
      */
     @PostMapping
     @PreAuthorize("@authorizationService.canCreatePrescription(principal)")
-    public ResponseEntity<PrescriptionDto> createPrescription(@RequestBody @Valid final PrescriptionDto prescriptionDto,
+    public ResponseEntity<PrescriptionDto> createPrescription(@RequestBody @Valid final NewPrescriptionDto newPresDto,
                                                               @AuthenticationPrincipal final CustomUser userDetails) {
-        this.logger.info("Creating prescription: {}", prescriptionDto);
+        this.logger.info("Creating prescription: {}", newPresDto);
 
         return ResponseEntity.ok(
-                this.presService.createPrescription(prescriptionDto, userDetails, this.appService)
+                this.presService.createPrescription(newPresDto, userDetails, this.appService)
         ); // 200 OK
     }
 
@@ -61,23 +64,23 @@ public class PrescriptionApiController {
      * PUT /api/prescriptions/{id}.
      *
      * @param presId          the id of the prescription to update
-     * @param prescriptionDto the prescription to update
+     * @param putPresDto the prescription to update
      * @param userDetails     the user that is updating the prescription
      * @return no content
      */
     @PutMapping("/{id}")
     @PreAuthorize("@authorizationService.canUpdatePrescription(principal, #presId)")
     public ResponseEntity<Void> updatePrescription(@PathVariable("id") final Integer presId,
-                                                   @RequestBody @Valid final PrescriptionDto prescriptionDto,
+                                                   @RequestBody @Valid final PutPrescriptionDto putPresDto,
                                                    @AuthenticationPrincipal final CustomUser userDetails) {
         this.logger.info("Updating prescription with id: {}", presId);
 
         // Ensure the prescriptionDto has an id set to match the presId
-        prescriptionDto.setId(presId);
+        final Prescription presToUpdate = this.presService.getPrescriptionEntityById(presId, userDetails.getRole());
 
         this.presService.updatePrescription(
-                this.presService.getPrescriptionById(presId, userDetails.getRole()),
-                prescriptionDto,
+                presToUpdate,
+                putPresDto,
                 userDetails,
                 this.appService
         );

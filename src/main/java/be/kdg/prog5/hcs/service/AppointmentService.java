@@ -16,8 +16,6 @@ import be.kdg.prog5.hcs.webapi.dto.DoctorNewAppointmentDto;
 import be.kdg.prog5.hcs.webapi.dto.PatchAppointmentDto;
 import be.kdg.prog5.hcs.webapi.dto.PatientNewAppointmentDto;
 import be.kdg.prog5.hcs.webapi.dto.mapper.AppointmentMapper;
-import be.kdg.prog5.hcs.webapi.dto.mapper.DoctorMapper;
-import be.kdg.prog5.hcs.webapi.dto.mapper.PatientMapper;
 import jakarta.transaction.Transactional;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -47,16 +45,6 @@ public class AppointmentService {
      * AppointmentMapper for converting between Appointment and DTOs.
      */
     private final AppointmentMapper appMapper;
-
-    /**
-     * PatientMapper for converting between Patient and PatientDto.
-     */
-    private final PatientMapper patMapper;
-
-    /**
-     * DoctorMapper for converting between Doctor and DoctorDto.
-     */
-    private final DoctorMapper docMapper;
 
     /**
      * Service for handling patient-related operations.

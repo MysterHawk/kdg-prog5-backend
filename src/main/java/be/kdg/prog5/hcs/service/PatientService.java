@@ -9,6 +9,7 @@ import be.kdg.prog5.hcs.domain.exception.NotFoundException;
 import be.kdg.prog5.hcs.repository.PatientRepository;
 import be.kdg.prog5.hcs.security.UserService;
 import be.kdg.prog5.hcs.utils.UpdateUtils;
+import be.kdg.prog5.hcs.webapi.dto.NewPatientDto;
 import be.kdg.prog5.hcs.webapi.dto.PatchPatientDto;
 import be.kdg.prog5.hcs.webapi.dto.PatientDto;
 import be.kdg.prog5.hcs.webapi.dto.mapper.PatientMapper;
@@ -176,7 +177,7 @@ public class PatientService {
      * @return The created patient.
      * @throws ConflictException - If the email is already in use.
      */
-    public PatientDto createPatient(@NotNull final PatientDto newPatientDto) {
+    public PatientDto createPatient(@NotNull final NewPatientDto newPatientDto) {
         this.logger.info("Saving patient {}", newPatientDto);
 
         // Convert the DTO to an entity
@@ -213,11 +214,10 @@ public class PatientService {
      * @param updatedPatientDto - The patientDto with the new data.
      */
     // update a patient using a patch method
-    public void updatePatient(@NotNull final PatientDto oldPatientDto, @NotNull final PatchPatientDto updatedPatientDto) {
-        this.logger.info("Updating patient with id {}", oldPatientDto.getId());
+    public void updatePatient(@NotNull final Patient oldPatient, @NotNull final PatchPatientDto updatedPatientDto) {
+        this.logger.info("Updating patient with id {}", oldPatient.getId());
 
         // convert Dto to entity
-        final Patient oldPatient = this.patMapper.toPatient(oldPatientDto);
         final Patient updatedPatient = this.patMapper.patchDtoToPatient(updatedPatientDto);
 
         // Check if the email is already in use in case throw an error
@@ -231,7 +231,6 @@ public class PatientService {
         UpdateUtils.updateIfChanged(oldPatient::getEmail, oldPatient::setEmail, updatedPatient.getEmail());
 
         this.patRepo.save(oldPatient);
-
     }
 
     /**
