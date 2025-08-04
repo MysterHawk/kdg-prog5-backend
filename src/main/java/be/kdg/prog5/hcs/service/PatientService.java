@@ -9,6 +9,9 @@ import be.kdg.prog5.hcs.domain.exception.NotFoundException;
 import be.kdg.prog5.hcs.repository.PatientRepository;
 import be.kdg.prog5.hcs.security.UserService;
 import be.kdg.prog5.hcs.utils.UpdateUtils;
+import be.kdg.prog5.hcs.webapi.dto.PatchPatientDto;
+import be.kdg.prog5.hcs.webapi.dto.PatientDto;
+import be.kdg.prog5.hcs.webapi.dto.mapper.PatientMapper;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import org.slf4j.Logger;
@@ -31,7 +34,13 @@ public class PatientService {
     /**
      * Repository for accessing patient data.
      */
-    private final PatientRepository patientRepository;
+    private final PatientRepository patRepo;
+
+    /**
+     * * Mapper for converting between Patient and PatientDto.
+     */
+    private final PatientMapper patMapper;
+
     /**
      * Service for managing users, used to handle patient-related user accounts.
      */
@@ -44,24 +53,38 @@ public class PatientService {
      * @return The patient with the given email.
      */
     private Optional<Patient> getPatientByEmail(@NotNull final String email) {
-        return this.patientRepository.findByEmail(email);
+        return this.patRepo.findByEmail(email);
     }
 
     /**
-     * Gets all patients.
+     * Gets all patients dto.
      *
      * @param role      - The role of the user requesting the patients.
      * @param patientId - The id of the patient requesting the patients.
      * @return A list of all patients.
      */
-    public List<Patient> getAllPatients(@NotNull final UserRole role, final Integer patientId) {
+    public List<PatientDto> getAllPatients(@NotNull final UserRole role, final Integer patientId) {
         this.logger.info("Getting all patients");
 
-        final List<Patient> allPatients = this.getPatientsByRole(role, patientId);
+        final List<PatientDto> allPatients = this.getPatientsByRole(role, patientId)
+                .stream()
+                .map(this.patMapper::toPatientDto)
+                .toList();
 
         this.logger.info("Found {} patients", allPatients.size());
         this.logger.debug("Found {} patients", allPatients);
         return allPatients;
+    }
+
+    /**
+     * Gets all patients entities.
+     *
+     * @param role      - The role of the user requesting the patients.
+     * @param patientId - The id of the patient requesting the patients.
+     * @return A list of all patients.
+     */
+    public List<Patient> getAllPatientsEntities(@NotNull final UserRole role, final Integer patientId) {
+        return this.getPatientsByRole(role, patientId);
     }
 
     /**
@@ -77,13 +100,13 @@ public class PatientService {
         final List<Patient> patients;
         if (role.isAdmin() || role.isDoctor()) {
             // if you are a doctor or admin, return all patients
-            patients = this.patientRepository.findAll();
+            patients = this.patRepo.findAll();
         } else if (role.isPatient()) {
             if (patientId == null) {
                 throw new IllegalArgumentException("Patient id cannot be null");
             }
             // if you are a patient, only return yourself as a result for privacy of others
-            patients = List.of(this.patientRepository.findById(patientId)
+            patients = List.of(this.patRepo.findById(patientId)
                     .orElseThrow(() -> NotFoundException.forPatient(patientId)));
         } else {
             throw new IllegalArgumentException("Other roles still not implemented in getAllPatients");
@@ -92,17 +115,32 @@ public class PatientService {
     }
 
     /**
-     * Gets a patient by id.
+     * Gets a patient dto by id.
      *
      * @param patId - The id of the patient to get.
      * @param role  - The role of the user requesting the patient.
      * @return The patient with the given id.
      */
-    public Patient getPatientById(@NotNull final Integer patId, @NotNull final UserRole role) {
+    public PatientDto getPatientById(@NotNull final Integer patId, @NotNull final UserRole role) {
         this.logger.info("Getting patient with id {}", patId);
-        final Patient patient = this.getPatientByRole(patId, role);
+
+        final PatientDto patient = this.patMapper.toPatientDto(
+                this.getPatientByRole(patId, role)
+        );
+
         this.logger.debug("Found patient {}", patient);
         return patient;
+    }
+
+    /**
+     * Gets a patient entity by id.
+     *
+     * @param patId - The id of the patient to get.
+     * @param role  - The role of the user requesting the patient.
+     * @return The patient with the given id.
+     */
+    public Patient getPatientEntityById(@NotNull final Integer patId, @NotNull final UserRole role) {
+        return this.getPatientByRole(patId, role);
     }
 
     /**
@@ -113,7 +151,7 @@ public class PatientService {
      */
     private Patient getPatientByRole(@NotNull final Integer patId, @NotNull final UserRole role) {
         if (role.isPatient() || role.isDoctor() || role.isAdmin()) {
-            return this.patientRepository.findById(patId).orElseThrow(() -> NotFoundException.forPatient(patId));
+            return this.patRepo.findById(patId).orElseThrow(() -> NotFoundException.forPatient(patId));
         } else {
             throw new IllegalArgumentException("Other roles still not implemented in getPatientById");
         }
@@ -134,17 +172,22 @@ public class PatientService {
     /**
      * Creates a new patient.
      *
-     * @param newPatient - The patient to create.
+     * @param newPatientDto - The patient to create.
      * @return The created patient.
      * @throws ConflictException - If the email is already in use.
      */
-    public Patient createPatient(@NotNull final Patient newPatient) {
-        this.logger.info("Saving patient {}", newPatient);
+    public PatientDto createPatient(@NotNull final PatientDto newPatientDto) {
+        this.logger.info("Saving patient {}", newPatientDto);
+
+        // Convert the DTO to an entity
+        final Patient newPatient = this.patMapper.toPatient(newPatientDto);
 
         // Check if the email is already in use in case throw an error
         this.checkEmailConflictNewPatient(newPatient.getEmail());
 
-        return this.patientRepository.save(newPatient);
+        return this.patMapper.toPatientDto(
+                this.patRepo.save(newPatient)
+        );
     }
 
     /**
@@ -166,12 +209,16 @@ public class PatientService {
     /**
      * Updates a patient.
      *
-     * @param oldPatient     - The patient to update.
-     * @param updatedPatient - The patient with the new data.
+     * @param oldPatientDto     - The patientDto to update.
+     * @param updatedPatientDto - The patientDto with the new data.
      */
     // update a patient using a patch method
-    public void updatePatient(@NotNull final Patient oldPatient, @NotNull final Patient updatedPatient) {
-        this.logger.info("Updating patient with id {}", oldPatient.getId());
+    public void updatePatient(@NotNull final PatientDto oldPatientDto, @NotNull final PatchPatientDto updatedPatientDto) {
+        this.logger.info("Updating patient with id {}", oldPatientDto.getId());
+
+        // convert Dto to entity
+        final Patient oldPatient = this.patMapper.toPatient(oldPatientDto);
+        final Patient updatedPatient = this.patMapper.patchDtoToPatient(updatedPatientDto);
 
         // Check if the email is already in use in case throw an error
         this.checkEmailConflictExistingPatient(oldPatient.getId(), updatedPatient.getEmail());
@@ -183,14 +230,14 @@ public class PatientService {
         UpdateUtils.updateIfChanged(oldPatient::getBirthDate, oldPatient::setBirthDate, updatedPatient.getBirthDate());
         UpdateUtils.updateIfChanged(oldPatient::getEmail, oldPatient::setEmail, updatedPatient.getEmail());
 
-        this.patientRepository.save(oldPatient);
+        this.patRepo.save(oldPatient);
 
     }
 
     /**
      * Deletes a patient.
      *
-     * @param patient - The patient to delete.
+     * @param patient - The patientDto to delete.
      */
     public void deletePatient(@NotNull final Patient patient) {
         this.logger.info("Deleting patient {}", patient);
@@ -198,6 +245,6 @@ public class PatientService {
         // Delete the associated user if it exists
         this.userService.deletePatient(patient);
 
-        this.patientRepository.delete(patient);
+        this.patRepo.delete(patient);
     }
 }

@@ -66,6 +66,16 @@ public interface AppointmentMapper {
     String DTO = "dto.";
 
     /**
+     * @param dto appointmentDto to map
+     * @return appointment entity
+     */
+    @Mapping(target = DOCTOR, source = DOCTOR)
+    @Mapping(source = PATIENT, target = PATIENT)
+    @Mapping(target = DATE_APPOINTMENT, source = DTO + DATE_APPOINTMENT, dateFormat = DATE_TIME_FORMAT)
+    @Mapping(target = PRESCRIPTIONS, source = PRESCRIPTIONS)
+    Appointment toAppointment(AppointmentDto dto);
+
+    /**
      * Maps an Appointment to an AppointmentDto.
      *
      * @param appointment appointment to map
@@ -165,7 +175,7 @@ public interface AppointmentMapper {
      */
     @Named(PAT_MAPPER_ID)
     default Patient mapPatient(final Integer patId, @Context final PatientService patientService, @Context final UserRole role) {
-        return patId == null ? null : patientService.getPatientById(patId, role);
+        return patId == null ? null : patientService.getPatientEntityById(patId, role);
     }
 
     /**
@@ -178,6 +188,6 @@ public interface AppointmentMapper {
      */
     @Named(DOC_MAPPER_ID)
     default Doctor mapDoctor(final Integer docId, @Context final DoctorService doctorService, @Context final UserRole role) {
-        return docId == null ? null : doctorService.getDoctorById(docId, role);
+        return docId == null ? null : doctorService.getDoctorEntityById(docId, role);
     }
 }

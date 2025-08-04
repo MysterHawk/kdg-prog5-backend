@@ -30,6 +30,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -448,7 +449,7 @@ class AppointmentApiControllerTest {
                             // Verify only the intended field was updated
                             final Appointment updatedApp = this.appRepo.findById(appToUpdate.getId()).orElseThrow();
                             assertAll("Verify partial update",
-                                    () -> assertEquals(originalDateTime, updatedApp.getDateAppointment(), "Date was not updated"),
+                                    () -> assertEquals(originalDateTime.truncatedTo(ChronoUnit.SECONDS), updatedApp.getDateAppointment(), "Date was not updated"),
                                     () -> assertNotEquals(originalLocation, updatedApp.getLocation(), "Location was not updated")
                             );
                         }

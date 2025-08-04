@@ -10,6 +10,9 @@ import be.kdg.prog5.hcs.domain.exception.NotFoundException;
 import be.kdg.prog5.hcs.repository.DoctorRepository;
 import be.kdg.prog5.hcs.security.UserService;
 import be.kdg.prog5.hcs.utils.UpdateUtils;
+import be.kdg.prog5.hcs.webapi.dto.DoctorDto;
+import be.kdg.prog5.hcs.webapi.dto.PatchDoctorDto;
+import be.kdg.prog5.hcs.webapi.dto.mapper.DoctorMapper;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import org.slf4j.Logger;
@@ -37,6 +40,10 @@ public class DoctorService {
      * Service for users, used to manage doctor-related user accounts.
      */
     private final UserService userService;
+    /**
+     * Mapper for converting between Doctor and DoctorDto.
+     */
+    private final DoctorMapper docMapper;
 
     /**
      * Finds a doctor by email.
@@ -49,20 +56,34 @@ public class DoctorService {
     }
 
     /**
-     * Gets all doctors.
+     * Gets all doctors dto.
      *
      * @param role     - The role of the current user.
      * @param doctorId - The id of the doctor.
      * @return The doctor with the given id.
      */
-    public List<Doctor> getAllDoctors(final UserRole role, final Integer doctorId) {
+    public List<DoctorDto> getAllDoctors(final UserRole role, final Integer doctorId) {
         this.logger.info("Getting all doctors");
-        final List<Doctor> doctors = this.getDoctorsByRole(role, doctorId);
+        final List<DoctorDto> doctors = this.getDoctorsByRole(role, doctorId)
+                .stream()
+                .map(this.docMapper::toDoctorDto)
+                .toList();
 
         this.logger.info("Found {} doctors", doctors.size());
         this.logger.debug("Found doctors: {}", doctors);
 
         return doctors;
+    }
+
+    /**
+     * Gets all doctors entities.
+     *
+     * @param role     - The role of the current user.
+     * @param doctorId - The id of the doctor.
+     * @return The doctor with the given id.
+     */
+    public List<Doctor> getAllDoctorsEntities(final UserRole role, final Integer doctorId) {
+        return this.getDoctorsByRole(role, doctorId);
     }
 
     /**
@@ -80,8 +101,8 @@ public class DoctorService {
             if (doctorId == null) {
                 throw new IllegalArgumentException("doctorId cannot be null");
             }
-            // If current user is a doctor, return only their own record
-            result = Collections.singletonList(this.getDoctorById(doctorId, role));
+            // If user is a doctor, return only their own record
+            result = Collections.singletonList(this.getDoctorEntityById(doctorId, role));
         } else {
             // Otherwise, return all doctors
             result = this.docRepo.findAll();
@@ -90,18 +111,35 @@ public class DoctorService {
     }
 
     /**
-     * Gets a doctor by id.
+     * Gets a doctor dto by id.
      *
      * @param docId - The id of the doctor.
      * @param role  - The role of the current user.
      * @return The doctor with the given id.
      */
-    public Doctor getDoctorById(@NotNull final Integer docId, @NotNull final UserRole role) {
+    public DoctorDto getDoctorById(@NotNull final Integer docId, @NotNull final UserRole role) {
         this.logger.info("Getting doctor with id {}", docId);
-        final Doctor doctor = this.getDoctorByRole(docId, role);
+
+        // fetch the doctor based on the role and convert it to a DTO
+        final DoctorDto doctor = this.docMapper.toDoctorDto(
+                this.getDoctorByRole(docId, role)
+        );
+
         this.logger.debug("Found doctor {}", doctor);
         return doctor;
     }
+
+    /**
+     * Gets a doctor entity by id.
+     *
+     * @param docId - The id of the doctor.
+     * @param role  - The role of the current user.
+     * @return The doctor with the given id.
+     */
+    public Doctor getDoctorEntityById(@NotNull final Integer docId, @NotNull final UserRole role) {
+        return this.getDoctorByRole(docId, role);
+    }
+
 
     /**
      * Gets a doctor by role.
@@ -136,16 +174,22 @@ public class DoctorService {
     /**
      * Creates a new doctor.
      *
-     * @param doctor - The doctor to create.
+     * @param docDto - The doctor to create.
      * @return The created doctor.
      */
-    public Doctor createDoctor(@NotNull final Doctor doctor) {
-        this.logger.info("Creating doctor {}", doctor);
+    public DoctorDto createDoctor(@NotNull final DoctorDto docDto) {
+        this.logger.info("Creating doctor {}", docDto);
+
+        // Convert the DTO to an entity
+        final Doctor doctor = this.docMapper.toDoctor(docDto);
 
         // Check if the email is already in use in case throw an error
         this.checkEmailConflictNewDoctor(doctor.getEmail());
 
-        return this.docRepo.save(doctor);
+        // Save the doctor to the repository and convert it to a DTO
+        return this.docMapper.toDoctorDto(
+                this.docRepo.save(doctor)
+        );
     }
 
     /**
@@ -167,11 +211,15 @@ public class DoctorService {
     /**
      * Updates a doctor.
      *
-     * @param oldDoctor     - The doctor to update.
-     * @param updatedDoctor - The updated doctor.
+     * @param oldDoctorDto     - The doctorDto to update.
+     * @param updatedDoctorDto - The updated doctor dto.
      */
-    public void updateDoctor(@NotNull final Doctor oldDoctor, @NotNull final Doctor updatedDoctor) {
-        this.logger.info("Updating doctor with id {}", oldDoctor.getId());
+    public void updateDoctor(@NotNull final DoctorDto oldDoctorDto, @NotNull final PatchDoctorDto updatedDoctorDto) {
+        this.logger.info("Updating doctor with id {}", oldDoctorDto.getId());
+
+        // convert the DTOs to entities
+        final Doctor oldDoctor = this.docMapper.toDoctor(oldDoctorDto);
+        final Doctor updatedDoctor = this.docMapper.patchDtoToDoctor(updatedDoctorDto);
 
         // Check if the email is already in use in case throw an error
         this.checkEmailConflictExistingDoctor(oldDoctor.getId(), updatedDoctor.getEmail());

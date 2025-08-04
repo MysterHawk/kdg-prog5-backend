@@ -50,7 +50,7 @@ public class DoctorController {
     public ModelAndView getDoctorPage(@PathVariable("id") final int docId, @AuthenticationPrincipal final CustomUser userDetails) {
         this.logger.info("Getting doctor page for doctor with id: {}", docId);
 
-        final Doctor doctor = this.docService.getDoctorById(docId, userDetails.getRole());
+        final Doctor doctor = this.docService.getDoctorEntityById(docId, userDetails.getRole());
         final List<Patient> patients = this.appService.getAllPatientsForDoctor(doctor);
 
         this.logger.debug("Doctor: {}", doctor);
@@ -84,7 +84,7 @@ public class DoctorController {
             doctorId = userDetails.getDoctorId();
         }
 
-        final List<Doctor> doctors = this.docService.getAllDoctors(role, doctorId);
+        final List<Doctor> doctors = this.docService.getAllDoctorsEntities(role, doctorId);
 
         this.logger.debug("Doctors: {}", doctors);
 

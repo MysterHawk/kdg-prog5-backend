@@ -5,7 +5,6 @@ import be.kdg.prog5.hcs.security.CustomUser;
 import be.kdg.prog5.hcs.service.PatientService;
 import be.kdg.prog5.hcs.webapi.dto.PatchPatientDto;
 import be.kdg.prog5.hcs.webapi.dto.PatientDto;
-import be.kdg.prog5.hcs.webapi.dto.mapper.PatientMapper;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.slf4j.Logger;
@@ -38,10 +37,6 @@ public class PatientApiController {
      * * Service for handling patient-related operations.
      */
     private final PatientService patientService;
-    /**
-     * * Mapper for converting between Patient and PatientDto.
-     */
-    private final PatientMapper patientMapper;
 
     /**
      * PATCH /api/patients/{id}.
@@ -61,7 +56,7 @@ public class PatientApiController {
 
         this.patientService.updatePatient(
                 this.patientService.getPatientById(patId, userDetails.getRole()),
-                this.patientMapper.patchDtoToPatient(patientDto)
+                patientDto
         );
 
         return ResponseEntity.noContent().build(); // 204 No Content
@@ -84,9 +79,7 @@ public class PatientApiController {
                 .getAllPatients(
                         userDetails.getRole(),
                         userDetails.getPatientId()
-                ).stream()
-                .map(this.patientMapper::toPatientDto)
-                .toList();
+                );
 
         if (patients.isEmpty()) {
             body = ResponseEntity.noContent().build(); // 204 No Content
@@ -109,9 +102,7 @@ public class PatientApiController {
     public ResponseEntity<PatientDto> getPatientById(@PathVariable("id") final Integer patId, @AuthenticationPrincipal final CustomUser userDetails) {
         this.logger.info("getPatientById api called");
         return ResponseEntity.ok(
-                this.patientMapper.toPatientDto(
-                        this.patientService.getPatientById(patId, userDetails.getRole())
-                )
+                this.patientService.getPatientById(patId, userDetails.getRole())
         ); // 200 OK
     }
 
@@ -128,7 +119,7 @@ public class PatientApiController {
         this.logger.info("deletePatient api called");
 
         this.patientService.deletePatient(
-                this.patientService.getPatientById(patId, userDetails.getRole())
+                this.patientService.getPatientEntityById(patId, userDetails.getRole())
         );
 
         return ResponseEntity.noContent().build(); // 204 No Content
@@ -145,11 +136,7 @@ public class PatientApiController {
     public ResponseEntity<PatientDto> createPatient(@RequestBody @Valid final PatientDto patientDto) {
         this.logger.info("createPatient api called");
         return ResponseEntity.status(HttpStatus.CREATED).body(
-                this.patientMapper.toPatientDto(
-                        this.patientService.createPatient(
-                                this.patientMapper.toPatient(patientDto)
-                        )
-                )
+                this.patientService.createPatient(patientDto)
         ); // 201 Created
     }
 }

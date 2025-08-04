@@ -1,17 +1,13 @@
 package be.kdg.prog5.hcs.webapi;
 
 import java.util.List;
-import be.kdg.prog5.hcs.domain.Appointment;
 import be.kdg.prog5.hcs.security.CustomUser;
 import be.kdg.prog5.hcs.service.AppointmentService;
-import be.kdg.prog5.hcs.service.DoctorService;
-import be.kdg.prog5.hcs.service.PatientService;
 import be.kdg.prog5.hcs.webapi.dto.AdminNewAppointmentDto;
 import be.kdg.prog5.hcs.webapi.dto.AppointmentDto;
 import be.kdg.prog5.hcs.webapi.dto.DoctorNewAppointmentDto;
 import be.kdg.prog5.hcs.webapi.dto.PatchAppointmentDto;
 import be.kdg.prog5.hcs.webapi.dto.PatientNewAppointmentDto;
-import be.kdg.prog5.hcs.webapi.dto.mapper.AppointmentMapper;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.slf4j.Logger;
@@ -45,18 +41,6 @@ public class AppointmentApiController {
      * Service for handling appointment-related operations.
      */
     private final AppointmentService appService;
-    /**
-     * Service for handling patient-related operations.
-     */
-    private final PatientService patService;
-    /**
-     * Service for handling doctor-related operations.
-     */
-    private final DoctorService docService;
-    /**
-     * Mapper for converting between Appointment and AppointmentDto.
-     */
-    private final AppointmentMapper appMapper;
 
     /**
      * GET /api/appointments.
@@ -80,9 +64,7 @@ public class AppointmentApiController {
                         userDetails.getRole(),
                         userDetails.getDoctorId(),
                         userDetails.getPatientId()
-                ).stream()
-                .map(this.appMapper::toAppointmentDto)
-                .toList();
+                );
 
         this.logger.info("Found {} appointments", appointments.size());
         this.logger.debug("Appointments {}", appointments);
@@ -108,13 +90,11 @@ public class AppointmentApiController {
     public ResponseEntity<AppointmentDto> getAppointmentById(@PathVariable("id") final Integer appId, @AuthenticationPrincipal final CustomUser userDetails) {
         this.logger.info("Called restApi to fetch appointment with id {}", appId);
         return ResponseEntity.ok(
-                this.appMapper.toAppointmentDto(
-                        this.appService.getAppointmentById(
-                                appId,
-                                userDetails.getRole(),
-                                userDetails.getDoctorId(),
-                                userDetails.getPatientId()
-                        )
+                this.appService.getAppointmentById(
+                        appId,
+                        userDetails.getRole(),
+                        userDetails.getDoctorId(),
+                        userDetails.getPatientId()
                 )
         ); // 200 OK
     }
@@ -132,7 +112,7 @@ public class AppointmentApiController {
                                                   @AuthenticationPrincipal final CustomUser userDetails) {
         this.logger.info("Called restApi to delete appointment with id {}", appId);
         this.appService.deleteAppointment(
-                this.appService.getAppointmentById(
+                this.appService.getAppointmentEntityById(
                         appId,
                         userDetails.getRole(),
                         userDetails.getDoctorId(),
@@ -145,7 +125,7 @@ public class AppointmentApiController {
     /**
      * POST /api/appointments/doctor - Doctor creates appointment for a patient.
      *
-     * @param dto the new appointment to create
+     * @param dto         the new appointment to create
      * @param userDetails the authenticated doctor
      * @return a response entity with the created appointment
      */
@@ -157,17 +137,14 @@ public class AppointmentApiController {
 
         this.logger.info("Doctor {} creating appointment {}", userDetails.getDoctorId(), dto);
 
-        final Appointment appointment = this.appService.createAppointmentAsDoctor(
-                dto, userDetails.getDoctorId());
-
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(this.appMapper.toAppointmentDto(appointment));
+                .body(this.appService.createAppointmentAsDoctor(dto, userDetails.getDoctorId()));
     }
 
     /**
      * POST /api/appointments/patient - Patient creates appointment with a doctor.
      *
-     * @param dto the new appointment to create
+     * @param dto         the new appointment to create
      * @param userDetails the authenticated patient
      * @return a response entity with the created appointment
      */
@@ -179,17 +156,14 @@ public class AppointmentApiController {
 
         this.logger.info("Patient {} creating appointment {}", userDetails.getPatientId(), dto);
 
-        final Appointment appointment = this.appService.createAppointmentAsPatient(
-                dto, userDetails.getPatientId());
-
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(this.appMapper.toAppointmentDto(appointment));
+                .body(this.appService.createAppointmentAsPatient(dto, userDetails.getPatientId()));
     }
 
     /**
      * POST /api/appointments/admin - Admin creates appointment with a patient.
      *
-     * @param dto the new appointment to create
+     * @param dto         the new appointment to create
      * @param userDetails the authenticated admin
      * @return a response entity with the created appointment
      */
@@ -201,17 +175,15 @@ public class AppointmentApiController {
 
         this.logger.info("Admin {} creating appointment {}", userDetails.getId(), dto);
 
-        final Appointment appointment = this.appService.createAppointmentAsAdmin(dto);
-
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(this.appMapper.toAppointmentDto(appointment));
+                .body(this.appService.createAppointmentAsAdmin(dto));
     }
 
     /**
      * PATCH /api/appointments/{id}.
      *
      * @param appId       the id of the appointment to update
-     * @param patchAppDto the appointment to update
+     * @param updatedAppDto the appointment to update
      * @param userDetails the user details of the authenticated user
      * @return a response entity with no content
      */
@@ -219,23 +191,24 @@ public class AppointmentApiController {
     @PreAuthorize("@authorizationService.canUpdateAppointment(principal, #appId)")
     public ResponseEntity<Void> updateAppointment(
             @PathVariable("id") final Integer appId,
-            @RequestBody @Valid final PatchAppointmentDto patchAppDto,
+            @RequestBody @Valid final PatchAppointmentDto updatedAppDto,
             @AuthenticationPrincipal final CustomUser userDetails) {
-        this.logger.info("Called restApi to update appointment with id {} and data {}", appId, patchAppDto);
+        this.logger.info("Called restApi to update appointment with id {} and data {}", appId, updatedAppDto);
 
+        // returns automatically 404 if appointment not found
+        // or if the user does not have permission to access it
+        final AppointmentDto appDtoToUpdate = this.appService.getAppointmentById(
+                appId,
+                userDetails.getRole(),
+                userDetails.getDoctorId(),
+                userDetails.getPatientId()
+        );
+
+        // Update the appointment using the service
         this.appService.updateAppointment(
-                this.appService.getAppointmentById(
-                        appId,
-                        userDetails.getRole(),
-                        userDetails.getDoctorId(),
-                        userDetails.getPatientId()
-                ),
-                this.appMapper.patchDtoToAppointment(
-                        patchAppDto,
-                        this.docService,
-                        this.patService,
-                        userDetails.getRole()
-                )
+                appDtoToUpdate,
+                updatedAppDto,
+                userDetails.getRole()
         );
 
         return ResponseEntity.noContent().build(); // 204 No Content

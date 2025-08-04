@@ -4,7 +4,6 @@ import be.kdg.prog5.hcs.security.CustomUser;
 import be.kdg.prog5.hcs.service.AppointmentService;
 import be.kdg.prog5.hcs.service.PrescriptionService;
 import be.kdg.prog5.hcs.webapi.dto.PrescriptionDto;
-import be.kdg.prog5.hcs.webapi.dto.mapper.PrescriptionMapper;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.slf4j.Logger;
@@ -39,10 +38,6 @@ public class PrescriptionApiController {
      * * Service for handling appointment related operations.
      */
     private final AppointmentService appService;
-    /**
-     * * Mapper for converting between Prescription and PrescriptionDto.
-     */
-    private final PrescriptionMapper presMapper;
 
     /**
      * POST /api/prescriptions.
@@ -53,16 +48,13 @@ public class PrescriptionApiController {
      */
     @PostMapping
     @PreAuthorize("@authorizationService.canCreatePrescription(principal)")
-    public ResponseEntity<PrescriptionDto> createPrescription(@RequestBody @Valid final PrescriptionDto prescriptionDto, @AuthenticationPrincipal final CustomUser userDetails) {
+    public ResponseEntity<PrescriptionDto> createPrescription(@RequestBody @Valid final PrescriptionDto prescriptionDto,
+                                                              @AuthenticationPrincipal final CustomUser userDetails) {
         this.logger.info("Creating prescription: {}", prescriptionDto);
-        return ResponseEntity.ok(
-                this.presMapper.toPrescriptionDto(
-                        this.presService.createPrescription(
-                                this.presMapper.toPrescription(prescriptionDto, userDetails, this.appService)
-                        )
-                )
-        ); // 201 Created
 
+        return ResponseEntity.ok(
+                this.presService.createPrescription(prescriptionDto, userDetails, this.appService)
+        ); // 200 OK
     }
 
     /**
@@ -80,9 +72,14 @@ public class PrescriptionApiController {
                                                    @AuthenticationPrincipal final CustomUser userDetails) {
         this.logger.info("Updating prescription with id: {}", presId);
 
+        // Ensure the prescriptionDto has an id set to match the presId
+        prescriptionDto.setId(presId);
+
         this.presService.updatePrescription(
                 this.presService.getPrescriptionById(presId, userDetails.getRole()),
-                this.presMapper.toPrescription(prescriptionDto, userDetails, this.appService)
+                prescriptionDto,
+                userDetails,
+                this.appService
         );
 
         return ResponseEntity.noContent().build(); // 204 No Content
@@ -101,7 +98,7 @@ public class PrescriptionApiController {
         this.logger.info("Deleting prescription with id: {}", presId);
 
         this.presService.deletePrescription(
-                this.presService.getPrescriptionById(presId, userDetails.getRole())
+                this.presService.getPrescriptionEntityById(presId, userDetails.getRole())
         );
 
         return ResponseEntity.noContent().build(); // 204 No Content

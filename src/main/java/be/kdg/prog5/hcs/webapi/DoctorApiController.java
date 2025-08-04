@@ -6,7 +6,6 @@ import be.kdg.prog5.hcs.security.CustomUser;
 import be.kdg.prog5.hcs.service.DoctorService;
 import be.kdg.prog5.hcs.webapi.dto.DoctorDto;
 import be.kdg.prog5.hcs.webapi.dto.PatchDoctorDto;
-import be.kdg.prog5.hcs.webapi.dto.mapper.DoctorMapper;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.slf4j.Logger;
@@ -39,10 +38,6 @@ public class DoctorApiController {
      * Service for handling doctor related operations.
      */
     private final DoctorService doctorService;
-    /**
-     * Mapper for converting between Doctor and DoctorDto.
-     */
-    private final DoctorMapper doctorMapper;
 
     /**
      * GET /api/doctors.
@@ -68,13 +63,11 @@ public class DoctorApiController {
             doctorId = userDetails.getDoctorId();
         }
 
-        final List<DoctorDto> doctors = this.doctorService
-                .getAllDoctors(
-                        role,
-                        doctorId
-                ).stream()
-                .map(this.doctorMapper::toDoctorDto)
-                .toList();
+        // Fetch all doctors based on the user's role and doctorId
+        // admin can see all doctors,
+        // doctor can see their own,
+        // patient/guest can see all doctors
+        final List<DoctorDto> doctors = this.doctorService.getAllDoctors(role, doctorId);
 
         if (doctors.isEmpty()) {
             body = ResponseEntity.noContent().build(); // 204 No Content
@@ -97,9 +90,7 @@ public class DoctorApiController {
     public ResponseEntity<DoctorDto> getDoctor(@PathVariable("id") final Integer docId, @AuthenticationPrincipal final CustomUser userDetails) {
         this.logger.info("GET /api/doctor");
         return ResponseEntity.ok(
-                this.doctorMapper.toDoctorDto(
-                        this.doctorService.getDoctorById(docId, userDetails.getRole())
-                )
+                this.doctorService.getDoctorById(docId, userDetails.getRole())
         );
     }
 
@@ -113,12 +104,9 @@ public class DoctorApiController {
     @PreAuthorize("@authorizationService.canCreateDoctor(principal)")
     public ResponseEntity<DoctorDto> createDoctor(@RequestBody @Valid final DoctorDto doctorDto) {
         this.logger.info("POST /api/doctor");
+
         return ResponseEntity.status(HttpStatus.CREATED).body(
-                this.doctorMapper.toDoctorDto(
-                        this.doctorService.createDoctor(
-                                this.doctorMapper.toDoctor(doctorDto)
-                        )
-                )
+                this.doctorService.createDoctor(doctorDto)
         );
     }
 
@@ -137,9 +125,11 @@ public class DoctorApiController {
                                              @AuthenticationPrincipal final CustomUser userDetails) {
         this.logger.info("PATCH /api/doctor");
 
+        final DoctorDto docDtoToUpdate = this.doctorService.getDoctorById(docId, userDetails.getRole());
+
         this.doctorService.updateDoctor(
-                this.doctorService.getDoctorById(docId, userDetails.getRole()),
-                this.doctorMapper.patchDtoToDoctor(patchDoctorDto)
+                docDtoToUpdate,
+                patchDoctorDto
         );
 
         return ResponseEntity.noContent().build();
@@ -158,8 +148,7 @@ public class DoctorApiController {
         this.logger.info("DELETE /api/doctor");
 
         this.doctorService.deleteDoctor(
-                this.doctorService.getDoctorById(docId, userDetails.getRole()
-                )
+                this.doctorService.getDoctorEntityById(docId, userDetails.getRole())
         );
 
         return ResponseEntity.noContent().build();

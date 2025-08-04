@@ -7,7 +7,6 @@ import be.kdg.prog5.hcs.security.CustomUser;
 import be.kdg.prog5.hcs.service.AppointmentService;
 import be.kdg.prog5.hcs.service.PatientService;
 import be.kdg.prog5.hcs.webapi.dto.PatientDto;
-import be.kdg.prog5.hcs.webapi.dto.mapper.PatientMapper;
 import lombok.AllArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -41,10 +40,6 @@ public class PatientController {
      */
     private final AppointmentService appService;
     /**
-     * Mapper for converting between Patient and PatientDto.
-     */
-    private final PatientMapper patMapper;
-    /**
      *  Constant for the patient page view name.
      */
     private static final String PATIENT = "patient";
@@ -65,7 +60,7 @@ public class PatientController {
     ) {
         this.logger.info("Getting patient page for patient with id {}", patId);
 
-        final Patient patient = this.patService.getPatientById(patId, userDetails.getRole());
+        final Patient patient = this.patService.getPatientEntityById(patId, userDetails.getRole());
         final List<Appointment> appointments = this.appService.getAllAppointmentForPatient(patient);
 
         this.logger.info("Found patient {} with {} appointments", patient, appointments.size());
@@ -88,7 +83,7 @@ public class PatientController {
     public ModelAndView getAllPatientsPage(@AuthenticationPrincipal final CustomUser userDetails) {
         this.logger.info("Getting all patients page");
 
-        final List<Patient> patients = this.patService.getAllPatients(userDetails.getRole(), userDetails.getPatientId());
+        final List<Patient> patients = this.patService.getAllPatientsEntities(userDetails.getRole(), userDetails.getPatientId());
 
         this.logger.info("Found {} patients", patients.size());
         this.logger.debug("Patients: {}", patients);
@@ -123,7 +118,7 @@ public class PatientController {
     @PreAuthorize("@authorizationService.canCreatePatient(principal)")
     public String createPatient(@ModelAttribute final PatientDto patient) {
         this.logger.info("Creating patient: {}", patient);
-        this.patService.createPatient(this.patMapper.toPatient(patient));
+        this.patService.createPatient(patient);
         return "redirect:/patients"; // or wherever you want after saving
     }
 

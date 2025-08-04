@@ -45,7 +45,7 @@ public class AppointmentController {
             @AuthenticationPrincipal final CustomUser userDetails) {
         this.logger.info("Called appointment page with id {}", appId);
 
-        final Appointment appointment = this.appService.getAppointmentById(
+        final Appointment appointment = this.appService.getAppointmentEntityById(
                 appId,
                 userDetails.getRole(),
                 userDetails.getDoctorId(),

@@ -86,6 +86,6 @@ public interface PrescriptionMapper {
      */
     @Named(APP_MAPPER_ID)
     default Appointment mapAppointment(final Integer appId, @Context final CustomUser userDetails, @Context final AppointmentService service) {
-        return service.getAppointmentById(appId, userDetails.getRole(), userDetails.getDoctorId(), userDetails.getPatientId());
+        return service.getAppointmentEntityById(appId, userDetails.getRole(), userDetails.getDoctorId(), userDetails.getPatientId());
     }
 }

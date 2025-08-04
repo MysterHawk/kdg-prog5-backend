@@ -13,19 +13,19 @@ import org.mapstruct.Mapping;
 @Mapper(componentModel = SPRING)
 public interface PatientMapper {
     /**
-     * * Constant for the appointments' field in DoctorDto and Doctor.
+     * * Constant for the appointments' field in PatientDto and Patient.
      */
     String APPOINTMENTS = "appointments";
     /**
-     * * Constant for the birthDate field in DoctorDto and Doctor.
+     * * Constant for the birthDate field in PatientDto and Patient.
      */
     String BIRTH_DATE = "birthDate";
     /**
-     * * Constant for the date format used in DoctorDto and Doctor.
+     * * Constant for the date format used in PatientDto and Patient.
      */
     String DATE_FORMAT = "yyyy-MM-dd";
     /**
-     * * Constant for the gender field in DoctorDto and Doctor.
+     * * Constant for the gender field in PatientDto and Patient.
      */
     String GENDER = "gender";
 

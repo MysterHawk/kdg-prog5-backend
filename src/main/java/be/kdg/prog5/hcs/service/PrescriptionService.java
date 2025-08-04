@@ -8,6 +8,9 @@ import be.kdg.prog5.hcs.domain.exception.ConflictException;
 import be.kdg.prog5.hcs.domain.exception.NotFoundException;
 import be.kdg.prog5.hcs.repository.AppointmentRepository;
 import be.kdg.prog5.hcs.repository.PrescriptionRepository;
+import be.kdg.prog5.hcs.security.CustomUser;
+import be.kdg.prog5.hcs.webapi.dto.PrescriptionDto;
+import be.kdg.prog5.hcs.webapi.dto.mapper.PrescriptionMapper;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import org.slf4j.Logger;
@@ -35,6 +38,11 @@ public class PrescriptionService {
      * Repository for appointments.
      */
     private final AppointmentRepository appRepo;
+
+    /**
+     * * Mapper for converting between Prescription and PrescriptionDto.
+     */
+    private final PrescriptionMapper presMapper;
 
     /**
      * Checks if a prescription already exists in the database.
@@ -67,27 +75,49 @@ public class PrescriptionService {
     /**
      * Creates a new prescription.
      *
-     * @param prescription - prescription to create
+     * @param presDto     - prescription dto to create
+     * @param userDetails - user details of the user creating the prescription
+     * @param appService  - appointment service to get the appointment for the prescription
      * @return created prescription
      */
-    public Prescription createPrescription(@NotNull final Prescription prescription) {
-        this.logger.info("Adding prescription: {}", prescription);
+    public PrescriptionDto createPrescription(@NotNull final PrescriptionDto presDto,
+                                              @NotNull final CustomUser userDetails,
+                                              @NotNull final AppointmentService appService) {
+        this.logger.info("Adding prescription: {}", presDto);
+
+        // convert DTO to entity
+        final Prescription prescription = this.presMapper.toPrescription(presDto, userDetails, appService);
 
         // check if the prescription already exists for the same appointment
         this.checkDuplicateNewPrescription(prescription);
 
-        return this.presRepo.save(prescription);
+        return this.presMapper.toPrescriptionDto(
+                this.presRepo.save(prescription)
+        );
     }
 
     /**
-     * Gets a prescription by id.
+     * Gets a prescription dto by id.
      *
      * @param presId - id of the prescription to get
      * @param role   - role of the user requesting the prescription
      * @return prescription with the given id
      */
-    public Prescription getPrescriptionById(@NotNull final Integer presId, @NotNull final UserRole role) {
+    public PrescriptionDto getPrescriptionById(@NotNull final Integer presId, @NotNull final UserRole role) {
         this.logger.info("Getting prescription by id: {}", presId);
+        return this.presMapper.toPrescriptionDto(
+                this.getPrescriptionByRole(presId, role)
+        );
+    }
+
+    /**
+     * Gets a prescription entity by id.
+     *
+     * @param presId - id of the prescription to get
+     * @param role   - role of the user requesting the prescription
+     * @return prescription with the given id
+     */
+    public Prescription getPrescriptionEntityById(@NotNull final Integer presId, @NotNull final UserRole role) {
         return this.getPrescriptionByRole(presId, role);
     }
 
@@ -140,11 +170,20 @@ public class PrescriptionService {
     /**
      * Updates a prescription.
      *
-     * @param oldPres     - prescription to update
-     * @param updatedPres - updated prescription data
+     * @param oldPresDto     - the old prescription data
+     * @param updatedPresDto - the updated prescription data
+     * @param userDetails    - user details of the user updating the prescription
+     * @param appService     - appointment service to get the appointment for the prescription
      */
-    public void updatePrescription(@NotNull final Prescription oldPres, @NotNull final Prescription updatedPres) {
-        this.logger.info("Updating prescription: {}", updatedPres);
+    public void updatePrescription(@NotNull final PrescriptionDto oldPresDto,
+                                   @NotNull final PrescriptionDto updatedPresDto,
+                                   @NotNull final CustomUser userDetails,
+                                   @NotNull final AppointmentService appService) {
+        this.logger.info("Updating prescription: {}", updatedPresDto);
+
+        // convert DTOs to entities
+        final Prescription oldPres = this.presMapper.toPrescription(oldPresDto, userDetails, appService);
+        final Prescription updatedPres = this.presMapper.toPrescription(updatedPresDto, userDetails, appService);
 
         // check if another prescription with the same data already exists
         this.checkDuplicateExistingPrescription(updatedPres);

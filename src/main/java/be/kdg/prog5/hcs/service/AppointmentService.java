@@ -11,9 +11,13 @@ import be.kdg.prog5.hcs.domain.exception.NotFoundException;
 import be.kdg.prog5.hcs.repository.AppointmentRepository;
 import be.kdg.prog5.hcs.utils.UpdateUtils;
 import be.kdg.prog5.hcs.webapi.dto.AdminNewAppointmentDto;
+import be.kdg.prog5.hcs.webapi.dto.AppointmentDto;
 import be.kdg.prog5.hcs.webapi.dto.DoctorNewAppointmentDto;
+import be.kdg.prog5.hcs.webapi.dto.PatchAppointmentDto;
 import be.kdg.prog5.hcs.webapi.dto.PatientNewAppointmentDto;
 import be.kdg.prog5.hcs.webapi.dto.mapper.AppointmentMapper;
+import be.kdg.prog5.hcs.webapi.dto.mapper.DoctorMapper;
+import be.kdg.prog5.hcs.webapi.dto.mapper.PatientMapper;
 import jakarta.transaction.Transactional;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -40,17 +44,27 @@ public class AppointmentService {
     private final AppointmentRepository appRepo;
 
     /**
-     *  AppointmentMapper for converting between Appointment and DTOs.
+     * AppointmentMapper for converting between Appointment and DTOs.
      */
     private final AppointmentMapper appMapper;
 
     /**
-     *  Service for handling patient-related operations.
+     * PatientMapper for converting between Patient and PatientDto.
+     */
+    private final PatientMapper patMapper;
+
+    /**
+     * DoctorMapper for converting between Doctor and DoctorDto.
+     */
+    private final DoctorMapper docMapper;
+
+    /**
+     * Service for handling patient-related operations.
      */
     private final PatientService patService;
 
     /**
-     *  Service for handling doctor-related operations.
+     * Service for handling doctor-related operations.
      */
     private final DoctorService docService;
 
@@ -99,7 +113,7 @@ public class AppointmentService {
     }
 
     /**
-     * Function to get an appointment by id.
+     * Function to get an appointmentDto by id.
      *
      * @param appointmentId - the appointment id
      * @param role          - the user role
@@ -108,10 +122,10 @@ public class AppointmentService {
      * @return the appointment with the given id
      */
     @Transactional
-    public Appointment getAppointmentById(@NotNull final Integer appointmentId,
-                                          @NotNull final UserRole role,
-                                          final Integer doctorId,
-                                          final Integer patientId
+    public AppointmentDto getAppointmentById(@NotNull final Integer appointmentId,
+                                             @NotNull final UserRole role,
+                                             final Integer doctorId,
+                                             final Integer patientId
     ) {
         this.logger.info("Getting appointment with id: {}", appointmentId);
 
@@ -123,6 +137,31 @@ public class AppointmentService {
         }
 
         this.logger.debug("Appointment: {}", appointment);
+        return this.appMapper.toAppointmentDto(appointment);
+    }
+
+    /**
+     * Function to get an appointment entity by id.
+     *
+     * @param appointmentId - the appointment id
+     * @param role          - the user role
+     * @param doctorId      - the doctor id
+     * @param patientId     - the patient id
+     * @return the appointment with the given id
+     */
+    @Transactional
+    public Appointment getAppointmentEntityById(@NotNull final Integer appointmentId,
+                                                @NotNull final UserRole role,
+                                                final Integer doctorId,
+                                                final Integer patientId
+    ) {
+        final Appointment appointment = this.findAppointmentByUserRole(appointmentId, role, doctorId, patientId);
+
+        // Force the loading of the prescriptions collection while the session is still open
+        if (appointment.getPrescriptions() != null) { // Avoid NPE
+            this.logger.info("prescriptions size {}", appointment.getPrescriptions().size());
+        }
+
         return appointment;
     }
 
@@ -169,7 +208,7 @@ public class AppointmentService {
     }
 
     /**
-     * Finds all appointments by the given search term and user role.
+     * Finds all appointmentsDto by the given search term and user role.
      *
      * @param searchTerm the search term
      * @param role       - the role of the user
@@ -178,22 +217,24 @@ public class AppointmentService {
      * @return the list of appointments
      */
     @Transactional
-    public List<Appointment> searchAppointments(@NotNull final String searchTerm,
-                                                @NotNull final UserRole role,
-                                                final Integer doctorId,
-                                                final Integer patientId
+    public List<AppointmentDto> searchAppointments(@NotNull final String searchTerm,
+                                                   @NotNull final UserRole role,
+                                                   final Integer doctorId,
+                                                   final Integer patientId
     ) {
         this.logger.info("searching all appointments");
 
         // If the search term is empty, we use a wildcard to remove the filters
         final String searchParameter = searchTerm.isEmpty() ? "%" : searchTerm;
 
-        final List<Appointment> appointments = this.searchAppointmentsByRole(
-                searchParameter,
-                role,
-                doctorId,
-                patientId
-        );
+        final List<AppointmentDto> appointments = this.searchAppointmentsByRole(
+                        searchParameter,
+                        role,
+                        doctorId,
+                        patientId
+                ).stream()
+                .map(this.appMapper::toAppointmentDto)
+                .toList();
 
         this.logger.info("Searching appointments with term: {}", searchParameter);
         this.logger.info("Found n.{} appointments", appointments.size());
@@ -271,12 +312,12 @@ public class AppointmentService {
     /**
      * Creates an appointment as a doctor for a specific patient.
      *
-     * @param dto the appointment DTO
+     * @param dto      the appointment DTO
      * @param doctorId the ID of the authenticated doctor
      * @return the created appointment
      */
-    public Appointment createAppointmentAsDoctor(final DoctorNewAppointmentDto dto,
-                                                 final Integer doctorId) {
+    public AppointmentDto createAppointmentAsDoctor(final DoctorNewAppointmentDto dto,
+                                                    final Integer doctorId) {
         this.logger.info("Creating appointment as doctor {} for patient {}",
                 doctorId, dto.getPatientId());
 
@@ -289,12 +330,12 @@ public class AppointmentService {
     /**
      * Creates an appointment as a patient with a specific doctor.
      *
-     * @param dto the appointment DTO
+     * @param dto       the appointment DTO
      * @param patientId the ID of the authenticated patient
      * @return the created appointment
      */
-    public Appointment createAppointmentAsPatient(final PatientNewAppointmentDto dto,
-                                                  final Integer patientId) {
+    public AppointmentDto createAppointmentAsPatient(final PatientNewAppointmentDto dto,
+                                                     final Integer patientId) {
         this.logger.info("Creating appointment as patient {} with doctor {}",
                 patientId, dto.getDoctorId());
 
@@ -310,7 +351,7 @@ public class AppointmentService {
      * @param dto the appointment DTO
      * @return the created appointment
      */
-    public Appointment createAppointmentAsAdmin(final AdminNewAppointmentDto dto) {
+    public AppointmentDto createAppointmentAsAdmin(final AdminNewAppointmentDto dto) {
         this.logger.info("Creating appointment as admin between doctor {} and patient {}",
                 dto.getDoctorId(), dto.getPatientId());
 
@@ -326,9 +367,13 @@ public class AppointmentService {
      * @param appointment the appointment to create
      * @return the created appointment
      */
-    private Appointment createAppointment(final Appointment appointment) {
+    private AppointmentDto createAppointment(final Appointment appointment) {
+        // check for duplicate appointments
         this.checkNewAppointmentDuplicate(appointment);
-        return this.appRepo.save(appointment);
+
+        return this.appMapper.toAppointmentDto(
+                this.appRepo.save(appointment)
+        );
     }
 
     /**
@@ -362,12 +407,19 @@ public class AppointmentService {
     /**
      * Function to update an appointment.
      *
-     * @param oldApp     the appointment to update
-     * @param updatedApp the appointment with the new data
+     * @param oldAppDto     the AppointmentDto to update
+     * @param updatedAppDto the PatchAppointmentDto with the new data
+     * @param role          the role of the user that is updating the appointment
      */
     @Transactional
-    public void updateAppointment(@NotNull final Appointment oldApp, @NotNull final Appointment updatedApp) {
-        this.logger.info("Updating appointment with id: {}", oldApp.getId());
+    public void updateAppointment(@NotNull final AppointmentDto oldAppDto,
+                                  @NotNull final PatchAppointmentDto updatedAppDto,
+                                  final UserRole role) {
+        this.logger.info("Updating appointment with id: {}", oldAppDto.getId());
+
+        // convert the DTOs to Appointment entities
+        final Appointment oldApp = this.appMapper.toAppointment(oldAppDto);
+        final Appointment updatedApp = this.appMapper.patchDtoToAppointment(updatedAppDto, this.docService, this.patService, role);
 
         // check if another appointment with the same data exists already
         // this problem only occurs if the appointment is full (has all fields filled)
