@@ -675,6 +675,33 @@ Instructions for testing the application didn't change. Refer to the readme "How
 ### Test report for CI Pipeline:
 [Test Report](https://gitlab.com/kdg-ti/programming-5/projects-24-25/acs201/antonio.gagliarducci/spring-backend/-/pipelines/1968409705/test_report?job_name=test)
 
+## PMD Static Code Analysis
+
+This project uses [PMD](https://pmd.github.io) for static code analysis to enforce coding standards and detect potential bugs.
+
+There are two Gradle tasks available for PMD:
+
+- `pmdMain`: Analyzes the main source code.
+- `pmdTest`: Analyzes the test source code.
+
+### Running PMD
+
+You can run PMD tasks via Gradle:
+
+- On Linux/macOS/*BSD:
+```bash
+./gradlew pmdMain    # Run PMD analysis on main source code
+./gradlew pmdTest    # Run PMD analysis on test code
+```
+
+- On Windows (Command Prompt or PowerShell):
+
+```powershell
+.\gradlew.bat pmdMain    # Run PMD analysis on main source code
+.\gradlew.bat pmdTest    # Run PMD analysis on test code
+```
+
+
 ## Requirements:
 
 - Java 21
