@@ -37,7 +37,7 @@
 
     <rule ref="category/java/bestpractices.xml/UnitTestShouldIncludeAssert">
         <properties>
-            <property name="extraAssertMethodNames" value="andExpect, andExpectAll"/>
+            <property name="extraAssertMethodNames" value="andExpect, andExpectAll, verify"/>
         </properties>
     </rule>
 
