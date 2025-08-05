@@ -651,7 +651,7 @@ Instructions for testing the application didn't change. Refer to the readme "How
 
 ![summary of the code coverage](img/cc.png)
 
-### Test added
+### Test added:
 
 - MVC integration tests:
   - `controller/PatientControllerTest`
@@ -660,6 +660,17 @@ Instructions for testing the application didn't change. Refer to the readme "How
   - `webapi/DoctorApiControllerTest`
   - `webapi/PatientApiControllerTest`
   - `webapi/PrescriptionApiControllerTest`
+
+## Week 10:
+
+Instructions for testing the application didn't change. Refer to the readme "How to test" section.
+
+### Test added:
+
+- Mocking/'verify' tests:
+  - `webapi/DoctorApiControllerUnitTest`
+  - `service/DoctorServiceUnitTest`
+  - `service/PatientServiceUnitTest`
 
 ## Requirements:
 
