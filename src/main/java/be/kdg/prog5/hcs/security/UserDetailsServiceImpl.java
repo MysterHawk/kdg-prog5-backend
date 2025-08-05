@@ -1,14 +1,10 @@
 package be.kdg.prog5.hcs.security;
 
-import java.util.HashSet;
-import java.util.Set;
 import be.kdg.prog5.hcs.domain.User;
 import be.kdg.prog5.hcs.repository.UserRepository;
 import lombok.AllArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -43,14 +39,10 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         final User user = this.userRepository.findByUsername(username)
                 .orElseThrow(() -> new UsernameNotFoundException("No user found with username: " + username));
 
-        final Set<GrantedAuthority> authorities = new HashSet<>();
-        authorities.add(new SimpleGrantedAuthority("ROLE_" + user.getRole().name()));
-
         final Integer doctorId = (user.getDoctor() != null) ? user.getDoctor().getId() : null;
         final Integer patientId = (user.getPatient() != null) ? user.getPatient().getId() : null;
 
         this.logger.info("User found: {}", user);
-        this.logger.info("Authorities: {}", authorities);
         this.logger.info("Doctor ID: {}", doctorId);
         this.logger.info("Patient ID: {}", patientId);
 
@@ -58,7 +50,6 @@ public class UserDetailsServiceImpl implements UserDetailsService {
                 user.getId(),
                 user.getUsername(),
                 user.getPassword(),
-                authorities,
                 patientId,
                 doctorId,
                 user.getRole()

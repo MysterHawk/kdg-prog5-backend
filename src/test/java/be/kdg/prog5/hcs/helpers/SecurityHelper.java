@@ -9,15 +9,10 @@ import be.kdg.prog5.hcs.repository.UserRepository;
 import be.kdg.prog5.hcs.security.CustomUser;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Component;
-
-import java.util.HashSet;
-import java.util.Set;
 
 /**
  * Helper class for security-related operations.
@@ -44,10 +39,6 @@ public class SecurityHelper {
 
     private CustomUser extractPrincipal(final Authentication authentication) {
         return (CustomUser) authentication.getPrincipal();
-    }
-
-    private UserRole getUserRole(final User user) {
-        return user.getRole();
     }
 
     private Doctor getDoctorFromUser(final User user) {
@@ -124,9 +115,6 @@ public class SecurityHelper {
      * @return a CustomUser object based on the provided User
      */
     private CustomUser createCustomUser(final User user) {
-        final Set<GrantedAuthority> authorities = new HashSet<>();
-        authorities.add(new SimpleGrantedAuthority("ROLE_" + getUserRole(user).name()));
-
         final Integer doctorId = (getDoctorFromUser(user) != null) ? getDoctorFromUser(user).getId() : null;
         final Integer patientId = (getPatientFromUser(user) != null) ? getPatientFromUser(user).getId() : null;
 
@@ -134,7 +122,6 @@ public class SecurityHelper {
                 user.getId(),
                 user.getUsername(),
                 user.getPassword(),
-                authorities,
                 patientId,
                 doctorId,
                 user.getRole()

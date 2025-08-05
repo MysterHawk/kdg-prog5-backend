@@ -1,11 +1,11 @@
 package be.kdg.prog5.hcs.security;
 
 import java.io.Serial;
-import java.util.Collection;
+import java.util.List;
 import be.kdg.prog5.hcs.domain.enums.UserRole;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
-import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;
 
 /**
@@ -41,7 +41,6 @@ public class CustomUser extends User {
      * @param userId      the unique identifier for the user
      * @param username    the username of the user
      * @param password    the password of the user
-     * @param authorities the authorities granted to the user
      * @param patId   the identifier for the patient, if applicable
      * @param docId    the identifier for the doctor, if applicable
      * @param userRole        the role of the user in the system
@@ -50,11 +49,10 @@ public class CustomUser extends User {
     public CustomUser(final Integer userId,
                       final String username,
                       final String password,
-                      final Collection<? extends GrantedAuthority> authorities,
                       final Integer patId,
                       final Integer docId,
                       final UserRole userRole) {
-        super(username, password, authorities);
+        super(username, password, List.of(new SimpleGrantedAuthority("ROLE_" + userRole.toString())));
         this.id = userId;
         this.patientId = patId;
         this.doctorId = docId;
