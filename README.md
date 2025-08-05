@@ -672,6 +672,9 @@ Instructions for testing the application didn't change. Refer to the readme "How
   - `service/DoctorServiceUnitTest`
   - `service/PatientServiceUnitTest`
 
+### Test report for CI Pipeline:
+[Test Report](https://gitlab.com/kdg-ti/programming-5/projects-24-25/acs201/antonio.gagliarducci/spring-backend/-/pipelines/1968409705/test_report?job_name=test)
+
 ## Requirements:
 
 - Java 21
