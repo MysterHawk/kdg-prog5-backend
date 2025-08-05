@@ -210,7 +210,7 @@ public class PatientService {
     /**
      * Updates a patient.
      *
-     * @param oldPatientDto     - The patientDto to update.
+     * @param oldPatient     - The patient to update.
      * @param updatedPatientDto - The patientDto with the new data.
      */
     // update a patient using a patch method

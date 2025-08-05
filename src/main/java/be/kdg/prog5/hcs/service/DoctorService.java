@@ -95,10 +95,10 @@ public class DoctorService {
      * @return The doctor with the given id.
      * @throws IllegalArgumentException - If the role is a doctor and the doctorId is null.
      */
-    private List<Doctor> getDoctorsByRole(final UserRole role, final Integer doctorId) {
+    private List<Doctor> getDoctorsByRole(@NotNull final UserRole role, final Integer doctorId) {
         this.logger.info("Getting all doctors for role {}", role);
         final List<Doctor> result;
-        if (role != null && role.isDoctor()) {
+        if (role.isDoctor()) {
             if (doctorId == null) {
                 throw new IllegalArgumentException("doctorId cannot be null");
             }
