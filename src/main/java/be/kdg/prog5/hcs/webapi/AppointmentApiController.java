@@ -1,6 +1,7 @@
 package be.kdg.prog5.hcs.webapi;
 
 import java.util.List;
+import be.kdg.prog5.hcs.domain.enums.UserRole;
 import be.kdg.prog5.hcs.security.CustomUser;
 import be.kdg.prog5.hcs.service.AppointmentService;
 import be.kdg.prog5.hcs.webapi.dto.AdminNewAppointmentDto;
@@ -16,6 +17,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -41,6 +43,35 @@ public class AppointmentApiController {
      * Service for handling appointment-related operations.
      */
     private final AppointmentService appService;
+
+    /**
+     * GET /api/appointments/client.
+     *
+     * @param searchTerm the search term to filter the appointments
+     * @return the list of appointments for the client
+     */
+    @GetMapping("/client")
+    @CrossOrigin(origins = "http://localhost:8080")
+    public ResponseEntity<List<AppointmentDto>> getAllAppointmentsForClient(
+            @RequestParam(value = "searchTerm", required = false, defaultValue = "") final String searchTerm) {
+        final ResponseEntity<List<AppointmentDto>> body;
+
+        final List<AppointmentDto> appointments = this.appService
+                .searchAppointments(
+                        searchTerm,
+                        UserRole.ADMIN,
+                        0,
+                        0
+                );
+
+        if (appointments.isEmpty()) {
+            body = ResponseEntity.noContent().build(); // 204 No Content
+        } else {
+            body = ResponseEntity.ok(appointments); // 200 OK
+        }
+
+        return body;
+    }
 
     /**
      * GET /api/appointments.
@@ -180,11 +211,25 @@ public class AppointmentApiController {
     }
 
     /**
+     * POST /api/appointments/client - Creates an appointment for an external client.
+     *
+     * @param dto         the new appointment to create
+     * @return a response entity with the created appointment
+     */
+    @PostMapping("/client")
+    @CrossOrigin(origins = "http://localhost:8080")
+    public ResponseEntity<AppointmentDto> createAppointmentForClient(
+            @RequestBody @Valid final AdminNewAppointmentDto dto) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(this.appService.createAppointmentAsAdmin(dto));
+    }
+
+    /**
      * PATCH /api/appointments/{id}.
      *
-     * @param appId       the id of the appointment to update
+     * @param appId         the id of the appointment to update
      * @param updatedAppDto the appointment to update
-     * @param userDetails the user details of the authenticated user
+     * @param userDetails   the user details of the authenticated user
      * @return a response entity with no content
      */
     @PatchMapping("/{id}")
