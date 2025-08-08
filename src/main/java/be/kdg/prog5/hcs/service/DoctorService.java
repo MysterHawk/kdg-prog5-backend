@@ -153,7 +153,7 @@ public class DoctorService {
      */
     private Doctor getDoctorByRole(@NotNull final Integer docId, @NotNull final UserRole role) {
         if (role.isPatient() || role.isDoctor() || role.isAdmin()) {
-            return this.docRepo.findById(docId).orElseThrow(() -> NotFoundException.forPatient(docId));
+            return this.docRepo.findById(docId).orElseThrow(() -> NotFoundException.forDoctor(docId));
         } else {
             throw new IllegalArgumentException("Other roles still not implemented in getDoctorById");
         }
