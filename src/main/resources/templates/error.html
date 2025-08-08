@@ -1,32 +1,39 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
+  <head>
     <meta th:replace="~{fragments/head :: head}" />
     <title>General error</title>
-</head>
-<body>
+  </head>
+  <body>
+    <!-- Insert Navbar -->
+    <div th:replace="~{fragments/navbar :: navbar}">&nbsp;</div>
 
-<!-- Insert Navbar -->
-<div th:replace="~{fragments/navbar :: navbar}">&nbsp;</div>
-
-<!-- Insert Main -->
-<div th:replace="~{fragments/main :: main}">
-    <section>
+    <!-- Insert Main -->
+    <div th:replace="~{fragments/main :: main}">
+      <section>
         <h1>💥 The platform encountered an error!</h1>
         <p>Please try again later</p>
 
         <!-- Add error info -->
-        <div style="background-color: #fee; padding: 10px; margin-top: 20px;">
-            <h3>Error details (for debugging):</h3>
-            <p><strong>Message:</strong> <span th:text="${errorMessage}">No message</span></p>
-            <p><strong>Cause:</strong> <span th:text="${errorCause}">No cause</span></p>
-            <pre th:text="${stackTrace}" style="white-space: pre-wrap; font-size: 0.8em;"></pre>
+        <div style="background-color: #fee; padding: 10px; margin-top: 20px">
+          <h3>Error details (for debugging):</h3>
+          <p>
+            <strong>Message:</strong> <span th:text="${errorMessage}"
+            >No message</span>
+          </p>
+          <p>
+            <strong>Cause:</strong> <span th:text="${errorCause}"
+            >No cause</span>
+          </p>
+          <pre
+            th:text="${stackTrace}"
+            style="white-space: pre-wrap; font-size: 0.8em"
+          ></pre>
         </div>
-    </section>
-</div>
+      </section>
+    </div>
 
-<!-- Insert Footer -->
-<div th:replace="~{fragments/footer :: footer}">&nbsp;</div>
-
-</body>
+    <!-- Insert Footer -->
+    <div th:replace="~{fragments/footer :: footer}">&nbsp;</div>
+  </body>
 </html>

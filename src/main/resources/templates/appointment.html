@@ -1,69 +1,72 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
+  <head>
     <meta th:replace="~{fragments/head :: head}" />
     <title>Appointment Details</title>
-</head>
-<body>
+  </head>
+  <body>
+    <!-- Insert Navbar -->
+    <div th:replace="~{fragments/navbar :: navbar}">&nbsp;</div>
 
-<!-- Insert Navbar -->
-<div th:replace="~{fragments/navbar :: navbar}">&nbsp;</div>
-
-<!-- Insert Main -->
-<div th:replace="~{fragments/main :: main}">
-    <section>
+    <!-- Insert Main -->
+    <div th:replace="~{fragments/main :: main}">
+      <section>
         <h1>📄 Appointment Details</h1>
         <p>Information about the appointment and associated prescriptions</p>
 
         <!-- Appointment info -->
         <table class="table table-bordered">
-            <thead>
+          <thead>
             <tr>
-                <th>Appointment ID</th>
-                <th>Doctor</th>
-                <th>Patient</th>
-                <th>Date of Appointment</th>
+              <th>Appointment ID</th>
+              <th>Doctor</th>
+              <th>Patient</th>
+              <th>Date of Appointment</th>
             </tr>
-            </thead>
-            <tbody>
+          </thead>
+          <tbody>
             <tr>
-                <td th:text="${appointment.id}">ID</td>
-                <td th:text="${appointment.doctor.name + ' ' + appointment.doctor.surname}">Doctor Name</td>
-                <td th:text="${appointment.patient.name + ' ' + appointment.patient.surname}">Patient Name</td>
-                <td th:text="${#temporals.format(appointment.dateAppointment, 'dd-MM-yyyy HH:mm')}">Date</td>
+              <td th:text="${appointment.id}">ID</td>
+              <td th:text="${appointment.doctor.name + ' ' + appointment.doctor.surname}">
+                Doctor Name
+              </td>
+              <td th:text="${appointment.patient.name + ' ' + appointment.patient.surname}">
+                Patient Name
+              </td>
+              <td th:text="${#temporals.format(appointment.dateAppointment, 'dd-MM-yyyy HH:mm')}">
+                Date
+              </td>
             </tr>
-            </tbody>
+          </tbody>
         </table>
 
         <h2>💊 Prescriptions</h2>
 
         <!-- Prescription list -->
         <table class="table table-bordered">
-            <thead>
+          <thead>
             <tr>
-                <th>Prescription ID</th>
-                <th>Name</th>
-                <th>Quantity</th>
-                <th>Description</th>
-                <th>Type</th>
+              <th>Prescription ID</th>
+              <th>Name</th>
+              <th>Quantity</th>
+              <th>Description</th>
+              <th>Type</th>
             </tr>
-            </thead>
-            <tbody>
+          </thead>
+          <tbody>
             <tr th:each="prescription : ${appointment.prescriptions}">
-                <td th:text="${prescription.id}">ID</td>
-                <td th:text="${prescription.name}">Name</td>
-                <td th:text="${prescription.quantity}">Quantity</td>
-                <td th:text="${prescription.description}">Description</td>
-                <td th:text="${prescription.prescriptionType}">Type</td>
+              <td th:text="${prescription.id}">ID</td>
+              <td th:text="${prescription.name}">Name</td>
+              <td th:text="${prescription.quantity}">Quantity</td>
+              <td th:text="${prescription.description}">Description</td>
+              <td th:text="${prescription.prescriptionType}">Type</td>
             </tr>
-            </tbody>
+          </tbody>
         </table>
+      </section>
+    </div>
 
-    </section>
-</div>
-
-<!-- Insert Footer -->
-<div th:replace="~{fragments/footer :: footer}">&nbsp;</div>
-
-</body>
+    <!-- Insert Footer -->
+    <div th:replace="~{fragments/footer :: footer}">&nbsp;</div>
+  </body>
 </html>

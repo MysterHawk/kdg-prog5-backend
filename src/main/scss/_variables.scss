@@ -1,0 +1,84 @@
+// --- Modern Healthcare Brand Colors ---
+$primary: #2563eb; // Modern blue - trust, professionalism
+$secondary: #64748b; // Slate gray - sophisticated neutral
+$success: #059669; // Emerald green - health, vitality
+$danger: #dc2626; // Clean red - clear warnings
+$info: #0891b2; // Cyan blue - information, search
+$warning: #d97706; // Amber - attention without alarm
+$light: #f8fafc; // Cool light gray - clean backgrounds
+$dark: #0f172a; // Deep slate - readable text
+
+// --- Custom Healthcare Theme Colors ---
+$accent: #0d9488; // Teal - medical, trust, calm
+$accent-light: #5eead4; // Light teal - hover states, highlights
+$healthcare: #1e40af; // Medical blue - headers, navigation
+$wellness: #10b981; // Fresh green - positive actions
+$background: #f1f5f9; // Very light blue-gray - clean, sterile feel
+$card-bg: #ffffff; // Pure white - clean cards
+$border-light: #e2e8f0; // Light border - subtle separation
+
+// --- Gradient Colors ---
+$gradient-primary: linear-gradient(135deg, #2563eb, #1e40af);
+$gradient-success: linear-gradient(135deg, #059669, #0d9488);
+$gradient-info: linear-gradient(135deg, #0891b2, #0e7490);
+
+// --- Typography ---
+$font-family-sans-serif:
+  "Inter",
+  "Segoe UI",
+  "Roboto",
+  "Helvetica Neue",
+  system-ui,
+  sans-serif;
+$font-size-base: 1rem;
+$font-size-sm: 0.875rem;
+$font-size-lg: 1.125rem;
+$line-height-base: 1.6;
+$font-weight-light: 300;
+$font-weight-normal: 400;
+$font-weight-medium: 500;
+$font-weight-semibold: 600;
+$font-weight-bold: 700;
+
+// --- Modern Spacing ---
+$spacer: 1rem;
+$spacers: (
+  0: 0,
+  1: $spacer * 0.25,
+  2: $spacer * 0.5,
+  3: $spacer,
+  4: $spacer * 1.5,
+  5: $spacer * 3,
+  6: $spacer * 4
+);
+
+// --- Border & Radius (Modern, Clean) ---
+$border-width: 1px;
+$border-color: $border-light;
+$border-radius: 0.75rem; // More rounded for modern feel
+$border-radius-sm: 0.5rem;
+$border-radius-lg: 1rem;
+$border-radius-xl: 1.5rem;
+
+// --- Enhanced Shadows (Depth & Modern Feel) ---
+$enable-shadows: true;
+$box-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+$box-shadow:
+  0 4px 6px -1px rgba(0, 0, 0, 0.1),
+  0 2px 4px -1px rgba(0, 0, 0, 0.06);
+$box-shadow-lg:
+  0 10px 15px -3px rgba(0, 0, 0, 0.1),
+  0 4px 6px -2px rgba(0, 0, 0, 0.05);
+$box-shadow-xl:
+  0 20px 25px -5px rgba(0, 0, 0, 0.1),
+  0 10px 10px -5px rgba(0, 0, 0, 0.04);
+
+// --- Smooth Transitions ---
+$transition-base: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+$transition-fast: all 0.1s cubic-bezier(0.4, 0, 0.2, 1);
+$transition-slow: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+// --- Interactive States ---
+$hover-opacity: 0.8;
+$focus-ring-width: 3px;
+$focus-ring-color: rgba($primary, 0.25);

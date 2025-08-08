@@ -1,66 +1,100 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta th:replace="~{fragments/head :: head}" />
-  <title>Register</title>
-</head>
-<body>
+  <head>
+    <meta th:replace="~{fragments/head :: head}" />
+    <title>Register</title>
+  </head>
+  <body>
+    <!-- Insert Navbar -->
+    <div th:replace="~{fragments/navbar :: navbar}">&nbsp;</div>
 
-<!-- Insert Navbar -->
-<div th:replace="~{fragments/navbar :: navbar}">&nbsp;</div>
+    <!-- Insert Main -->
+    <div th:replace="~{fragments/main :: main}">
+      <section>
+        <h1 class="display-4">Register</h1>
+        <form th:action="@{/register}" method="POST">
+          <div class="form-group">
+            <label for="name" class="form-label">First Name</label>
+            <input
+              type="text"
+              class="form-control"
+              id="name"
+              name="name"
+              required
+            />
+          </div>
 
-<!-- Insert Main -->
-<div th:replace="~{fragments/main :: main}">
-  <section>
-    <h1 class="display-4">Register</h1>
-    <form th:action="@{/register}" method="POST">
-      <div class="form-group">
-        <label for="name" class="form-label">First Name</label>
-        <input type="text" class="form-control" id="name" name="name" required />
-      </div>
+          <div class="form-group">
+            <label for="surname" class="form-label">Surname</label>
+            <input
+              type="text"
+              class="form-control"
+              id="surname"
+              name="surname"
+              required
+            />
+          </div>
 
-      <div class="form-group">
-        <label for="surname" class="form-label">Surname</label>
-        <input type="text" class="form-control" id="surname" name="surname" required />
-      </div>
+          <div class="form-group">
+            <label for="email" class="form-label">Email</label>
+            <input
+              type="email"
+              class="form-control"
+              id="email"
+              name="email"
+              required
+            />
+          </div>
 
-      <div class="form-group">
-        <label for="email" class="form-label">Email</label>
-        <input type="email" class="form-control" id="email" name="email" required />
-      </div>
+          <div class="form-group">
+            <label for="gender" class="form-label">Gender</label>
+            <select class="form-control" id="gender" name="gender" required>
+              <option value="" disabled selected>Select your gender</option>
+              <option value="MALE">Male</option>
+              <option value="FEMALE">Female</option>
+              <option value="OTHER">Other</option>
+            </select>
+          </div>
 
-      <div class="form-group">
-        <label for="gender" class="form-label">Gender</label>
-        <select class="form-control" id="gender" name="gender" required>
-          <option value="" disabled selected>Select your gender</option>
-          <option value="MALE">Male</option>
-          <option value="FEMALE">Female</option>
-          <option value="OTHER">Other</option>
-        </select>
-      </div>
+          <div class="form-group">
+            <label for="birthDate" class="form-label">Birth Date</label>
+            <input
+              type="date"
+              class="form-control"
+              id="birthDate"
+              name="birthDate"
+              required
+            />
+          </div>
 
-      <div class="form-group">
-        <label for="birthDate" class="form-label">Birth Date</label>
-        <input type="date" class="form-control" id="birthDate" name="birthDate" required />
-      </div>
+          <div class="form-group">
+            <label for="username" class="form-label">Username</label>
+            <input
+              type="text"
+              class="form-control"
+              id="username"
+              name="username"
+              required
+            />
+          </div>
 
-      <div class="form-group">
-        <label for="username" class="form-label">Username</label>
-        <input type="text" class="form-control" id="username" name="username" required />
-      </div>
+          <div class="form-group">
+            <label for="password" class="form-label">Password</label>
+            <input
+              type="password"
+              class="form-control"
+              id="password"
+              name="password"
+              required
+            />
+          </div>
 
-      <div class="form-group">
-        <label for="password" class="form-label">Password</label>
-        <input type="password" class="form-control" id="password" name="password" required />
-      </div>
+          <button type="submit" class="btn btn-primary mt-3">Register</button>
+        </form>
+      </section>
+    </div>
 
-      <button type="submit" class="btn btn-primary mt-3">Register</button>
-    </form>
-  </section>
-</div>
-
-<!-- Insert Footer -->
-<div th:replace="~{fragments/footer :: footer}">&nbsp;</div>
-
-</body>
+    <!-- Insert Footer -->
+    <div th:replace="~{fragments/footer :: footer}">&nbsp;</div>
+  </body>
 </html>

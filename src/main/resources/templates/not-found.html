@@ -1,24 +1,22 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
+  <head>
     <meta th:replace="~{fragments/head :: head}" />
     <title>404 Not Found</title>
-</head>
-<body>
+  </head>
+  <body>
+    <!-- Insert Navbar -->
+    <div th:replace="~{fragments/navbar :: navbar}">&nbsp;</div>
 
-<!-- Insert Navbar -->
-<div th:replace="~{fragments/navbar :: navbar}">&nbsp;</div>
-
-<!-- Insert Main -->
-<div th:replace="~{fragments/main :: main}">
-    <section>
+    <!-- Insert Main -->
+    <div th:replace="~{fragments/main :: main}">
+      <section>
         <h1>Not found</h1>
         <p th:text="${message}">asd</p>
-    </section>
-</div>
+      </section>
+    </div>
 
-<!-- Insert Footer -->
-<div th:replace="~{fragments/footer :: footer}">&nbsp;</div>
-
-</body>
+    <!-- Insert Footer -->
+    <div th:replace="~{fragments/footer :: footer}">&nbsp;</div>
+  </body>
 </html>

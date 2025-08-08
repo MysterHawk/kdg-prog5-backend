@@ -1,61 +1,82 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
+  <head>
     <meta th:replace="~{fragments/head :: head}" />
     <title>Create Doctor</title>
-    <script type="module" src="/js/create_doctor.js" defer></script>
-</head>
-<body>
+    <script src="/js/bundle-create_doctor.js" defer></script>
+  </head>
+  <body>
+    <!-- Insert Navbar -->
+    <div th:replace="~{fragments/navbar :: navbar}">&nbsp;</div>
 
-<!-- Insert Navbar -->
-<div th:replace="~{fragments/navbar :: navbar}">&nbsp;</div>
-
-<!-- Insert Main -->
-<div th:replace="~{fragments/main :: main}">
-    <section>
+    <!-- Insert Main -->
+    <div th:replace="~{fragments/main :: main}">
+      <section>
         <h1 class="mb-4">🥼 Create New Doctor</h1>
 
         <form method="post" id="createDoctorForm">
-            <div class="mb-3">
-                <label for="name" class="form-label">Name</label>
-                <input type="text" id="name" name="name" class="form-control" required />
-            </div>
+          <div class="mb-3">
+            <label for="name" class="form-label">Name</label>
+            <input
+              type="text"
+              id="name"
+              name="name"
+              class="form-control"
+              required
+            />
+          </div>
 
-            <div class="mb-3">
-                <label for="surname" class="form-label">Surname</label>
-                <input type="text" id="surname" name="surname" class="form-control" required />
-            </div>
+          <div class="mb-3">
+            <label for="surname" class="form-label">Surname</label>
+            <input
+              type="text"
+              id="surname"
+              name="surname"
+              class="form-control"
+              required
+            />
+          </div>
 
-            <div class="mb-3">
-                <label for="email" class="form-label">Email</label>
-                <input type="email" id="email" name="email" class="form-control" required />
-            </div>
+          <div class="mb-3">
+            <label for="email" class="form-label">Email</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              class="form-control"
+              required
+            />
+          </div>
 
-            <div class="mb-3">
-                <label for="gender" class="form-label">Gender</label>
-                <select id="gender" name="gender" class="form-select" required>
-                    <option value="">-- Select Gender --</option>
-                    <option value="MALE">Male</option>
-                    <option value="FEMALE">Female</option>
-                    <option value="OTHER">Other</option>
-                </select>
-            </div>
+          <div class="mb-3">
+            <label for="gender" class="form-label">Gender</label>
+            <select id="gender" name="gender" class="form-select" required>
+              <option value="">-- Select Gender --</option>
+              <option value="MALE">Male</option>
+              <option value="FEMALE">Female</option>
+              <option value="OTHER">Other</option>
+            </select>
+          </div>
 
-            <div class="mb-3">
-                <label for="birthDate" class="form-label">Birth Date</label>
-                <input type="date" id="birthDate" name="birthDate" class="form-control" required />
-            </div>
+          <div class="mb-3">
+            <label for="birthDate" class="form-label">Birth Date</label>
+            <input
+              type="date"
+              id="birthDate"
+              name="birthDate"
+              class="form-control"
+              required
+            />
+          </div>
 
-            <div class="mb-3">
-                <button type="submit" class="btn btn-success">Create Doctor</button>
-            </div>
+          <div class="mb-3">
+            <button type="submit" class="btn btn-success">Create Doctor</button>
+          </div>
         </form>
+      </section>
+    </div>
 
-    </section>
-</div>
-
-<!-- Insert Footer -->
-<div th:replace="~{fragments/footer :: footer}">&nbsp;</div>
-
-</body>
+    <!-- Insert Footer -->
+    <div th:replace="~{fragments/footer :: footer}">&nbsp;</div>
+  </body>
 </html>

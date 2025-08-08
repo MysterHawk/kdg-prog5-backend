@@ -1,79 +1,95 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head>
+<html
+  lang="en"
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+>
+  <head>
     <meta th:replace="~{fragments/head :: head}" />
     <title>Doctor Details</title>
     <script type="module" src="/js/doctor.js" defer></script>
-</head>
-<body>
+    <script src="/js/bundle-doctor.js" defer></script>
+  </head>
+  <body>
+    <!-- Insert Navbar -->
+    <div th:replace="~{fragments/navbar :: navbar}">&nbsp;</div>
 
-<!-- Insert Navbar -->
-<div th:replace="~{fragments/navbar :: navbar}">&nbsp;</div>
-
-<!-- Insert Main -->
-<div th:replace="~{fragments/main :: main}">
-    <section>
+    <!-- Insert Main -->
+    <div th:replace="~{fragments/main :: main}">
+      <section>
         <h1>🥼 Doctor Details</h1>
         <p>Here you will find information about a doctor and their patients</p>
 
         <div sec:authorize="hasRole('ROLE_PATIENT')">
-            <a th:href="@{/appointments/new(doctorId=${doctor.id})}" class="btn btn-primary mb-3">Ask for an appointment</a>
+          <a
+            th:href="@{/appointments/new(doctorId=${doctor.id})}"
+            class="btn btn-primary mb-3"
+          >Ask for an appointment</a>
         </div>
 
         <!-- Doctor info -->
         <table class="table table-bordered">
-            <thead>
+          <thead>
             <tr>
+              <th>Name</th>
+              <th>Surname</th>
+              <th>Email</th>
+              <th>Gender</th>
+              <th sec:authorize="hasRole('ROLE_ADMIN')">Birth Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td id="doctorName">Name</td>
+              <td id="doctorSurname">Surname</td>
+              <td id="doctorEmail">Email</td>
+              <td id="doctorGender">Gender</td>
+              <td sec:authorize="hasRole('ROLE_ADMIN')" id="doctorBirthDate">
+                Birth Date
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div sec:authorize="hasRole('ROLE_DOCTOR') or hasRole('ROLE_ADMIN')">
+          <h2>🧑‍🤝‍🧑 Patients</h2>
+
+          <!-- Patients of the doctor -->
+          <table class="table table-bordered">
+            <thead>
+              <tr>
+                <th>Patient ID</th>
                 <th>Name</th>
                 <th>Surname</th>
                 <th>Email</th>
                 <th>Gender</th>
-                <th sec:authorize="hasRole('ROLE_ADMIN')">Birth Date</th>
-            </tr>
+                <th>Birth Date</th>
+              </tr>
             </thead>
             <tbody>
-            <tr>
-                <td id="doctorName">Name</td>
-                <td id="doctorSurname">Surname</td>
-                <td id="doctorEmail">Email</td>
-                <td id="doctorGender">Gender</td>
-                <td sec:authorize="hasRole('ROLE_ADMIN')" id="doctorBirthDate">Birth Date</td>
-            </tr>
+              <tr th:each="patient : ${patients}">
+                <td>
+                  <a
+                    href="#"
+                    th:href="@{/patients/{id}(id=${patient.id})}"
+                    th:text="${patient.id}"
+                  >ID</a>
+                </td>
+                <td th:text="${patient.name}">Name</td>
+                <td th:text="${patient.surname}">Surname</td>
+                <td th:text="${patient.email}">Email</td>
+                <td th:text="${patient.gender}">Gender</td>
+                <td th:text="${#temporals.format(patient.birthDate, 'dd-MM-yyyy')}">
+                  Birth Date
+                </td>
+              </tr>
             </tbody>
-        </table>
-
-        <div sec:authorize="hasRole('ROLE_DOCTOR') or hasRole('ROLE_ADMIN')">
-            <h2>🧑‍🤝‍🧑 Patients</h2>
-
-            <!-- Patients of the doctor -->
-            <table class="table table-bordered">
-                <thead>
-                <tr>
-                    <th>Patient ID</th>
-                    <th>Name</th>
-                    <th>Surname</th>
-                    <th>Email</th>
-                    <th>Gender</th>
-                    <th>Birth Date</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr th:each="patient : ${patients}">
-                    <td><a href="#" th:href="@{/patients/{id}(id=${patient.id})}" th:text="${patient.id}">ID</a></td>
-                    <td th:text="${patient.name}">Name</td>
-                    <td th:text="${patient.surname}">Surname</td>
-                    <td th:text="${patient.email}">Email</td>
-                    <td th:text="${patient.gender}">Gender</td>
-                    <td th:text="${#temporals.format(patient.birthDate, 'dd-MM-yyyy')}">Birth Date</td>
-                </tr>
-                </tbody>
-            </table>
+          </table>
         </div>
-    </section>
-</div>
+      </section>
+    </div>
 
-<!-- Insert Footer -->
-<div th:replace="~{fragments/footer :: footer}">&nbsp;</div>
-
-</body>
+    <!-- Insert Footer -->
+    <div th:replace="~{fragments/footer :: footer}">&nbsp;</div>
+  </body>
 </html>

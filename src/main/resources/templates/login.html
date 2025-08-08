@@ -1,42 +1,50 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta th:replace="~{fragments/head :: head}" />
-  <title>Login</title>
-</head>
-<body>
+  <head>
+    <meta th:replace="~{fragments/head :: head}" />
+    <title>Login</title>
+  </head>
+  <body>
+    <!-- Insert Navbar -->
+    <div th:replace="~{fragments/navbar :: navbar}">&nbsp;</div>
 
-<!-- Insert Navbar -->
-<div th:replace="~{fragments/navbar :: navbar}">&nbsp;</div>
+    <!-- Insert Main -->
+    <div th:replace="~{fragments/main :: main}">
+      <section>
+        <h1 class="display-4">Login</h1>
+        <form th:action="@{/login}" method="POST">
+          <div class="form-group">
+            <label for="username" class="form-label">Username</label>
+            <input
+              type="text"
+              class="form-control"
+              id="username"
+              name="username"
+            />
+          </div>
+          <div class="form-group">
+            <label for="password" class="form-label">Password</label>
+            <input
+              type="password"
+              class="form-control"
+              id="password"
+              name="password"
+            />
+          </div>
+          <button type="submit" class="btn btn-primary mt-3">Login</button>
+        </form>
 
-<!-- Insert Main -->
-<div th:replace="~{fragments/main :: main}">
-  <section>
-    <h1 class="display-4">Login</h1>
-    <form th:action="@{/login}" method="POST">
-      <div class="form-group">
-        <label for="username" class="form-label">Username</label>
-        <input type="text" class="form-control" id="username" name="username" />
-      </div>
-      <div class="form-group">
-        <label for="password" class="form-label">Password</label>
-        <input type="password" class="form-control" id="password" name="password" />
-      </div>
-      <button type="submit" class="btn btn-primary mt-3">Login</button>
-    </form>
+        <hr>
+        <h2 class="mt-3">List of users:</h2>
+        <ul>
+          <li><b>username:</b> sarah_connor <b>password:</b> admin</li>
+          <li><b>username:</b> emily_johnson <b>password:</b> doctor</li>
+          <li><b>username:</b> david_lee <b>password:</b> patient</li>
+        </ul>
+      </section>
+    </div>
 
-    <hr>
-    <h2 class="mt-3">List of users:</h2>
-    <ul>
-      <li><b>username:</b> sarah_connor <b>password:</b> admin</li>
-      <li><b>username:</b> emily_johnson <b>password:</b> doctor</li>
-      <li><b>username:</b> david_lee <b>password:</b> patient</li>
-    </ul>
-  </section>
-</div>
-
-<!-- Insert Footer -->
-<div th:replace="~{fragments/footer :: footer}">&nbsp;</div>
-
-</body>
+    <!-- Insert Footer -->
+    <div th:replace="~{fragments/footer :: footer}">&nbsp;</div>
+  </body>
 </html>

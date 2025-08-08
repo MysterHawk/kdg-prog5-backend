@@ -1,64 +1,82 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head>
+<html
+  lang="en"
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+>
+  <head>
     <meta th:replace="~{fragments/head :: head}" />
     <title>Patients</title>
-    <script type="module" src="/js/patients.js" defer></script>
-</head>
-<body>
+    <script src="/js/bundle-patients.js" defer></script>
+  </head>
+  <body>
+    <!-- Insert Navbar -->
+    <div th:replace="~{fragments/navbar :: navbar}">&nbsp;</div>
 
-<!-- Insert Navbar -->
-<div th:replace="~{fragments/navbar :: navbar}">&nbsp;</div>
-
-<!-- Insert Main -->
-<div th:replace="~{fragments/main :: main}">
-    <section>
+    <!-- Insert Main -->
+    <div th:replace="~{fragments/main :: main}">
+      <section>
         <h1>🤒 Patients page</h1>
         <p>Here you will find a list of patients</p>
 
         <div sec:authorize="hasRole('DOCTOR') or hasRole('ADMIN')">
-            <a href="/patients/new" class="btn btn-primary">Add new patient</a>
+          <a href="/patients/new" class="btn btn-primary">Add new patient</a>
         </div>
 
         <table class="table table-bordered mt-3">
-            <thead>
+          <thead>
             <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Surname</th>
-                <th>Email</th>
-                <th>Gender</th>
-                <th>Birth Date</th>
-                <th sec:authorize="hasRole('ADMIN') or hasRole('DOCTOR')">Actions</th>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Surname</th>
+              <th>Email</th>
+              <th>Gender</th>
+              <th>Birth Date</th>
+              <th sec:authorize="hasRole('ADMIN') or hasRole('DOCTOR')">
+                Actions
+              </th>
             </tr>
-            </thead>
-            <tbody>
+          </thead>
+          <tbody>
             <tr th:each="patient : ${patients}">
-                <td><a href="#" th:href="@{/patients/{id}(id=${patient.id})}" th:text="${patient.id}">ID</a></td>
-                <td th:text="${patient.name}">Name</td>
-                <td th:text="${patient.surname}">Surname</td>
-                <td th:text="${patient.email}">Email</td>
-                <td th:text="${patient.gender}">Gender</td>
-                <td th:text="${#temporals.format(patient.birthDate, 'dd-MM-yyyy')}">Birth Date</td>
-                <td sec:authorize="hasRole('ADMIN') or hasRole('DOCTOR')">
-                    <a href="#" th:href="@{/patients/edit/{id}(id=${patient.id})}" class="btn btn-primary me-2">Edit</a>
-                    <a sec:authorize="hasRole('ADMIN')" href="#" th:attr="data-id=${patient.id}" class="btn btn-danger deletePatient">Delete</a>
-                </td>
+              <td>
+                <a
+                  href="#"
+                  th:href="@{/patients/{id}(id=${patient.id})}"
+                  th:text="${patient.id}"
+                >ID</a>
+              </td>
+              <td th:text="${patient.name}">Name</td>
+              <td th:text="${patient.surname}">Surname</td>
+              <td th:text="${patient.email}">Email</td>
+              <td th:text="${patient.gender}">Gender</td>
+              <td th:text="${#temporals.format(patient.birthDate, 'dd-MM-yyyy')}">
+                Birth Date
+              </td>
+              <td sec:authorize="hasRole('ADMIN') or hasRole('DOCTOR')">
+                <a
+                  href="#"
+                  th:href="@{/patients/edit/{id}(id=${patient.id})}"
+                  class="btn btn-primary me-2"
+                >Edit</a>
+                <a
+                  sec:authorize="hasRole('ADMIN')"
+                  href="#"
+                  th:attr="data-id=${patient.id}"
+                  class="btn btn-danger deletePatient"
+                >Delete</a>
+              </td>
             </tr>
 
             <tr th:if="${#lists.isEmpty(patients)}">
-                <td colspan="7" >No results found</td>
+              <td colspan="7">No results found</td>
             </tr>
-            </tbody>
+          </tbody>
         </table>
+      </section>
+    </div>
 
-    </section>
-</div>
-
-
-<!-- Insert Footer -->
-<div th:replace="~{fragments/footer :: footer}">&nbsp;</div>
-
-</body>
+    <!-- Insert Footer -->
+    <div th:replace="~{fragments/footer :: footer}">&nbsp;</div>
+  </body>
 </html>

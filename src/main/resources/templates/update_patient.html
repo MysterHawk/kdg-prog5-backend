@@ -1,58 +1,85 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
+  <head>
     <meta th:replace="~{fragments/head :: head}" />
     <title>Update patient</title>
-    <script type="module" src="/js/update_patient.js" defer></script>
-</head>
-<body>
+    <script src="/js/bundle-update_patient.js" defer></script>
+  </head>
+  <body>
+    <!-- Insert Navbar -->
+    <div th:replace="~{fragments/navbar :: navbar}">&nbsp;</div>
 
-<!-- Insert Navbar -->
-<div th:replace="~{fragments/navbar :: navbar}">&nbsp;</div>
-
-<!-- Insert Main -->
-<div th:replace="~{fragments/main :: main}">
-    <section>
+    <!-- Insert Main -->
+    <div th:replace="~{fragments/main :: main}">
+      <section>
         <h1 class="display-4">Update patient</h1>
         <form id="update-user-form">
-            <input type="hidden" id="patientId" name="patientId" th:value="${patient_id}" />
-            <div class="form-group">
-                <label for="name" class="form-label">First Name</label>
-                <input type="text" class="form-control" id="name" name="name" required />
-            </div>
+          <input
+            type="hidden"
+            id="patientId"
+            name="patientId"
+            th:value="${patient_id}"
+          />
+          <div class="form-group">
+            <label for="name" class="form-label">First Name</label>
+            <input
+              type="text"
+              class="form-control"
+              id="name"
+              name="name"
+              required
+            />
+          </div>
 
-            <div class="form-group">
-                <label for="surname" class="form-label">Surname</label>
-                <input type="text" class="form-control" id="surname" name="surname" required />
-            </div>
+          <div class="form-group">
+            <label for="surname" class="form-label">Surname</label>
+            <input
+              type="text"
+              class="form-control"
+              id="surname"
+              name="surname"
+              required
+            />
+          </div>
 
-            <div class="form-group">
-                <label for="email" class="form-label">Email</label>
-                <input type="email" class="form-control" id="email" name="email" required />
-            </div>
+          <div class="form-group">
+            <label for="email" class="form-label">Email</label>
+            <input
+              type="email"
+              class="form-control"
+              id="email"
+              name="email"
+              required
+            />
+          </div>
 
-            <div class="form-group">
-                <label for="gender" class="form-label">Gender</label>
-                <select class="form-control" id="gender" name="gender" required>
-                    <option value="" disabled selected>Select your gender</option>
-                    <option value="MALE">Male</option>
-                    <option value="FEMALE">Female</option>
-                    <option value="OTHER">Other</option>
-                </select>
-            </div>
+          <div class="form-group">
+            <label for="gender" class="form-label">Gender</label>
+            <select class="form-control" id="gender" name="gender" required>
+              <option value="" disabled selected>Select your gender</option>
+              <option value="MALE">Male</option>
+              <option value="FEMALE">Female</option>
+              <option value="OTHER">Other</option>
+            </select>
+          </div>
 
-            <div class="form-group">
-                <label for="birthDate" class="form-label">Birth Date</label>
-                <input type="date" class="form-control" id="birthDate" name="birthDate" required />
-            </div>
+          <div class="form-group">
+            <label for="birthDate" class="form-label">Birth Date</label>
+            <input
+              type="date"
+              class="form-control"
+              id="birthDate"
+              name="birthDate"
+              required
+            />
+          </div>
 
-            <button type="submit" class="btn btn-primary mt-3">Update</button>
+          <button type="submit" class="btn btn-primary mt-3">Update</button>
         </form>
-    </section>
-</div>
+      </section>
+    </div>
 
-<!-- Insert Footer -->
-<div th:replace="~{fragments/footer :: footer}">&nbsp;</div>
-
-</body>
+    <!-- Insert Footer -->
+    <div th:replace="~{fragments/footer :: footer}">&nbsp;</div>
+  </body>
 </html>

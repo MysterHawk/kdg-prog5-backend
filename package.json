@@ -1,0 +1,41 @@
+{
+  "name": "healthcare-management-system",
+  "version": "1.0.0",
+  "description": "Platform to manage patients in a hospital environment",
+  "main": "index.js",
+  "type": "module",
+  "dependencies": {
+    "@popperjs/core": "^2.11.8",
+    "bootstrap": "^5.3.6",
+    "bootstrap-icons": "^1.13.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.32.0",
+    "copy-webpack-plugin": "^13.0.0",
+    "css-loader": "^7.1.2",
+    "dprint": "^0.50.1",
+    "eslint": "^9.32.0",
+    "globals": "^16.3.0",
+    "html-webpack-plugin": "^5.6.3",
+    "jiti": "^2.5.1",
+    "mini-css-extract-plugin": "^2.9.3",
+    "sass": "1.78.0",
+    "sass-loader": "^16.0.5",
+    "typescript-eslint": "^8.39.0",
+    "webpack": "^5.99.8",
+    "webpack-cli": "^6.0.1"
+  },
+  "scripts": {
+    "build": "webpack"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@gitlab.com/kdg-ti/programming-5/projects-24-25/acs201/antonio.gagliarducci/spring-backend.git"
+  },
+  "author": "Antonio Gagliarducci",
+  "license": "AGPL-3.0-or-later",
+  "bugs": {
+    "url": "https://gitlab.com/kdg-ti/programming-5/projects-24-25/acs201/antonio.gagliarducci/spring-backend/issues"
+  },
+  "homepage": "https://gitlab.com/kdg-ti/programming-5/projects-24-25/acs201/antonio.gagliarducci/spring-backend#readme"
+}

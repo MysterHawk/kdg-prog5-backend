@@ -1,29 +1,30 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
+  <head>
     <meta th:replace="~{fragments/head :: head}" />
     <title>Access Denied</title>
-</head>
-<body>
+  </head>
+  <body>
+    <!-- Navbar -->
+    <div th:replace="~{fragments/navbar :: navbar}">&nbsp;</div>
 
-<!-- Navbar -->
-<div th:replace="~{fragments/navbar :: navbar}">&nbsp;</div>
-
-<!-- Main content -->
-<div th:replace="~{fragments/main :: main}">
-    <section class="mt-4">
+    <!-- Main content -->
+    <div th:replace="~{fragments/main :: main}">
+      <section class="mt-4">
         <h1>🚫 Access Denied</h1>
         <p>You do not have permission to view this page.</p>
 
         <div class="alert alert-danger mt-4" th:if="${errorCause}">
-            <h3>Details:</h3>
-            <p><strong>Reason:</strong> <span th:text="${errorCause}">Unknown</span></p>
+          <h3>Details:</h3>
+          <p>
+            <strong>Reason:</strong> <span th:text="${errorCause}"
+            >Unknown</span>
+          </p>
         </div>
-    </section>
-</div>
+      </section>
+    </div>
 
-<!-- Footer -->
-<div th:replace="~{fragments/footer :: footer}">&nbsp;</div>
-
-</body>
+    <!-- Footer -->
+    <div th:replace="~{fragments/footer :: footer}">&nbsp;</div>
+  </body>
 </html>

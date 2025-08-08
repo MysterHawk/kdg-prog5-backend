@@ -36,3 +36,8 @@ out/
 ### VS Code ###
 .vscode/
 workspace/.metadata
+
+### Node.js ###
+node_modules/
+src/main/resources/static/js/
+src/main/resources/static/css/
