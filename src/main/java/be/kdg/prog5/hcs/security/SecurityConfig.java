@@ -38,6 +38,8 @@ public class SecurityConfig {
                         auths -> auths
                                 .requestMatchers(regexMatcher("/doctors"), regexMatcher("/register"))
                                 .permitAll()
+                                .requestMatchers(antMatcher("/api/appointments/client/**"))  // for the client-side API calls
+                                .permitAll()
                                 .requestMatchers(
                                         antMatcher(HttpMethod.GET, "/js/**"),
                                         antMatcher(HttpMethod.GET, "/css/**"),
@@ -56,6 +58,7 @@ public class SecurityConfig {
                                 response.sendRedirect("/login");
                             }
                         }))
+                .csrf(csrf -> csrf.ignoringRequestMatchers("/api/appointments/client/**"))// for client-side API calls
                 .formLogin(login -> login
                         .loginPage("/login")
                         .defaultSuccessUrl("/", true)  // Redirect to home page after successful login
