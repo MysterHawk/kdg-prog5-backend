@@ -20,7 +20,9 @@
         <p>Here you will find a list of patients</p>
 
         <div sec:authorize="hasRole('DOCTOR') or hasRole('ADMIN')">
-          <a href="/patients/new" class="btn btn-primary">Add new patient</a>
+          <a href="/patients/new" class="btn btn-primary"><i
+              class="bi bi-person-add"
+            ></i> Add new patient</a>
         </div>
 
         <table class="table table-bordered mt-3">

@@ -6,11 +6,11 @@
   "type": "module",
   "dependencies": {
     "@popperjs/core": "^2.11.8",
-    "bootstrap": "^5.3.6",
-    "bootstrap-icons": "^1.13.1"
+    "bootstrap": "^5.3.6"
   },
   "devDependencies": {
     "@eslint/js": "^9.32.0",
+    "bootstrap-icons": "^1.13.1",
     "copy-webpack-plugin": "^13.0.0",
     "css-loader": "^7.1.2",
     "dprint": "^0.50.1",
