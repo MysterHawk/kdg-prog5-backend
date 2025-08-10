@@ -1,5 +1,5 @@
 import {formatDateForBackend, getLoggedUserRole, getUrlParameter, safeFetch} from "./tools.js";
-import {alertAsync} from "./ui.js";
+import {alertAsync, confirmAsync, removeRowTable} from "./ui.js";
 
 // Constants
 const REQUEST_TYPES = {
@@ -18,6 +18,39 @@ const PRESCRIPTION_TYPES = [
 ];
 
 const entityTypes = ["patient", "doctor", "appointment"];
+
+export function loopOnDeleteButtonsAndAddEventListener(entityType) {
+    const deleteButtons = document.querySelectorAll(`.delete${entityType}`);
+    deleteButtons.forEach(button => {
+        button.addEventListener("click", async (e) => {
+            // Delete the entity
+            await deleteEntity(entityType.toLowerCase() + "s", e.target.dataset.id, e);
+        });
+    });
+}
+
+function getEntityName(entityType) {
+    // firs letter is capitalized, last letter is removed (s)
+    return entityType.charAt(0).toUpperCase() + entityType.slice(1, -1);
+}
+
+async function deleteEntity(entityType, entityId, e) {
+    if (!await confirmAsync(`Are you sure you want to delete this ${entityType.slice(0, -1)}?`)) return;
+
+    safeFetch(`/api/${entityType}/${entityId}`, "DELETE").then(async response => {
+        if (response.ok) {
+            await alertAsync(`${getEntityName(entityType)} with ID ${entityId} deleted successfully!`);
+            // Remove the row from the table
+            removeRowTable(e);
+        } else {
+            await alertAsync(`Failed to delete ${entityType}!`);
+            console.log(`Failed to delete ${entityType}:`, response.statusText);
+        }
+    }).catch(err => {
+        console.error(`Failed to delete ${entityType}:`, err);
+        alertAsync(`Failed to delete ${entityType}. Please check the console for details.`);
+    });
+}
 
 export function setupUpdateForm(entityType) {
     const updateForm = document.getElementById("update-user-form");

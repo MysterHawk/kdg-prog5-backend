@@ -77,3 +77,8 @@ export async function confirmAsync(message) {
     });
     return result.isConfirmed;
 }
+
+export function removeRowTable(e){
+    const row = e.target.closest("tr"); // grabs the entire <tr>
+    row?.remove(); // safe removal
+}
