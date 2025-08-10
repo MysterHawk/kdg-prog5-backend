@@ -26,7 +26,8 @@ async function handleDelete(e) {
                     window.location.reload();
                 });
             } else {
-                alertAsync("Failed to delete doctor. Please try again.");
+                alertAsync("Failed to delete doctor!");
+                console.log("Failed to delete doctor:", response.statusText);
             }
         })
         .catch(err => {

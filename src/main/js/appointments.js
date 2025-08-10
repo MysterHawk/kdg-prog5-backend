@@ -1,5 +1,5 @@
 import { formatDate, safeFetch } from "./tools.js";
-import {confirmAsync} from "./ui.js";
+import {alertAsync, confirmAsync} from "./ui.js";
 
 console.log("Welcome to the appointments page");
 
@@ -111,11 +111,16 @@ document.addEventListener("DOMContentLoaded", function() {
     }
 
     safeFetch(`/api/appointments/${appointmentId}`, "DELETE").then(response => {
-      if (!response.ok) {
-        throw new Error("Failed to delete appointment");
+      if(response.ok){
+          alertAsync(`Appointment with id ${appointmentId} deleted successfully!`).then(() => {
+              // Refresh the table after successful deletion
+              fetchAppointments();
+          });
       }
-      // Refresh the table after successful deletion
-      fetchAppointments();
+      else{
+            alertAsync("Failed to delete appointment!");
+            console.error("Failed to delete appointment:", response.statusText);
+      }
     }).catch(error => console.error("Error deleting appointment:", error));
   }
 
