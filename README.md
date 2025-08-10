@@ -675,6 +675,174 @@ Instructions for testing the application didn't change. Refer to the readme "How
 ### Test report for CI Pipeline:
 [Test Report](https://gitlab.com/kdg-ti/programming-5/projects-24-25/acs201/antonio.gagliarducci/spring-backend/-/pipelines/1968409705/test_report?job_name=test)
 
+
+## Week 11:
+
+Link to the Gitlab repository with the frontend project: [Frontend Repository](https://gitlab.com/kdg-ti/programming-5/projects-24-25/acs201/antonio.gagliarducci/Client)
+
+## Week 12:
+
+### Bootstrap icons used:
+
+To see all these pages you need to be logged in as a doctor or admin.
+
+Access the platform as `sarah_connor` (password: admin) or `emily_johnson` (password: doctor).
+
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-person-add" viewBox="0 0 16 16">
+  <path d="M12.5 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7m.5-5v1h1a.5.5 0 0 1 0 1h-1v1a.5.5 0 0 1-1 0v-1h-1a.5.5 0 0 1 0-1h1v-1a.5.5 0 0 1 1 0m-2-6a3 3 0 1 1-6 0 3 3 0 0 1 6 0M8 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4"/>
+  <path d="M8.256 14a4.5 4.5 0 0 1-.229-1.004H3c.001-.246.154-.986.832-1.664C4.484 10.68 5.711 10 8 10q.39 0 .74.025c.226-.341.496-.65.804-.918Q8.844 9.002 8 9c-5 0-6 3-6 4s1 1 1 1z"/>
+</svg>
+
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-calendar-check" viewBox="0 0 16 16">
+  <path d="M10.854 7.146a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 9.793l2.646-2.647a.5.5 0 0 1 .708 0"/>
+  <path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5M1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4z"/>
+</svg>
+
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-search" viewBox="0 0 16 16">
+  <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
+</svg>
+
+#### Url
+
+- add user icon <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-person-add" viewBox="0 0 16 16">
+  <path d="M12.5 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7m.5-5v1h1a.5.5 0 0 1 0 1h-1v1a.5.5 0 0 1-1 0v-1h-1a.5.5 0 0 1 0-1h1v-1a.5.5 0 0 1 1 0m-2-6a3 3 0 1 1-6 0 3 3 0 0 1 6 0M8 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4"/>
+  <path d="M8.256 14a4.5 4.5 0 0 1-.229-1.004H3c.001-.246.154-.986.832-1.664C4.484 10.68 5.711 10 8 10q.39 0 .74.025c.226-.341.496-.65.804-.918Q8.844 9.002 8 9c-5 0-6 3-6 4s1 1 1 1z"/>
+  </svg>
+  - [http://localhost:8081/doctors](http://localhost:8081/doctors)
+  - [http://localhost:8081/patients](http://localhost:8081/patients)
+
+- search/add new appointment icons <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-calendar-check" viewBox="0 0 16 16">
+  <path d="M10.854 7.146a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 9.793l2.646-2.647a.5.5 0 0 1 .708 0"/>
+  <path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5M1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4z"/>
+  </svg>
+  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-search" viewBox="0 0 16 16">
+  <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
+  </svg>
+  - [http://localhost:8081/appointments](http://localhost:8081/appointments)
+
+#### Source file path
+
+- add user icon <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-person-add" viewBox="0 0 16 16">
+  <path d="M12.5 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7m.5-5v1h1a.5.5 0 0 1 0 1h-1v1a.5.5 0 0 1-1 0v-1h-1a.5.5 0 0 1 0-1h1v-1a.5.5 0 0 1 1 0m-2-6a3 3 0 1 1-6 0 3 3 0 0 1 6 0M8 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4"/>
+  <path d="M8.256 14a4.5 4.5 0 0 1-.229-1.004H3c.001-.246.154-.986.832-1.664C4.484 10.68 5.711 10 8 10q.39 0 .74.025c.226-.341.496-.65.804-.918Q8.844 9.002 8 9c-5 0-6 3-6 4s1 1 1 1z"/>
+  </svg> `bi bi-person-add`
+  - `src/main/resources/templates/all_patients.html`
+  - `src/main/resources/templates/all_doctors.html`
+- search/add new appointment icons <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-calendar-check" viewBox="0 0 16 16">
+  <path d="M10.854 7.146a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 9.793l2.646-2.647a.5.5 0 0 1 .708 0"/>
+  <path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5M1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4z"/>
+  </svg>
+  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-search" viewBox="0 0 16 16">
+  <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
+  </svg> `bi bi-calendar-check`, `bi bi-search`
+  - `src/main/resources/templates/all_appointments.html`
+
+### Custom client-side validation:
+
+For the client-side validation I've used the `joi` library.
+
+To see the page log in as `sarah_connor` (password: admin);
+
+#### Url
+
+- [http://localhost:8081/doctors/new](http://localhost:8081/doctors/new)
+
+#### Source file:
+For the js:
+
+- `src/main/js/create_doctor.js`
+
+For the html template:
+- `src/main/resources/templates/create_doctor.html`
+
+### NPM dependencies added to the project:
+
+- **Axios**: For making HTTP requests to the backend.
+- **Axios-retry**: For retrying failed HTTP requests.
+- **Sweetalert2**: For displaying alerts and confirmation dialogs.
+
+All the npm dependencies are used platform-wide, so they are kind of used everywhere where there is a call to the backend or an alert/confirmation dialog.
+
+#### Axios/Axios-retry
+
+I've rewritten my `safeFetch` function that I used to wrap `fetch` with `axios` and `axios-retry` to handle retries on failed requests.
+
+##### Source files:
+
+You can find the `safeFetch` function in the `src/main/js/tools.js` file.
+
+`SafeFetch` is used in the following files:
+- `src/main/js/appointments.js`
+- `src/main/js/create_doctor.js`
+- `src/main/js/doctor.js`
+- `src/main/js/doctors.js`
+- `src/main/js/patients.js`
+- `src/main/js/patient.js`
+- `src/main/js/forms.js`
+
+##### Urls:
+
+To test it enter as admin with `sarah_connor` (password: admin) so that you can access all the pages.
+
+- [http://localhost:8081/appointments](http://localhost:8081/appointments) (to fetch all appointments/delete appointment)
+- [http://localhost:8081/doctors/new](http://localhost:8081/doctors/new) (to create a new doctor)
+- [http://localhost:8081/doctors/1](http://localhost:8081/doctors/1) (to fetch a doctor by id)
+- [http://localhost:8081/doctors](http://localhost:8081/doctors) (to fetch all doctors/delete doctor)
+- [http://localhost:8081/patients](http://localhost:8081/patients) (to fetch all patients/delete patient)
+- [http://localhost:8081/patients/1](http://localhost:8081/patients/1) (to fetch a patient by id/update patient)
+- [http://localhost:8081/doctors/edit/1](http://localhost:8081/doctors/edit/1) (to edit a doctor)
+- [http://localhost:8081/patients/edit/2](http://localhost:8081/patients/edit/2) (to edit a patient)
+- [http://localhost:8081/appointments/new](http://localhost:8081/appointments/new) (to create a new appointment/prescriptions)
+- [http://localhost:8081/appointments/edit/1](http://localhost:8081/appointments/edit/1) (to edit an appointment/prescriptions)
+- [http://localhost:8081/doctors/update](http://localhost:8081/doctors/update) (to update a doctor profile)
+- [http://localhost:8081/doctors/update](http://localhost:8081/patients/update) (to update a patient profile)
+
+#### Sweetalert2
+
+For sweetalert2, I created two wrappers to handle alert and confirm (`alertAsync` and `confirmAsync`).
+
+`alertAsync` is used to display alerts, while `confirmAsync` is used to display confirmation dialogs
+
+`alertAsync` has a function to decide automatically the type of alert based on the message passed to it (success, error, info, warning).
+
+##### Source files:
+
+You can find `alertAsync` and `confirmAsync` in the `src/main/js/ui.js` file.
+
+`AlertAsync` is used in the following files:
+- `src/main/js/create_doctor.js`
+- `src/main/js/doctors.js`
+- `src/main/js/forms.js`
+- `src/main/js/patients.js`
+
+`ConfirmAsync` is used in the following files:
+- `src/main/js/appointments.js`
+- `src/main/js/doctors.js`
+- `src/main/js/patients.js`
+
+
+##### Urls:
+
+To test it enter as admin with `sarah_connor` (password: admin) so that you can access all the pages.
+
+- for `alertAsync`:
+  - http://localhost:8081/doctors/new (after creating a new doctor)
+  - http://localhost:8081/doctors (on delete after confirmation)
+  - http://localhost:8081/patients (on delete after confirmation)
+  - http://localhost:8081/appointments (on delete after confirmation)
+  - http://localhost:8081/appointments/new (after creating a new appointment)
+  - http://localhost:8081/appointments/edit/1 (on edit after update/error)
+  - http://localhost:8081/patients/edit/1 (on edit after update/error)
+  - http://localhost:8081/doctors/edit/1 (on edit after update/error)
+  - [http://localhost:8081/doctors/update](http://localhost:8081/doctors/update) (on update after success/error)
+  - [http://localhost:8081/doctors/update](http://localhost:8081/patients/update) (on update after success/error)
+
+- for `confirmAsync`:
+  - http://locahost:8081/appointments (on delete for confirmation)
+  - http://localhost:8081/doctors (on delete for confirmation)
+  - http://localhost:8081/patients (on delete for confirmation)
+
+
 ## PMD Static Code Analysis
 
 This project uses [PMD](https://pmd.github.io) for static code analysis to enforce coding standards and detect potential bugs.
@@ -707,6 +875,7 @@ You can run PMD tasks via Gradle:
 - Java 21
 - Docker
 - Docker compose
+- Node.js LTS 22 or higher (to build the frontend)
 
 ## How to test:
 
@@ -728,13 +897,19 @@ cd prog5-project
 
 **Windows:**
 
+#### Week 12 - Combined build frontend and backend (webpack + gradle)
+
+Now you need to also install the npm dependencies and build the frontend using Gradle.
+
 ```powershell
-.\gradlew.bat build
+.\gradlew.bat build # Build the project
+.\gradlew npmInstall # Install npm dependencies
 ```
 
 **Linux/MacOS/*BSD:**
 ```bash
-./gradlew build
+./gradlew build # Build the project
+./gradlew npmInstall # Install npm dependencies
 ```
 
 3. Run the docker compose file to start the database:
@@ -747,15 +922,20 @@ docker-compose up -d
 
 4. Run the project
 
+
+#### Week 12 - Combined build frontend and backend (webpack + gradle)
+
+Now when you run bootRun, it will also build the frontend using webpack and serve it with the Spring Boot application.
+
 **Windows:**
 
 ```powershell
-.\gradlew.bat bootRun
+.\gradlew.bat bootRun # Run the Spring Boot application and build the frontend
 ```
 
 **Linux/MacOS/*BSD:**
 ```bash
-./gradlew bootRun
+./gradlew bootRun # Run the Spring Boot application and build the frontend
 ```
 
 ### License:
