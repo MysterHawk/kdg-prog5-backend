@@ -1,148 +1,85 @@
-import { formatDate, safeFetch } from "./tools.js";
-import {alertAsync, confirmAsync} from "./ui.js";
+import {formatDate, safeFetch} from "./tools.js";
+import {loopOnDeleteButtonsAndAddEventListener} from "./forms.js";
 
 console.log("Welcome to the appointments page");
 
-// Check if the action header exists
-const actionHeaderExists = document.getElementById("actions-header") !== null;
+document.addEventListener("DOMContentLoaded", function () {
+    const tableBody = document.getElementById("appointments-table-body");
 
-document.addEventListener("DOMContentLoaded", function() {
-  const tableBody = document.getElementById("appointments-table-body");
-  const searchForm = document.getElementById("search-form");
-  const searchInput = document.getElementById("search-input");
+    // Initial fetch of appointments
+    // with an empty search term to load all appointments
+    // that the user has access to
+    fetchAppointments(tableBody, "");
 
-  let debounceTimer;
+    // Lock the auto-submit search form
+    // to prevent default submission behavior
+    lockAutoSubmitSearchForm();
 
-  function fetchAppointments(searchTerm = "") {
+    // Add event listener for search input
+    addEventListenerSearchInput(tableBody);
+});
+
+function lockAutoSubmitSearchForm() {
+    const searchForm = document.getElementById("search-form");
+    // Prevent default form submission behavior
+    searchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+    });
+}
+
+function addEventListenerSearchInput(tableBody) {
+    const searchInput = document.getElementById("search-input");
+    let debounceTimer;
+    // Debounced live search
+    searchInput.addEventListener("input", () => {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+            const searchTerm = searchInput.value.trim();
+            fetchAppointments(tableBody, searchTerm);
+        }, 300);
+    });
+}
+
+function fetchAppointments(tableBody, searchTerm = "") {
     const baseUrl = "/api/appointments";
     const url = searchTerm ? `${baseUrl}?searchTerm=${encodeURIComponent(searchTerm)}` : baseUrl;
 
     safeFetch(url)
-      .then(appointments => {
-        tableBody.innerHTML = "";
-        if (appointments) {
-          appointments.forEach(appointment => {
-            const row = document.createElement("tr");
+        .then(appointments => {
+            // generate table body or placeholder if no appointments found
+            tableBody.innerHTML = (appointments ? generateRows(appointments) : generateEmptyRow());
+            // Add event listener for delete buttons
+            loopOnDeleteButtonsAndAddEventListener("Appointment");
+        })
+        .catch(error => {
+            console.error("Error fetching appointments:", error);
+        });
+}
 
-            const idCell = document.createElement("td");
-            const idLink = document.createElement("a");
-            idLink.href = `/appointments/${appointment.id}`;
-            idLink.textContent = appointment.id;
-            idLink.target = "_blank";
-            idLink.rel = "noopener noreferrer";
-            idCell.appendChild(idLink);
+function generateRows(appointments) {
+    return appointments.map(apt => `
+        <tr>
+            <td><a href="/appointments/${apt.id}" target="_blank">${apt.id}</a></td>
+            <td>${formatDate(new Date(apt.dateAppointment))}</td>
+            <td>${apt.patient.name} ${apt.patient.surname}</td>
+            <td>${apt.doctor.name} ${apt.doctor.surname}</td>
+            <td>${apt.location || 'To be determined'}</td>
+            ${actionHeaderExists() ? `<td>${generateActionsHTML(apt.id)}</td>` : ''}
+        </tr>
+    `).join('');
+}
 
-            const dateTimeCell = document.createElement("td");
-            const date = formatDate(new Date(appointment.dateAppointment));
-            dateTimeCell.textContent = date.toLocaleString();
+function actionHeaderExists() {
+    return document.getElementById("actions-header") !== null
+}
 
-            const patientCell = document.createElement("td");
+function generateActionsHTML(appointmentId) {
+    return `
+        <a class="btn btn-primary me-2" href="/appointments/edit/${appointmentId}">Edit</a>
+        <button class="btn btn-danger deleteAppointment" data-id="${appointmentId}">Delete</button>
+    `;
+}
 
-            // if is a doctor/admin user can see patient details
-            if (actionHeaderExists) {
-              const patientLink = document.createElement("a");
-              patientLink.href = `/patients/${appointment.patient.id}`;
-              patientLink.textContent = `${appointment.patient.name} ${appointment.patient.surname}`;
-              patientLink.target = "_blank";
-              patientLink.rel = "noopener noreferrer";
-              patientCell.appendChild(patientLink);
-            } else {
-              patientCell.textContent = `${appointment.patient.name} ${appointment.patient.surname}`;
-            }
-
-            const doctorCell = document.createElement("td");
-            const doctorLink = document.createElement("a");
-            doctorLink.href = `/doctors/${appointment.doctor.id}`;
-            doctorLink.textContent = `${appointment.doctor.name} ${appointment.doctor.surname}`;
-            doctorLink.target = "_blank";
-            doctorLink.rel = "noopener noreferrer";
-            doctorCell.appendChild(doctorLink);
-
-            const locationCell = document.createElement("td");
-            locationCell.textContent = appointment.location ? appointment.location : "To be determined";
-
-            // action cell (edit/delete functions)
-            const actionsCell = document.createElement("td");
-
-            if (actionHeaderExists) {
-              const editButton = document.createElement("button");
-              editButton.classList.add("btn", "btn-primary", "me-2");
-              editButton.textContent = "Edit";
-              editButton.addEventListener("click", () => editAppointment(appointment.id));
-              actionsCell.appendChild(editButton);
-
-              // delete button
-              const deleteButton = document.createElement("button");
-              deleteButton.classList.add("btn", "btn-danger");
-              deleteButton.textContent = "Delete";
-              deleteButton.addEventListener("click", () => deleteAppointment(appointment.id));
-              actionsCell.appendChild(deleteButton);
-            }
-
-            row.appendChild(idCell);
-            row.appendChild(dateTimeCell);
-            row.appendChild(patientCell);
-            row.appendChild(doctorCell);
-            row.appendChild(locationCell);
-
-            if (actionHeaderExists) {
-              row.appendChild(actionsCell);
-            }
-
-            tableBody.appendChild(row);
-          });
-        } else {
-          const row = document.createElement("tr");
-          const cell = document.createElement("td");
-          cell.setAttribute("colspan", "5"); // Span across all columns
-          cell.textContent = "No results found";
-          row.appendChild(cell);
-          tableBody.appendChild(row);
-        }
-      })
-      .catch(error => {
-        console.error("Error fetching appointments:", error);
-      });
-  }
-
-  async function deleteAppointment(appointmentId) {
-    if (! await confirmAsync(`Are you sure you want to delete appointment with ID ${appointmentId}?`)) {
-      return;
-    }
-
-    safeFetch(`/api/appointments/${appointmentId}`, "DELETE").then(response => {
-      if(response.ok){
-          alertAsync(`Appointment with id ${appointmentId} deleted successfully!`).then(() => {
-              // Refresh the table after successful deletion
-              fetchAppointments();
-          });
-      }
-      else{
-            alertAsync("Failed to delete appointment!");
-            console.error("Failed to delete appointment:", response.statusText);
-      }
-    }).catch(error => console.error("Error deleting appointment:", error));
-  }
-
-  function editAppointment(appointmentId) {
-    // Redirect to the edit page with the appointment ID
-    window.location.href = `/appointments/edit/${appointmentId}`;
-  }
-
-  // Initial load
-  fetchAppointments();
-
-  // Prevent default form submission behavior
-  searchForm.addEventListener("submit", function(e) {
-    e.preventDefault(); // This is the JS equivalent of return false
-  });
-
-  // Debounced live search
-  searchInput.addEventListener("input", () => {
-    clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(() => {
-      const searchTerm = searchInput.value.trim();
-      fetchAppointments(searchTerm);
-    }, 300);
-  });
-});
+function generateEmptyRow() {
+    return '<tr><td colspan="5">No results found</td></tr>';
+}
