@@ -1,4 +1,5 @@
 import { formatDateForBackend, getLoggedUserRole, getUrlParameter, safeFetch } from "./tools.js";
+import {alertAsync, confirmAsync} from "./ui.js";
 
 // Constants
 const REQUEST_TYPES = {
@@ -43,7 +44,7 @@ export function setupUpdateForm(entityType) {
       }
     }).catch(error => {
       console.error("Error fetching initial data:", error);
-      alert(`Failed to fetch data for ${entityType}, ${error}}`);
+      alertAsync(`Failed to fetch data for ${entityType}, ${error}}`);
     });
 
   // Submit updated data
@@ -59,20 +60,21 @@ export function setupUpdateForm(entityType) {
     }
 
     if (Object.keys(updatedData).length === 0) {
-      alert("No changes detected.");
+      alertAsync("No changes detected.");
       return;
     }
 
     safeFetch(`/api/${entityType}s/${entityId}`, "PATCH", updatedData).then(response => {
       if (response.ok) {
-        alert(`${entityType} updated successfully!`);
-        window.location.href = "/";
+        alertAsync(`${entityType} updated successfully!`).then(() => {
+            window.location.href = "/";
+        });
       } else {
-        alert(`Failed to update ${entityType}.`);
+        alertAsync(`Failed to update ${entityType}.`);
       }
     }).catch(error => {
       console.error("Error during update:", error);
-      alert(`An error occurred while updating the ${entityType}.`);
+      alertAsync(`An error occurred while updating the ${entityType}.`);
     });
   });
 }
@@ -162,12 +164,13 @@ export async function formAppointment(typeRequest = REQUEST_TYPES.CREATE, appoin
           populateDateTime(dateAppointment);
         }
       } else {
-        alert("User-error, please add first some patients and doctors to the application");
-        window.location.href = "/";
+        alertAsync("User-error, please add first some patients and doctors to the application").then(() => {
+            window.location.href = "/";
+        });
       }
     } catch (error) {
       console.error("Error initializing form:", error);
-      alert("Failed to initialize form. Please refresh the page.");
+      await alertAsync("Failed to initialize form. Please refresh the page.");
     }
   }
 
@@ -309,7 +312,7 @@ export async function formAppointment(typeRequest = REQUEST_TYPES.CREATE, appoin
       }
     } catch (error) {
       console.error("Form submission error:", error);
-      alert(`Failed to ${isUpdate ? "update" : "create"} appointment: ${error.message}`);
+      await alertAsync(`Failed to ${isUpdate ? "update" : "create"} appointment: ${error.message}`);
     }
   }
 
@@ -333,7 +336,7 @@ export async function formAppointment(typeRequest = REQUEST_TYPES.CREATE, appoin
     // if userRole is not set, alert the user
     // and do not proceed with appointment creation
     if (!userRole) {
-      alert("You must be logged in to create an appointment.");
+      await alertAsync("You must be logged in to create an appointment.");
       return;
     }
 
@@ -354,8 +357,9 @@ export async function formAppointment(typeRequest = REQUEST_TYPES.CREATE, appoin
       await createPrescriptions(newAppointmentId, prescriptionDivs);
     }
 
-    alert("Appointment created successfully!");
-    window.location.href = "/appointments";
+    alertAsync("Appointment created successfully!").then(() => {
+        window.location.href = "/appointments";
+    });
   }
 
   /**
@@ -382,15 +386,16 @@ export async function formAppointment(typeRequest = REQUEST_TYPES.CREATE, appoin
       await handlePrescriptionUpdates();
     }
 
-    alert("✅ Appointment and prescriptions updated successfully!");
-    deletedPrescriptionIds.length = 0; // Clear the array
-    window.location.href = "/appointments";
+    alertAsync("✅ Appointment and prescriptions updated successfully!").then(() => {
+        deletedPrescriptionIds.length = 0; // Clear the array
+        window.location.href = "/appointments";
+    });
   }
 
   /**
    * Check for changes in appointment data (update mode)
    */
-  function checkForAppointmentChanges() {
+  async function checkForAppointmentChanges() {
     const changedFields = {};
 
     const currentPatientId = parseInt(patientSelect.value);
@@ -401,9 +406,9 @@ export async function formAppointment(typeRequest = REQUEST_TYPES.CREATE, appoin
     const currentDoctorId = parseInt(doctorSelect.value);
     if (currentDoctorId !== originalAppointmentData.doctorId) {
       if (
-        window.confirm(
-          "Are you sure you want to change the doctor for this appointment?\n\nIf you proceed, you will no longer be able to view this appointment.",
-        )
+          await confirmAsync(
+          "Are you sure you want to change the doctor for this appointment?\n\nIf you proceed, " +
+          "you will no longer be able to view this appointment.",)
       ) {
         changedFields.doctorId = currentDoctorId;
       }

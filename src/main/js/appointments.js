@@ -1,4 +1,5 @@
 import { formatDate, safeFetch } from "./tools.js";
+import {confirmAsync} from "./ui.js";
 
 console.log("Welcome to the appointments page");
 
@@ -104,8 +105,8 @@ document.addEventListener("DOMContentLoaded", function() {
       });
   }
 
-  function deleteAppointment(appointmentId) {
-    if (!confirm(`Are you sure you want to delete appointment with ID ${appointmentId}?`)) {
+  async function deleteAppointment(appointmentId) {
+    if (! await confirmAsync(`Are you sure you want to delete appointment with ID ${appointmentId}?`)) {
       return;
     }
 

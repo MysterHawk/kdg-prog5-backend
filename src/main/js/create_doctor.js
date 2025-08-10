@@ -1,5 +1,6 @@
 import {safeFetch} from "./tools.js";
 import Joi from "joi";
+import {alertAsync} from "./ui.js";
 
 console.log("Welcome to the doctor page");
 
@@ -132,8 +133,6 @@ function validateField(fieldName, value) {
 
 // Add real-time validation listeners
 document.addEventListener('DOMContentLoaded', function () {
-    const form = document.getElementById('createDoctorForm');
-
     // Add blur event listeners for real-time validation
     ['name', 'surname', 'email', 'gender', 'birthDate'].forEach(fieldName => {
         const field = document.getElementById(fieldName);
@@ -199,17 +198,18 @@ document.getElementById("createDoctorForm").addEventListener("submit", async fun
         if (!response.ok) {
             const errorData = await response.json();
             console.error("Error:", errorData);
-            alert("Failed to create doctor: " + (errorData.message || response.statusText));
+            await alertAsync("Failed to create doctor: " + (errorData.message || response.statusText));
         } else {
             const result = await response.json();
             console.log("Success:", result);
-            alert("Doctor created successfully!");
-            form.reset(); // Reset form fields
-            clearValidationErrors(); // Clear any validation styling
-            window.location.href = "/doctors"; // Redirect to the doctors page
+            alertAsync("Doctor created successfully!").then(() => {
+                form.reset(); // Reset form fields
+                clearValidationErrors(); // Clear any validation styling
+                window.location.href = "/doctors"; // Redirect to the doctors page
+            });
         }
     } catch (error) {
         console.error("Network error:", error);
-        alert("A network error occurred. Please try again.");
+        await alertAsync("A network error occurred. Please try again.");
     }
 });

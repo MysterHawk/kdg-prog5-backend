@@ -1,4 +1,5 @@
 import { safeFetch } from "./tools.js";
+import {alertAsync, confirmAsync} from "./ui.js";
 
 console.log("Welcome to the patients page");
 
@@ -9,10 +10,10 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 });
 
-function handleDelete(e) {
+async function handleDelete(e) {
   e.preventDefault();
 
-  if (!confirm("Are you sure you want to delete this patient?")) return;
+  if (!await confirmAsync("Are you sure you want to delete this patient?")) return;
 
   const id = e.target.dataset.id;
 
@@ -23,12 +24,13 @@ function handleDelete(e) {
       throw new Error(`Server error: ${response.status} ${response.statusText}\n${errorText}`);
     }
   }).then(() => {
-    alert(`Patient with ID ${id} deleted successfully`);
-    const row = e.target.closest("tr"); // grabs the entire <tr>
-    row?.remove(); // safe removal
-    window.location.reload();
+    alertAsync(`Patient with ID ${id} deleted successfully`).then(() => {
+        const row = e.target.closest("tr"); // grabs the entire <tr>
+        row?.remove(); // safe removal
+        window.location.reload();
+    });
   }).catch(err => {
     console.error("Failed to delete patient:", err);
-    alert("Failed to delete patient. Please check the console for details.");
+    alertAsync("Failed to delete patient. Please check the console for details.");
   });
 }
