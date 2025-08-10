@@ -149,7 +149,7 @@ export async function safeFetch(url, method = "GET", body = null, additionalOpti
         return createFetchLikeResponse(response);
 
     } catch (error) {
-        handleAxiosError(error, url, config);
+        await handleAxiosError(error, url, config);
     }
 }
 
