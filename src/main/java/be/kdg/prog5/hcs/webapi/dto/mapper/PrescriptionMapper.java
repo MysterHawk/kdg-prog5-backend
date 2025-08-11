@@ -43,17 +43,6 @@ public interface PrescriptionMapper {
     PrescriptionDto toPrescriptionDto(Prescription prescription);
 
     /**
-     * Maps a PrescriptionDto to a Prescription.
-     *
-     * @param dto         the PrescriptionDto to map
-     * @param userDetails the user details
-     * @param service     the appointment service
-     * @return the mapped Prescription
-     */
-    @Mapping(source = APPOINTMENT_ID, target = APPOINTMENT, qualifiedByName = APP_MAPPER_ID)
-    Prescription toPrescription(PrescriptionDto dto, @Context CustomUser userDetails, @Context AppointmentService service);
-
-    /**
      * Maps a PutPrescriptionDto to a Prescription.
      *
      * @param dto         the PrescriptionDto to map

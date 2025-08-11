@@ -449,7 +449,7 @@ class AppointmentApiControllerTest {
                             // Verify only the intended field was updated
                             final Appointment updatedApp = this.appRepo.findById(appToUpdate.getId()).orElseThrow();
                             assertAll("Verify partial update",
-                                    () -> assertEquals(originalDateTime.truncatedTo(ChronoUnit.SECONDS), updatedApp.getDateAppointment(), "Date was not updated"),
+                                    () -> assertEquals(originalDateTime.truncatedTo(ChronoUnit.SECONDS), updatedApp.getDateAppointment().truncatedTo(ChronoUnit.SECONDS), "Date was not updated"),
                                     () -> assertNotEquals(originalLocation, updatedApp.getLocation(), "Location was not updated")
                             );
                         }

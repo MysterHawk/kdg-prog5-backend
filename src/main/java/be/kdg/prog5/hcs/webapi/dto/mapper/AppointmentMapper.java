@@ -66,16 +66,6 @@ public interface AppointmentMapper {
     String DTO = "dto.";
 
     /**
-     * @param dto appointmentDto to map
-     * @return appointment entity
-     */
-    @Mapping(target = DOCTOR, source = DOCTOR)
-    @Mapping(source = PATIENT, target = PATIENT)
-    @Mapping(target = DATE_APPOINTMENT, source = DTO + DATE_APPOINTMENT, dateFormat = DATE_TIME_FORMAT)
-    @Mapping(target = PRESCRIPTIONS, source = PRESCRIPTIONS)
-    Appointment toAppointment(AppointmentDto dto);
-
-    /**
      * Maps an Appointment to an AppointmentDto.
      *
      * @param appointment appointment to map

@@ -210,12 +210,16 @@ public class PatientService {
     /**
      * Updates a patient.
      *
-     * @param oldPatient     - The patient to update.
+     * @param patId - The id of the patient to update.
      * @param updatedPatientDto - The patientDto with the new data.
+     * @param role - The role of the user requesting the update.
      */
     // update a patient using a patch method
-    public void updatePatient(@NotNull final Patient oldPatient, @NotNull final PatchPatientDto updatedPatientDto) {
-        this.logger.info("Updating patient with id {}", oldPatient.getId());
+    public void updatePatient(@NotNull final Integer patId, @NotNull final PatchPatientDto updatedPatientDto, @NotNull final UserRole role) {
+        this.logger.info("Updating patient with id {}", patId);
+
+        // fetch the patient entity by id, returning 404 if not found
+        final Patient oldPatient = this.getPatientEntityById(patId, role);
 
         // convert Dto to entity
         final Patient updatedPatient = this.patMapper.patchDtoToPatient(updatedPatientDto);

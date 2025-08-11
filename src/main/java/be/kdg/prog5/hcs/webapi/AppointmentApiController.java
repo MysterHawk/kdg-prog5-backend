@@ -240,20 +240,13 @@ public class AppointmentApiController {
             @AuthenticationPrincipal final CustomUser userDetails) {
         this.logger.info("Called restApi to update appointment with id {} and data {}", appId, updatedAppDto);
 
-        // returns automatically 404 if appointment not found
-        // or if the user does not have permission to access it
-        final AppointmentDto appDtoToUpdate = this.appService.getAppointmentById(
-                appId,
-                userDetails.getRole(),
-                userDetails.getDoctorId(),
-                userDetails.getPatientId()
-        );
 
         // Update the appointment using the service
         this.appService.updateAppointment(
-                appDtoToUpdate,
+                appId,
                 updatedAppDto,
-                userDetails.getRole()
+                userDetails.getRole(),
+                userDetails.getDoctorId()
         );
 
         return ResponseEntity.noContent().build(); // 204 No Content

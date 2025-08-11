@@ -395,18 +395,24 @@ public class AppointmentService {
     /**
      * Function to update an appointment.
      *
-     * @param oldAppDto     the AppointmentDto to update
+     * @param appId         the id of the appointment to update
      * @param updatedAppDto the PatchAppointmentDto with the new data
      * @param role          the role of the user that is updating the appointment
+     * @param doctorId      the id of the doctor (if the user is a doctor)
      */
     @Transactional
-    public void updateAppointment(@NotNull final AppointmentDto oldAppDto,
+    public void updateAppointment(@NotNull final Integer appId,
                                   @NotNull final PatchAppointmentDto updatedAppDto,
-                                  final UserRole role) {
-        this.logger.info("Updating appointment with id: {}", oldAppDto.getId());
+                                  @NotNull final UserRole role,
+                                  final Integer doctorId) {
+        this.logger.info("Updating appointment with id: {}", appId);
 
-        // convert the DTOs to Appointment entities
-        final Appointment oldApp = this.appMapper.toAppointment(oldAppDto);
+        // get the old appointment
+        // (I don't need patientId here, because you are either a doctor or an admin)
+        // patients cant update appointments
+        // returns 404 if the appointment does not exist
+        final Appointment oldApp = this.getAppointmentEntityById(appId, role, doctorId, null);
+        // convert the updatedAppDto to an Appointment entity
         final Appointment updatedApp = this.appMapper.patchDtoToAppointment(updatedAppDto, this.docService, this.patService, role);
 
         // check if another appointment with the same data exists already

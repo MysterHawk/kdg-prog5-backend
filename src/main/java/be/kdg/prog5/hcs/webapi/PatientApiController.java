@@ -1,7 +1,6 @@
 package be.kdg.prog5.hcs.webapi;
 
 import java.util.List;
-import be.kdg.prog5.hcs.domain.Patient;
 import be.kdg.prog5.hcs.security.CustomUser;
 import be.kdg.prog5.hcs.service.PatientService;
 import be.kdg.prog5.hcs.webapi.dto.NewPatientDto;
@@ -56,12 +55,10 @@ public class PatientApiController {
             @AuthenticationPrincipal final CustomUser userDetails) {
         this.logger.info("updatePatient api called");
 
-        // fetch the patient entity by id, returning 404 if not found
-        final Patient patToUpdate = this.patientService.getPatientEntityById(patId, userDetails.getRole());
-
         this.patientService.updatePatient(
-                patToUpdate,
-                patientDto
+                patId,
+                patientDto,
+                userDetails.getRole()
         );
 
         return ResponseEntity.noContent().build(); // 204 No Content

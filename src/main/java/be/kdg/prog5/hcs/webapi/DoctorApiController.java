@@ -1,7 +1,6 @@
 package be.kdg.prog5.hcs.webapi;
 
 import java.util.List;
-import be.kdg.prog5.hcs.domain.Doctor;
 import be.kdg.prog5.hcs.domain.enums.UserRole;
 import be.kdg.prog5.hcs.security.CustomUser;
 import be.kdg.prog5.hcs.service.DoctorService;
@@ -127,12 +126,10 @@ public class DoctorApiController {
                                              @AuthenticationPrincipal final CustomUser userDetails) {
         this.logger.info("PATCH /api/doctor");
 
-        // returns 404 if the doctor does not exist
-        final Doctor docToUpdate = this.doctorService.getDoctorEntityById(docId, userDetails.getRole());
-
         this.doctorService.updateDoctor(
-                docToUpdate,
-                patchDoctorDto
+                docId,
+                patchDoctorDto,
+                userDetails.getRole()
         );
 
         return ResponseEntity.noContent().build();

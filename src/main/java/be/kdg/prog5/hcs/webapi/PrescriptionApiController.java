@@ -1,6 +1,5 @@
 package be.kdg.prog5.hcs.webapi;
 
-import be.kdg.prog5.hcs.domain.Prescription;
 import be.kdg.prog5.hcs.security.CustomUser;
 import be.kdg.prog5.hcs.service.AppointmentService;
 import be.kdg.prog5.hcs.service.PrescriptionService;
@@ -75,11 +74,8 @@ public class PrescriptionApiController {
                                                    @AuthenticationPrincipal final CustomUser userDetails) {
         this.logger.info("Updating prescription with id: {}", presId);
 
-        // Ensure the prescriptionDto has an id set to match the presId
-        final Prescription presToUpdate = this.presService.getPrescriptionEntityById(presId, userDetails.getRole());
-
         this.presService.updatePrescription(
-                presToUpdate,
+                presId,
                 putPresDto,
                 userDetails,
                 this.appService

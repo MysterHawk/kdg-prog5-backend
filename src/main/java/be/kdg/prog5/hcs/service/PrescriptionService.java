@@ -158,16 +158,19 @@ public class PrescriptionService {
     /**
      * Updates a prescription.
      *
-     * @param oldPres     - the old prescription data
+     * @param presId         - id of the prescription to update
      * @param updatedPresDto - the updated prescription data
      * @param userDetails    - user details of the user updating the prescription
      * @param appService     - appointment service to get the appointment for the prescription
      */
-    public void updatePrescription(@NotNull final Prescription oldPres,
+    public void updatePrescription(@NotNull final Integer presId,
                                    @NotNull final PutPrescriptionDto updatedPresDto,
                                    @NotNull final CustomUser userDetails,
                                    @NotNull final AppointmentService appService) {
-        this.logger.info("Updating prescription: {}", updatedPresDto);
+        this.logger.info("Updating prescription with id: {}", presId);
+
+        // return 404 if the prescription does not exist
+        final Prescription oldPres = this.getPrescriptionEntityById(presId, userDetails.getRole());
 
         // convert DTO to entity
         final Prescription updatedPres = this.presMapper.toPrescription(updatedPresDto, userDetails, appService);

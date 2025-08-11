@@ -212,11 +212,15 @@ public class DoctorService {
     /**
      * Updates a doctor.
      *
-     * @param oldDoctor     - The doctor to update.
+     * @param docId            - The id of the doctor to update.
      * @param updatedDoctorDto - The updated doctor dto.
+     * @param role            - The role of the current user.
      */
-    public void updateDoctor(@NotNull final Doctor oldDoctor, @NotNull final PatchDoctorDto updatedDoctorDto) {
-        this.logger.info("Updating doctor with id {}", oldDoctor.getId());
+    public void updateDoctor(@NotNull final Integer docId, @NotNull final PatchDoctorDto updatedDoctorDto, @NotNull final UserRole role) {
+        this.logger.info("Updating doctor with id {}", docId);
+
+        // returns 404 if the doctor does not exist
+        final Doctor oldDoctor = this.getDoctorEntityById(docId, role);
 
         // convert the DTO to entity
         final Doctor updatedDoctor = this.docMapper.patchDtoToDoctor(updatedDoctorDto);
